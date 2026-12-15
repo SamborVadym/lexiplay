@@ -2,17 +2,26 @@ import { COMMON_WORDS, PARAGRAPHS } from '../data/words';
 import { createRandom, pick, randomInt, shuffle } from './random';
 import type { GeneratedText, TextVariant, TextWord } from '../types/text';
 import type { ChoiceOption } from '../types/common';
+import type { MessageKey, Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
 
-export const TEXT_VARIANTS: readonly ChoiceOption<TextVariant>[] = [
-  { id: 'paragraphs', label: 'Paragraphs' },
-  { id: 'punctuation', label: 'Punctuation & numbers' },
+export const TEXT_VARIANTS: readonly { id: TextVariant; labelKey: MessageKey }[] = [
+  { id: 'paragraphs', labelKey: 'text.paragraphs' },
+  { id: 'punctuation', labelKey: 'text.punctuation' },
 ];
+
+/** The text choices with their labels in the interface language. */
+export const textVariantOptions = (t: Translate): readonly ChoiceOption<TextVariant>[] =>
+  TEXT_VARIANTS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }));
 
 export const isTextVariant = (value: unknown): value is TextVariant =>
   TEXT_VARIANTS.some(({ id }) => id === value);
 
-export const variantLabel = (variant: TextVariant): string =>
-  TEXT_VARIANTS.find(({ id }) => id === variant)?.label ?? variant;
+/** English unless given a translator (the certificate PDF is always English). */
+export const variantLabel = (variant: TextVariant, t: Translate = defaultTranslate): string => {
+  const found = TEXT_VARIANTS.find(({ id }) => id === variant);
+  return found ? t(found.labelKey) : variant;
+};
 
 /** Enough text for a fast typist (about 200 WPM) in the longest mode. */
 export const WORD_COUNT = 200;

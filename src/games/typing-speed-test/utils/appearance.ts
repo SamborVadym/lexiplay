@@ -1,15 +1,20 @@
 import type { Appearance, TextSize, TextSizeStyle } from '../types/appearance';
 import type { ChoiceOption } from '../types/common';
+import type { MessageKey, Translate } from '../types/i18n';
 
 export const APPEARANCE_KEY = 'typing-speed-test:appearance';
 
 export const defaultAppearance: Appearance = { textSize: 'medium' };
 
-export const TEXT_SIZES: readonly ChoiceOption<TextSize>[] = [
-  { id: 'small', label: 'Small' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'large', label: 'Large' },
+export const TEXT_SIZES: readonly { id: TextSize; labelKey: MessageKey }[] = [
+  { id: 'small', labelKey: 'size.small' },
+  { id: 'medium', labelKey: 'size.medium' },
+  { id: 'large', labelKey: 'size.large' },
 ];
+
+/** The text size choices with their labels in the interface language. */
+export const textSizeOptions = (t: Translate): readonly ChoiceOption<TextSize>[] =>
+  TEXT_SIZES.map(({ id, labelKey }) => ({ id, label: t(labelKey) }));
 
 /** On a narrow screen the box shows 4 shorter lines, so it fits above the on-screen keyboard. */
 const COMPACT_TEXT_SIZE_STYLES: Record<TextSize, TextSizeStyle> = {

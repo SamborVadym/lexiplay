@@ -1,0 +1,87 @@
+import type { Message, MessageKey } from '../types/i18n';
+
+/** Ukrainian interface text. It must have exactly the keys of `en.ts` (a test checks it). */
+export const uk = {
+  'text.paragraphs': 'Абзаци',
+  'text.punctuation': 'Розділові знаки й цифри',
+  'size.small': 'Малий',
+  'size.medium': 'Середній',
+  'size.large': 'Великий',
+  'unit.seconds': '{count} с',
+  'unit.wpm': '{count} слів/хв',
+  'mistakes.count': { one: '{count} помилка', few: '{count} помилки', many: '{count} помилок', other: '{count} помилки' },
+
+  'settings.text': 'Текст',
+  'settings.time': 'Час',
+  'settings.textSize': 'Розмір тексту',
+  'settings.stopOnError': 'Зупинка на помилці',
+  'settings.stopOnErrorHint': 'Неправильна літера зупиняє курсор, поки не введеш правильну',
+
+  'live.time': 'Час',
+  'live.wpm': 'Слів/хв',
+  'live.accuracy': 'Точність',
+  'live.timeLeft': 'Залишилось часу',
+  'live.liveWpm': 'Швидкість зараз, слів за хвилину',
+  'live.liveAccuracy': 'Точність зараз',
+
+  'start.button': 'Почати друк',
+  'start.orEnter': 'або натисни Enter',
+  'start.startingIn': 'Початок через',
+  'start.timerNote': 'Таймер запускається після 3-секундного відліку, а не після натискання клавіші.',
+
+  'typing.inputLabel': 'Друкуй текст тут',
+  'typing.clickToKeep': 'Клацни на тексті, щоб продовжити друк.',
+  'typing.tapToKeep': 'Торкнись тексту, щоб продовжити друк.',
+  'typing.practice': 'Тренування: слова, у яких були помилки. Результат не зберігається. Натисни «Новий текст», щоб вийти.',
+
+  'controls.restart': 'Почати заново',
+  'controls.newText': 'Новий текст',
+  'controls.tipEsc': 'Підказка: натисни Esc, щоб почати заново.',
+
+  'results.title': 'Результати',
+  'results.newBest': 'Новий особистий рекорд!',
+  'results.wpm': 'Слів/хв',
+  'results.accuracy': 'Точність',
+  'results.rawWpm': 'Загальна швидкість',
+  'results.correctChars': 'Правильних символів',
+  'results.mistakes': 'Помилок',
+  'results.time': 'Час',
+
+  'chart.title': 'Швидкість у часі',
+  'chart.mistakesNote': '(червоні крапки: помилки)',
+
+  'mistakes.title': 'Твої помилки',
+  'mistakes.none': 'Цього разу без помилок. Чистий результат!',
+  'mistakes.letters': 'Літери, у яких найбільше помилок',
+  'mistakes.words': 'Слова з помилками',
+  'mistakes.heatmap': 'Де твої помилки',
+  'mistakes.space': 'пробіл',
+  'mistakes.heatMissed': 'помилок: {count}',
+  'mistakes.practice': 'Потренувати ці слова',
+
+  'history.label': 'Твої результати',
+  'history.title': 'Твої результати в цій вкладці',
+  'history.best': 'Найкращий:',
+  'history.bestAccuracy': 'з точністю {accuracy}%',
+  'history.colTime': 'Час',
+  'history.colWpm': 'Слів/хв',
+  'history.colAccuracy': 'Точність',
+  'history.colMode': 'Режим',
+
+  'certificate.open': 'Отримати сертифікат',
+  'certificate.creating': 'Створюємо PDF…',
+  'certificate.error': 'Не вдалося створити PDF. Спробуй ще раз.',
+  'certificate.loadError': 'Не вдалося завантажити інструмент для PDF. Перезавантаж сторінку (Cmd+R або Ctrl+R) і спробуй ще раз.',
+  'certificate.form': 'Сертифікат',
+  'certificate.title': 'Отримай сертифікат',
+  'certificate.text': 'Твоє ім’я англійськими літерами буде на PDF-сертифікаті з цим результатом. Воно залишається в цій вкладці браузера й нікуди не надсилається.',
+  'certificate.firstName': 'Ім’я',
+  'certificate.lastName': 'Прізвище',
+  'certificate.nameHint': 'Використовуй англійські літери, наприклад Vadym Sambor.',
+  'certificate.cancel': 'Скасувати',
+  'certificate.download': 'Завантажити PDF',
+
+  'crash.title': 'Щось пішло не так',
+  'crash.text': 'Тест завершився помилкою. Твої збережені результати не втрачено.',
+  'crash.retry': 'Спробувати ще раз',
+} as const satisfies Record<MessageKey, Message>;

@@ -1,3 +1,4 @@
+import { useI18n } from '../hooks/useI18n';
 import { formatTime } from '../utils/format';
 import { variantLabel } from '../utils/text';
 import type { TestResult } from '../types/results';
@@ -8,26 +9,29 @@ interface HistoryListProps {
 }
 
 export const HistoryList = ({ history, best }: HistoryListProps) => {
+  const { t } = useI18n();
+
   if (history.length === 0) {
     return null;
   }
 
   return (
-    <section aria-label="Your results" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-slate-200">Your results in this tab</h2>
+    <section aria-label={t('history.label')} className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold text-slate-200">{t('history.title')}</h2>
       {best && (
         <p className="text-sm text-slate-400">
-          Best: <span className="font-semibold text-amber-400">{best.wpm} WPM</span> with{' '}
-          {best.accuracy}% accuracy
+          {t('history.best')}{' '}
+          <span className="font-semibold text-amber-400">{t('unit.wpm', { count: best.wpm })}</span>{' '}
+          {t('history.bestAccuracy', { accuracy: best.accuracy })}
         </p>
       )}
       <table className="w-full text-left text-sm text-slate-300">
         <thead className="text-xs uppercase text-slate-500">
           <tr>
-            <th className="py-1 pr-3">Time</th>
-            <th className="py-1 pr-3">WPM</th>
-            <th className="py-1 pr-3">Accuracy</th>
-            <th className="py-1 pr-3">Mode</th>
+            <th className="py-1 pr-3">{t('history.colTime')}</th>
+            <th className="py-1 pr-3">{t('history.colWpm')}</th>
+            <th className="py-1 pr-3">{t('history.colAccuracy')}</th>
+            <th className="py-1 pr-3">{t('history.colMode')}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,7 +44,7 @@ export const HistoryList = ({ history, best }: HistoryListProps) => {
               <td className="py-1 pr-3">{result.wpm}</td>
               <td className="py-1 pr-3">{result.accuracy}%</td>
               <td className="py-1 pr-3">
-                {variantLabel(result.variant)}, {result.duration}s
+                {variantLabel(result.variant, t)}, {t('unit.seconds', { count: result.duration })}
               </td>
             </tr>
           ))}

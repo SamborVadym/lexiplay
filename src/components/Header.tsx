@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import type { Language } from '../types/i18n';
 import type { Theme } from '../types/settings';
-import { LanguageSelect } from './LanguageSelect';
+import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
 
 type Props = {
@@ -26,7 +26,7 @@ export const Header = ({ theme, onToggleTheme, onLanguageChange, account }: Prop
         Lexi<span className="text-amber-400">play</span>
       </Link>
       <div className="flex items-center gap-2">
-        <LanguageSelect onChange={onLanguageChange} />
+        <LanguageToggle onChange={onLanguageChange} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         {account}
       </div>

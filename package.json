@@ -13,8 +13,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:sql": "node scripts/test-sql.mjs",
-    "build:words": "node scripts/word-builder/build-words.mjs",
-    "build:definitions": "node scripts/word-builder/build-definitions.mjs"
+    "build:words": "node scripts/word-builder/build-words.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

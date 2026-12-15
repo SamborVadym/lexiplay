@@ -40,3 +40,11 @@ set local role anon;
 select public.rebuild_round_answers()
 -- case: FAIL a word with capitals
 insert into public.words (word, is_answer) values ('Rot', true)
+-- case: a big word keeps its definitions, and a visitor can read them
+insert into public.words (word, is_answer, is_big, definitions) values ('trouble', false, true, '[{"partOfSpeech": "noun", "text": "A difficulty."}]');
+set local role anon;
+select definitions -> 0 ->> 'text' as text from public.words where word = 'trouble'
+-- case: FAIL three definitions on one word
+insert into public.words (word, is_answer, definitions) values ('zzz', true, '[{"a":1},{"a":2},{"a":3}]')
+-- case: FAIL definitions that are not a list
+insert into public.words (word, is_answer, definitions) values ('zzz', true, '{"a": 1}')

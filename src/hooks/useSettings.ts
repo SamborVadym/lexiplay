@@ -1,34 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Language } from '../types/i18n';
-import type { EnglishLevel } from '../types/learner';
-import type { Settings } from '../types/settings';
-import { applySettings, loadSettings, saveSettings } from '../utils/settings';
+import { useEffect } from 'react';
+import { useAppStore } from '../store/appStore';
+import { applySettings } from '../utils/settings';
 
-/** Theme, interface language and English level; applied to the page and saved in sessionStorage on every change. */
+/** Theme, interface language and English level, and the actions that change them (saved in sessionStorage by the store). */
 export const useSettings = () => {
-  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const settings = useAppStore((state) => state.settings);
+  const toggleTheme = useAppStore((state) => state.toggleTheme);
+  const setLanguage = useAppStore((state) => state.setLanguage);
+  const setLevel = useAppStore((state) => state.setLevel);
+  return { settings, toggleTheme, setLanguage, setLevel };
+};
 
-  useEffect(() => {
-    applySettings(settings);
-    saveSettings(settings);
-  }, [settings]);
-
-  const toggleTheme = useCallback(() => {
-    setSettings((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' }));
-  }, []);
-
-  const setLanguage = useCallback((language: Language) => {
-    setSettings((current) => ({ ...current, language }));
-  }, []);
-
-  const setLevel = useCallback((level: EnglishLevel) => {
-    setSettings((current) => ({ ...current, level }));
-  }, []);
-
-  /** Takes over values from elsewhere at once (the profile, after signing in). */
-  const adopt = useCallback((values: Partial<Settings>) => {
-    setSettings((current) => ({ ...current, ...values }));
-  }, []);
-
-  return { settings, toggleTheme, setLanguage, setLevel, adopt };
+/** Puts the settings on the page (theme, language, browser bar colour) whenever they change. Used once, by the app. */
+export const useApplySettings = (): void => {
+  const settings = useAppStore((state) => state.settings);
+  useEffect(() => applySettings(settings), [settings]);
 };

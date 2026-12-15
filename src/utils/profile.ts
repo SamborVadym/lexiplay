@@ -1,4 +1,4 @@
-import type { Profile, ProfileUpdate } from '../types/profile';
+import type { Profile, ProfileRow, ProfileUpdate } from '../types/profile';
 import type { Settings } from '../types/settings';
 import { LANGUAGES } from './i18n';
 import { isLevel } from './learner';
@@ -11,6 +11,18 @@ export const parseProfile = (row: unknown): Profile => {
   const level = value['english_level'];
   const language = LANGUAGES.find((option) => option.value === value['ui_language'])?.value ?? null;
   return { level: isLevel(level) ? level : null, language };
+};
+
+const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+
+/** A whole database row: settings, photo path and names. Columns a not-yet-run migration would add simply read as null. */
+export const parseProfileRow = (row: unknown): ProfileRow => {
+  const value = isRecord(row) ? row : {};
+  return {
+    settings: parseProfile(value),
+    avatarPath: text(value['avatar_path']),
+    identity: { firstName: text(value['first_name']), lastName: text(value['last_name']), nickname: text(value['nickname']) },
+  };
 };
 
 /** The profile's chosen values, to put into the settings (the profile wins on sign-in). */

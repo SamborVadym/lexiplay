@@ -1,12 +1,12 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState, type FormEvent } from 'react';
-import { fetchIdentity, saveIdentity } from '../lib/identity';
+import { useState, type FormEvent } from 'react';
+import { saveIdentity } from '../lib/identity';
+import { useAppStore } from '../store/appStore';
 import type { MessageKey } from '../types/i18n';
 import type { Identity } from '../types/profile';
 import { cleanText, getPublicName, identityError } from '../utils/identity';
+import { useSupabase } from './useSupabase';
 
 type Fields = { firstName: string; lastName: string; nickname: string };
-type Known = { userId: string; identity: Identity };
 
 const SAVE_ERRORS: Readonly<Record<'taken' | 'invalid' | 'failed', MessageKey>> = {
   taken: 'identity.error.taken',
@@ -26,32 +26,30 @@ const fromFields = (fields: Fields): Identity => ({
   nickname: cleanText(fields.nickname),
 });
 
-/** Name and nickname: the saved values (for the header and the public name) and the form that edits them. */
-export const useIdentity = (client: SupabaseClient | null, userId: string | null) => {
-  const [known, setKnown] = useState<Known | null>(null);
-  const [fields, setFields] = useState<Fields>(toFields({ firstName: null, lastName: null, nickname: null }));
+/** The signed-in person's name and nickname as saved (all null until the profile is loaded). */
+export const useSavedIdentity = (): Identity => useAppStore((state) => state.profile.identity);
+
+/** What to show for the signed-in person: the public name (nickname, else first name), else the email. */
+export const useDisplayName = (): string => {
+  const identity = useSavedIdentity();
+  const email = useAppStore((state) => state.auth.account?.email ?? '');
+  return getPublicName(identity) ?? email;
+};
+
+/** The name and nickname form, starting from the saved values; saving updates the store. */
+export const useIdentityForm = () => {
+  const client = useSupabase();
+  const userId = useAppStore((state) => state.auth.account?.id ?? null);
+  const setIdentity = useAppStore((state) => state.setIdentity);
+  const saved = useSavedIdentity();
+  const [fields, setFields] = useState<Fields>(() => toFields(saved));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    if (!client || !userId) return undefined;
-    let current = true;
-    void fetchIdentity(client, userId).then((identity) => {
-      if (!current) return;
-      setKnown({ userId, identity });
-      setFields(toFields(identity));
-    });
-    return () => {
-      current = false;
-    };
-  }, [client, userId]);
-
-  const identity = known !== null && known.userId === userId ? known.identity : null;
+  const [done, setDone] = useState(false);
 
   const change = (field: keyof Fields, value: string) => {
     setFields((current) => ({ ...current, [field]: value }));
-    setSaved(false);
+    setDone(false);
   };
 
   const save = async (event: FormEvent) => {
@@ -60,7 +58,7 @@ export const useIdentity = (client: SupabaseClient | null, userId: string | null
     const next = fromFields(fields);
     const problem = identityError(next);
     setError(problem);
-    setSaved(false);
+    setDone(false);
     if (problem) return;
     setBusy(true);
     const result = await saveIdentity(client, userId, next);
@@ -69,19 +67,18 @@ export const useIdentity = (client: SupabaseClient | null, userId: string | null
       setError(SAVE_ERRORS[result]);
       return;
     }
-    setKnown({ userId, identity: next });
+    setIdentity(userId, next);
     setFields(toFields(next));
-    setSaved(true);
+    setDone(true);
   };
 
   return {
-    identity,
     /** What others will see once the form is saved (a preview while typing). */
     previewName: getPublicName(fromFields(fields)),
     fields,
     busy,
     error,
-    saved,
+    saved: done,
     change,
     save: (event: FormEvent) => void save(event),
   };

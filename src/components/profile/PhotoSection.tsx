@@ -1,24 +1,16 @@
-import type { ChangeEvent } from 'react';
+import { useAvatar } from '../../hooks/useAvatar';
 import { useI18n } from '../../hooks/useI18n';
-import type { MessageKey } from '../../types/i18n';
+import { useDisplayName } from '../../hooks/useIdentity';
 import { AVATAR_INPUT_TYPES } from '../../utils/avatar';
 import { Avatar } from '../Avatar';
 import { ProfileSection } from './ProfileSection';
 
-export type AvatarControls = {
-  url: string | null;
-  busy: boolean;
-  error: MessageKey | null;
-  choose: (event: ChangeEvent<HTMLInputElement>) => void;
-  remove: () => void;
-};
-
-type Props = { avatar: AvatarControls; name: string };
-
 const SMALL_BUTTON = 'btn h-9 rounded-full px-4 text-sm';
 
-export const PhotoSection = ({ avatar, name }: Props) => {
+export const PhotoSection = () => {
   const { t } = useI18n();
+  const avatar = useAvatar();
+  const name = useDisplayName();
   return (
     <ProfileSection title={t('profile.photo')}>
       <div className="flex items-center gap-4">

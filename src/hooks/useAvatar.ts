@@ -1,32 +1,29 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState, type ChangeEvent } from 'react';
-import { avatarUrl, fetchAvatarPath, removeAvatar, replaceAvatar } from '../lib/avatars';
+import { useState, type ChangeEvent } from 'react';
+import { avatarUrl, removeAvatar, replaceAvatar } from '../lib/avatars';
 import { squareThumbnail } from '../lib/image';
+import { useAppStore } from '../store/appStore';
 import type { MessageKey } from '../types/i18n';
 import { avatarFileError } from '../utils/avatar';
+import { useSupabase } from './useSupabase';
 
-/** Whose photo path we know (so another account never shows the previous one). */
-type Known = { userId: string; path: string | null };
+/** The photo's address, for showing it (header, profile). */
+export const useAvatarUrl = (): string | null => {
+  const client = useSupabase();
+  const path = useAppStore((state) =>
+    state.profile.userId === (state.auth.account?.id ?? null) ? state.profile.avatarPath : null,
+  );
+  return client && path ? avatarUrl(client, path) : null;
+};
 
-/** The signed-in person's profile photo: its address, and choosing a new one or removing it. */
-export const useAvatar = (client: SupabaseClient | null, userId: string | null) => {
-  const [known, setKnown] = useState<Known | null>(null);
+/** Choosing a new photo or removing it, with its own busy state and error message. */
+export const useAvatar = () => {
+  const client = useSupabase();
+  const userId = useAppStore((state) => state.auth.account?.id ?? null);
+  const path = useAppStore((state) => (state.profile.userId === userId ? state.profile.avatarPath : null));
+  const setAvatarPath = useAppStore((state) => state.setAvatarPath);
+  const url = useAvatarUrl();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
-
-  useEffect(() => {
-    if (!client || !userId) return undefined;
-    let current = true;
-    void fetchAvatarPath(client, userId).then((path) => {
-      if (current) setKnown({ userId, path });
-    });
-    return () => {
-      current = false;
-    };
-  }, [client, userId]);
-
-  const path = known !== null && known.userId === userId ? known.path : null;
-  const url = client && path ? avatarUrl(client, path) : null;
 
   const upload = async (file: File) => {
     if (!client || !userId) return;
@@ -44,7 +41,7 @@ export const useAvatar = (client: SupabaseClient | null, userId: string | null) 
     }
     const saved = await replaceAvatar(client, userId, photo, path);
     setBusy(false);
-    if (saved) setKnown({ userId, path: saved });
+    if (saved) setAvatarPath(userId, saved);
     else setError('avatar.error.upload');
   };
 
@@ -61,9 +58,9 @@ export const useAvatar = (client: SupabaseClient | null, userId: string | null) 
     setError(null);
     const removed = await removeAvatar(client, userId, path);
     setBusy(false);
-    if (removed) setKnown({ userId, path: null });
+    if (removed) setAvatarPath(userId, null);
     else setError('avatar.error.upload');
   };
 
-  return { url, busy, error, choose, remove };
+  return { url, busy, error, choose, remove: () => void remove() };
 };

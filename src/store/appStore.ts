@@ -1,0 +1,92 @@
+import { create } from 'zustand';
+import { persist, type PersistStorage } from 'zustand/middleware';
+import type { Account, AuthLanding, AuthStatus } from '../types/auth';
+import type { Language } from '../types/i18n';
+import type { EnglishLevel } from '../types/learner';
+import type { Identity } from '../types/profile';
+import type { Settings } from '../types/settings';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
+
+/** How the last write of the settings to the profile went. */
+export type SaveState = 'saved' | 'failed' | null;
+
+export type OpenDialog = 'signIn' | 'landing' | null;
+
+/** What is known about the signed-in person's profile; `userId` says whose, so another account never sees it. */
+export type ProfileState = {
+  userId: string | null;
+  loaded: boolean;
+  avatarPath: string | null;
+  identity: Identity;
+  saved: SaveState;
+};
+
+/**
+ * The app-wide state: settings, who is signed in, their profile, and which dialog is open. Only state that several
+ * parts of the app share lives here; a game's own state stays in the game. Side effects (Supabase) live in hooks.
+ */
+export type AppState = {
+  settings: Settings;
+  auth: { status: AuthStatus; account: Account | null };
+  profile: ProfileState;
+  dialog: OpenDialog;
+  landing: AuthLanding | null;
+
+  toggleTheme: () => void;
+  setLanguage: (language: Language) => void;
+  setLevel: (level: EnglishLevel) => void;
+  /** Takes over values from elsewhere at once (the profile, after signing in). */
+  adoptSettings: (values: Partial<Settings>) => void;
+  setAuth: (status: AuthStatus, account: Account | null) => void;
+  /** A freshly read profile of `userId`. */
+  setProfile: (userId: string, values: Pick<ProfileState, 'avatarPath' | 'identity'>) => void;
+  setAvatarPath: (userId: string, path: string | null) => void;
+  setIdentity: (userId: string, identity: Identity) => void;
+  setSaved: (saved: SaveState) => void;
+  openDialog: (dialog: OpenDialog) => void;
+  setLanding: (landing: AuthLanding | null) => void;
+};
+
+export const NO_IDENTITY: Identity = { firstName: null, lastName: null, nickname: null };
+const NO_PROFILE: ProfileState = { userId: null, loaded: false, avatarPath: null, identity: NO_IDENTITY, saved: null };
+
+/** Saves only the settings, in the same plain shape as before (`lexiplay:settings`), in sessionStorage. */
+const settingsStorage: PersistStorage<Pick<AppState, 'settings'>> = {
+  getItem: () => ({ state: { settings: loadSettings() }, version: 0 }),
+  setItem: (_name, value) => saveSettings(value.state.settings),
+  removeItem: () => saveSettings(DEFAULT_SETTINGS),
+};
+
+const forUser = (profile: ProfileState, userId: string): ProfileState =>
+  profile.userId === userId ? profile : { ...NO_PROFILE, userId };
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      settings: DEFAULT_SETTINGS,
+      auth: { status: 'loading', account: null },
+      profile: NO_PROFILE,
+      dialog: null,
+      landing: null,
+
+      toggleTheme: () =>
+        set(({ settings }) => ({ settings: { ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' } })),
+      setLanguage: (language) => set(({ settings }) => ({ settings: { ...settings, language } })),
+      setLevel: (level) => set(({ settings }) => ({ settings: { ...settings, level } })),
+      adoptSettings: (values) => set(({ settings }) => ({ settings: { ...settings, ...values } })),
+      setAuth: (status, account) =>
+        set(({ auth, profile }) => {
+          // A token refresh brings the same person again: keep the old objects so nothing re-renders.
+          const same = auth.status === status && auth.account?.id === account?.id && auth.account?.email === account?.email;
+          return same ? {} : { auth: { status, account }, profile: account?.id === profile.userId ? profile : NO_PROFILE };
+        }),
+      setProfile: (userId, values) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), ...values, loaded: true } })),
+      setAvatarPath: (userId, avatarPath) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), avatarPath } })),
+      setIdentity: (userId, identity) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), identity } })),
+      setSaved: (saved) => set(({ profile }) => ({ profile: { ...profile, saved } })),
+      openDialog: (dialog) => set({ dialog }),
+      setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),
+    }),
+    { name: 'lexiplay:settings', storage: settingsStorage, partialize: ({ settings }) => ({ settings }) },
+  ),
+);

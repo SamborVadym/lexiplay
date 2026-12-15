@@ -7,7 +7,11 @@ const throwing = { from: () => { throw new Error('offline'); } } as unknown as S
 describe('profiles', () => {
   it('reads the profile row', async () => {
     const { client, from } = fakeSupabase({ profile: { english_level: 'advanced', ui_language: 'en' } });
-    expect(await fetchProfile(client, 'u1')).toEqual({ level: 'advanced', language: 'en' });
+    expect(await fetchProfile(client, 'u1')).toEqual({
+      settings: { level: 'advanced', language: 'en' },
+      avatarPath: null,
+      identity: { firstName: null, lastName: null, nickname: null },
+    });
     expect(from).toHaveBeenCalledWith('profiles');
   });
 

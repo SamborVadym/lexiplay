@@ -6,17 +6,6 @@ const BUCKET = 'avatars';
 /** The photo's public address (the bucket is public; only the owner can change it). */
 export const avatarUrl = (client: SupabaseClient, path: string): string => client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 
-/** The path of the signed-in person's current photo; null when there is none or it can't be read. */
-export const fetchAvatarPath = async (client: SupabaseClient, userId: string): Promise<string | null> => {
-  try {
-    const { data, error } = await client.from('profiles').select('avatar_path').eq('id', userId).maybeSingle();
-    const path: unknown = error || !data ? null : (data as Record<string, unknown>)['avatar_path'];
-    return typeof path === 'string' && path !== '' ? path : null;
-  } catch {
-    return null;
-  }
-};
-
 const setAvatarPath = async (client: SupabaseClient, userId: string, path: string | null): Promise<boolean> => {
   const { error } = await client.from('profiles').update({ avatar_path: path }).eq('id', userId);
   return !error;

@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WordBuilder } from '../../../src/games/word-builder/WordBuilder';
 import { LanguageContext } from '../../../src/hooks/useI18n';
+import { useAppStore } from '../../../src/store/appStore';
 import { BIG_WORDS } from '../../../src/games/word-builder/data/words';
 
 // Lexiplay provides the interface language; where nothing does, it is English.
@@ -239,10 +240,25 @@ describe('WordBuilder saved words', () => {
   });
 });
 
+describe('WordBuilder level', () => {
+  it('uses the Lexiplay level, and its own settings change that same level', async () => {
+    act(() => useAppStore.getState().setLevel('elementary'));
+    const user = userEvent.setup();
+    render(<WordBuilder />);
+    await screen.findByRole('button', { name: 'Start' });
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const level = screen.getByRole('combobox', { name: /English level/ });
+    expect(level).toHaveValue('elementary');
+    await user.selectOptions(level, 'advanced');
+    expect(useAppStore.getState().settings.level).toBe('advanced');
+    expect(level).toHaveValue('advanced');
+  });
+});
+
 describe('WordBuilder translation note', () => {
   it('shows the translation of an accepted word at a low level only', async () => {
     jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
-    sessionStorage.setItem('word-builder:settings', JSON.stringify({ level: 'beginner' }));
+    useAppStore.getState().setLevel('beginner');
     const user = userEvent.setup();
     render(<WordBuilder />);
     await user.click(await screen.findByRole('button', { name: 'Start' }));

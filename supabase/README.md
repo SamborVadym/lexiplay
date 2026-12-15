@@ -13,6 +13,11 @@ To apply one: Supabase dashboard → **SQL Editor** → paste the file → **Run
 
 Every new table must `enable row level security` and have policies in the same migration.
 
+`npm run test:sql` (also in CI) runs every migration in an in-memory Postgres (PGlite) with small stand-ins for
+Supabase's `auth` and `storage`, then the cases in `tests/*.sql`. A case is a block that starts with `-- case: <title>`;
+a title starting with `FAIL` must raise an error. Add cases for every new rule, especially what a player must not be
+able to do.
+
 ## Keys
 
 Create `.env.local` in the repo root (git ignores it) with the values from Project Settings → API Keys:

@@ -12,6 +12,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
+    "test:sql": "node scripts/test-sql.mjs",
     "build:words": "node scripts/word-builder/build-words.mjs",
     "build:definitions": "node scripts/word-builder/build-definitions.mjs"
   },
@@ -24,6 +25,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/vite": "^4.3.5",

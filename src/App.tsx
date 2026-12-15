@@ -12,6 +12,7 @@ import { SupabaseContext } from './hooks/useSupabase';
 import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { ProfilePage } from './pages/ProfilePage';
 import type { AuthLanding } from './types/auth';
 
@@ -40,6 +41,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
               <Route key={game.id} path={game.path} element={<GamePage game={game} />} />
             ))}
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

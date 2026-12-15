@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Link } from 'react-router';
 import { useDialog } from '../hooks/useDialog';
 import { useI18n } from '../hooks/useI18n';
 import { useSignIn } from '../hooks/useSignIn';
@@ -92,6 +93,14 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
             >
               {signingUp ? t('auth.submit.signUp') : t('auth.submit.signIn')}
             </button>
+            {signingUp && (
+              <p className="text-sm text-slate-400">
+                {t('privacy.signUp')}{' '}
+                <Link to="/privacy" onClick={onClose} className="text-amber-300 underline-offset-4 hover:underline">
+                  {t('privacy.more')}
+                </Link>
+              </p>
+            )}
           </form>
           <div className="mt-4 flex">
             <button type="button" onClick={form.switchMode} className={LINK_BUTTON}>

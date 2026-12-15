@@ -18,8 +18,12 @@ export const uk = {
 
   'games.title': 'Ігри',
   'games.more': 'Незабаром з’являться нові ігри та інструменти.',
+  'game.loading': 'Завантажуємо гру…',
+  'game.back': '← Усі ігри',
+  'notFound.title': 'Сторінку не знайдено',
+  'notFound.text': 'Такої сторінки немає. Обери гру на головній.',
+  'notFound.home': 'На головну',
   'game.play': 'Грати',
-  'game.opensNewTab': '(відкриється в новій вкладці)',
 
   'game.word-builder.title': 'Word Builder',
   'game.word-builder.description':

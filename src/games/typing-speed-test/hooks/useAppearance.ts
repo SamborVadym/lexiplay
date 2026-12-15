@@ -1,0 +1,27 @@
+import { useCallback } from 'react';
+import { APPEARANCE_KEY, defaultAppearance, isAppearance, textSizeStyle } from '../utils/appearance';
+import { NARROW_QUERY, useMediaQuery } from './useMediaQuery';
+import { useSessionState } from './useSessionState';
+import type { TextSize } from '../types/appearance';
+
+/** The text size (the theme is Lexiplay's). */
+export const useAppearance = () => {
+  const [appearance, setAppearance] = useSessionState(
+    APPEARANCE_KEY,
+    isAppearance,
+    defaultAppearance,
+  );
+
+  const isNarrow = useMediaQuery(NARROW_QUERY);
+
+  const selectTextSize = useCallback(
+    (textSize: TextSize) => setAppearance({ ...appearance, textSize }),
+    [appearance, setAppearance],
+  );
+
+  return {
+    appearance,
+    textStyle: textSizeStyle(appearance.textSize, isNarrow),
+    selectTextSize,
+  };
+};

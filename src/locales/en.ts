@@ -18,8 +18,12 @@ export const en = {
 
   'games.title': 'Games',
   'games.more': 'More games and tools are on the way.',
+  'game.loading': 'Loading the game…',
+  'game.back': '← All games',
+  'notFound.title': 'Page not found',
+  'notFound.text': 'That page does not exist. Pick a game on the home page.',
+  'notFound.home': 'Go to the home page',
   'game.play': 'Play',
-  'game.opensNewTab': '(opens in a new tab)',
 
   'game.word-builder.title': 'Word Builder',
   'game.word-builder.description':

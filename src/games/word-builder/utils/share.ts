@@ -1,0 +1,136 @@
+import type { Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
+import type { ShareContent, ShareLink, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
+
+export const SHARE_URL = 'https://samborvadym.github.io/lexiplay/word-builder';
+export const SHARE_TITLE = 'Word Builder';
+
+/** The address as shown in a picture, where it can't be tapped: without "https://". */
+export const SHARE_URL_DISPLAY = 'samborvadym.github.io/lexiplay/word-builder';
+
+/**
+ * The lines of a shared result, in order: title, word, the daily streak (only for the daily word), the score and the
+ * link. The text and the story picture are both made from this list. Missed words are never part of it.
+ */
+export const shareSections = (
+  { bigWord, found, total, dailyStreak = null }: ShareContent,
+  url = SHARE_URL,
+  t: Translate = defaultTranslate,
+): ShareSection[] => [
+  { kind: 'title', text: t('share.lineTitle') },
+  { kind: 'word', text: t('share.lineWord', { word: bigWord.toUpperCase() }) },
+  ...(dailyStreak === null ? [] : [{ kind: 'streak' as const, text: t('share.lineStreak', { count: dailyStreak }) }]),
+  { kind: 'found', text: t('share.lineFound', { found, total }) },
+  { kind: 'link', text: t('share.lineLink', { url }) },
+];
+
+/** The result without the link: for networks that take the link as a separate part. */
+export const shareMessage = (content: ShareContent, t: Translate = defaultTranslate): string =>
+  shareSections(content, SHARE_URL, t)
+    .filter(({ kind }) => kind !== 'link')
+    .map(({ text }) => text)
+    .join('\n');
+
+/** The text of a shared result: the big word, the score and the link. */
+export const shareText = (content: ShareContent, t: Translate = defaultTranslate): string =>
+  shareSections(content, SHARE_URL, t)
+    .map(({ text }) => text)
+    .join('\n');
+
+/**
+ * Direct share links for the networks that have a public share page (Instagram and TikTok have none, so only the phone's
+ * share sheet covers them). The text is the whole message where the network has no separate link field.
+ */
+export const shareLinks = (content: ShareContent, t: Translate = defaultTranslate): ShareLink[] => {
+  const message = encodeURIComponent(shareMessage(content, t));
+  const full = encodeURIComponent(shareText(content, t));
+  const url = encodeURIComponent(SHARE_URL);
+  const title = encodeURIComponent(t('share.redditTitle', { found: content.found, total: content.total }));
+  return [
+    { id: 'telegram', label: 'Telegram', href: `https://t.me/share/url?url=${url}&text=${message}`, newTab: true },
+    { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${full}`, newTab: true },
+    { id: 'viber', label: 'Viber', href: `viber://forward?text=${full}`, newTab: false },
+    { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${message}&url=${url}`, newTab: true },
+    { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true },
+    { id: 'reddit', label: 'Reddit', href: `https://www.reddit.com/submit?url=${url}&title=${title}`, newTab: true },
+  ];
+};
+
+/** True where the share sheet is the natural main action: a touch device whose browser has one (phones and tablets). */
+export const prefersShareSheet = (
+  target: ShareTarget = typeof navigator === 'undefined' ? {} : navigator,
+  touch: boolean = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false),
+): boolean => touch && typeof target.share === 'function';
+
+/** Copies the text to the clipboard. */
+export const copyText = async (
+  text: string,
+  target: ShareTarget = typeof navigator === 'undefined' ? {} : navigator,
+): Promise<ShareOutcome> => {
+  try {
+    if (target.clipboard === undefined) return 'failed';
+    await target.clipboard.writeText(text);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+};
+
+export const isAbort = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
+
+type OpenDeps = {
+  open?: (url: string, target: string) => Pick<Window, 'close' | 'location' | 'opener'> | null;
+  navigate?: (href: string) => void;
+  copy?: (text: string) => Promise<ShareOutcome>;
+};
+
+/**
+ * The one flow for every network link: copy the result text first, and open the network only if that worked ("copied");
+ * a failed copy ("failed") opens nothing, so the player is sent to "Copy text" instead of ending up with an empty post.
+ * A new tab is opened at once, inside the click, while the browser still allows it, and sent to the network once the copy
+ * is done ("blocked" when the browser refuses the tab). An app link (viber://) replaces the current page instead.
+ */
+export const copyThenOpen = async (
+  href: string,
+  newTab: boolean,
+  text: string,
+  {
+    open = (url, target) => window.open(url, target),
+    navigate = (target) => window.location.assign(target),
+    copy = copyText,
+  }: OpenDeps = {},
+): Promise<ShareOutcome> => {
+  const tab = newTab ? open('about:blank', '_blank') : null;
+  if (newTab && tab === null) return 'blocked';
+  const outcome = await copy(text);
+  if (outcome !== 'copied') {
+    tab?.close();
+    return 'failed';
+  }
+  if (tab === null) navigate(href);
+  else {
+    tab.opener = null; // the network must not be able to reach back into this page
+    tab.location.href = href;
+  }
+  return 'copied';
+};
+
+/**
+ * Opens the system share sheet where the browser has one (phones, some desktops); otherwise, or when the sheet can't
+ * open, copies the text to the clipboard.
+ */
+export const shareResult = async (
+  text: string,
+  target: ShareTarget = typeof navigator === 'undefined' ? {} : navigator,
+): Promise<ShareOutcome> => {
+  if (typeof target.share === 'function') {
+    try {
+      await target.share({ title: SHARE_TITLE, text });
+      return 'shared';
+    } catch (error) {
+      // The player closing the sheet is not a failure, and must not copy anything behind their back.
+      if (isAbort(error)) return 'cancelled';
+    }
+  }
+  return copyText(text, target);
+};

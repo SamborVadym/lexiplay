@@ -1,24 +1,26 @@
-import { Footer } from './components/Footer';
-import { GamesSection } from './components/GamesSection';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
+import { Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { GAMES } from './data/games';
 import { LanguageContext } from './hooks/useI18n';
 import { useSettings } from './hooks/useSettings';
+import { GamePage } from './pages/GamePage';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
+/** Needs a router around it (`BrowserRouter` in `main.tsx`, `MemoryRouter` in tests). */
 export const App = () => {
   const { settings, toggleTheme, setLanguage } = useSettings();
   return (
     <LanguageContext.Provider value={settings.language}>
-      <div className="min-h-dvh bg-slate-900 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-100">
-        <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-5 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-          <Header theme={settings.theme} onToggleTheme={toggleTheme} onLanguageChange={setLanguage} />
-          <main className="flex flex-1 flex-col gap-10">
-            <Hero />
-            <GamesSection />
-          </main>
-          <Footer />
-        </div>
-      </div>
+      <Routes>
+        <Route element={<Layout theme={settings.theme} onToggleTheme={toggleTheme} onLanguageChange={setLanguage} />}>
+          <Route index element={<HomePage />} />
+          {GAMES.map((game) => (
+            <Route key={game.id} path={game.path} element={<GamePage game={game} />} />
+          ))}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </LanguageContext.Provider>
   );
 };

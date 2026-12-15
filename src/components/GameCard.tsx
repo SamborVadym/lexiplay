@@ -9,7 +9,13 @@ export const GameCard = ({ game }: Props) => {
   const { t } = useI18n();
   const accent = ACCENT_CLASSES[game.accent];
   return (
-    <Link to={game.path} className="card-link flex h-full flex-col gap-4 rounded-3xl border border-slate-700 bg-slate-800 p-6">
+    <Link
+      to={game.path}
+      // Start loading the game as soon as the card is hovered or focused, so it opens faster (the import is cached).
+      onPointerEnter={() => void game.load()}
+      onFocus={() => void game.load()}
+      className="card-link flex h-full flex-col gap-4 rounded-3xl border border-slate-700 bg-slate-800 p-6"
+    >
       <span
         aria-hidden="true"
         className={`flex size-14 items-center justify-center rounded-2xl text-3xl ring-1 ${accent.badge}`}

@@ -8,7 +8,9 @@ export type Game = {
   id: string;
   /** The game's route inside Lexiplay. */
   path: string;
-  /** The game itself, loaded when its route opens (`src/games/<id>/index.ts` has it as the default export). */
+  /** Loads the game's code (`src/games/<id>/index.ts` has the game as its default export). Cards call it early, on hover or focus. */
+  load: () => Promise<{ default: ComponentType }>;
+  /** The game itself, loaded when its route opens. */
   component: LazyExoticComponent<ComponentType>;
   emoji: string;
   accent: Accent;

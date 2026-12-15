@@ -3,6 +3,7 @@ import type { profile as english } from '../en/profile';
 /** The profile page: name, photo, level, role. (Ukrainian) */
 export const profile = {
   'profile.title': 'Твій профіль',
+  'profile.back': '← Назад',
   'profile.unavailable': 'Акаунти зараз недоступні.',
   'profile.photo': 'Фото',
   'profile.learning': 'Навчання',

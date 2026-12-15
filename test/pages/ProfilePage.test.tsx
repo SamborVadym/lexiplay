@@ -34,6 +34,32 @@ describe('the profile page', () => {
     expect(screen.getByText('Акаунти зараз недоступні.')).toBeInTheDocument();
   });
 
+  it('has a Back button that goes to the home page when the profile was opened directly', async () => {
+    renderProfile();
+    await userEvent.click(screen.getByRole('button', { name: '← Назад' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
+  });
+
+  it('has a Back button that goes to the previous page when there is one', async () => {
+    render(
+      <MemoryRouter initialEntries={['/word-builder', '/profile']} initialIndex={1}>
+        <App />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: '← Назад' }));
+    expect(await screen.findByRole('link', { name: '← Усі ігри' })).toBeInTheDocument();
+  });
+
+  it('has the Back button while the session loads', () => {
+    renderProfile({ client: fakeSupabase({ session: { user } }).client });
+    expect(screen.getByRole('button', { name: '← Назад' })).toBeInTheDocument();
+  });
+
+  it('has the Back button when signed in', async () => {
+    await signedIn();
+    expect(screen.getByRole('button', { name: '← Назад' })).toBeInTheDocument();
+  });
+
   it('shows only the heading while the session loads', () => {
     renderProfile({ client: fakeSupabase({ session: { user } }).client });
     expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();

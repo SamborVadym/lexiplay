@@ -1,6 +1,7 @@
 /** The profile page: name, photo, level, role. */
 export const profile = {
   'profile.title': 'Your profile',
+  'profile.back': '← Back',
   'profile.unavailable': 'Accounts are not available right now.',
   'profile.photo': 'Photo',
   'profile.learning': 'Learning',

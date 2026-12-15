@@ -42,7 +42,17 @@ export const signUpWithPassword = async (
   try {
     const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
     if (error) return failed(error);
-    return data.session ? { ok: true } : { ok: true, notice: 'auth.checkEmail' };
+    return data.session ? { ok: true } : { ok: true, awaitingEmail: true };
+  } catch (error) {
+    return failed(error);
+  }
+};
+
+/** Sends the confirmation email again (Supabase allows it about once a minute). */
+export const resendConfirmation = async (client: SupabaseClient, email: string, redirectTo: string): Promise<AuthOutcome> => {
+  try {
+    const { error } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: redirectTo } });
+    return error ? failed(error) : { ok: true, awaitingEmail: true };
   } catch (error) {
     return failed(error);
   }

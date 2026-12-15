@@ -1,5 +1,13 @@
 import type { User } from '@supabase/supabase-js';
-import { authErrorKey, signInWithGoogle, signInWithPassword, signOut, signUpWithPassword, toAccount } from '../../src/lib/auth';
+import {
+  authErrorKey,
+  resendConfirmation,
+  signInWithGoogle,
+  signInWithPassword,
+  signOut,
+  signUpWithPassword,
+  toAccount,
+} from '../../src/lib/auth';
 import { fakeSupabase } from '../mocks/fakeSupabase';
 
 const boom = () => Promise.reject(new Error('offline'));
@@ -30,7 +38,7 @@ describe('auth', () => {
 
   it('signs up, asking to confirm the email when there is no session yet', async () => {
     const { client, auth } = fakeSupabase();
-    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true, notice: 'auth.checkEmail' });
+    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true, awaitingEmail: true });
     expect(auth.signUp).toHaveBeenCalledWith({
       email: 'a@b.c',
       password: 'secret1',
@@ -42,6 +50,16 @@ describe('auth', () => {
     expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.weakPassword' });
     auth.signUp.mockImplementationOnce(boom);
     expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
+  });
+
+  it('sends the confirmation email again', async () => {
+    const { client, auth } = fakeSupabase();
+    expect(await resendConfirmation(client, 'a@b.c', 'https://x/')).toEqual({ ok: true, awaitingEmail: true });
+    expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.c', options: { emailRedirectTo: 'https://x/' } });
+    auth.resend.mockResolvedValueOnce({ error: { code: 'over_email_send_rate_limit', message: 'slow' } });
+    expect(await resendConfirmation(client, 'a@b.c', 'https://x/')).toEqual({ ok: false, error: 'auth.error.rateLimit' });
+    auth.resend.mockImplementationOnce(boom);
+    expect(await resendConfirmation(client, 'a@b.c', 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
   });
 
   it('goes to Google', async () => {

@@ -76,10 +76,86 @@ describe('accounts', () => {
       password: 'secret1',
       options: { emailRedirectTo: 'http://localhost/' },
     });
-    expect(await screen.findByText(/Майже готово/)).toBeInTheDocument();
+    // The form is replaced by clear next steps for the address just used.
+    expect(await screen.findByRole('dialog', { name: 'Перевір пошту' })).toBeInTheDocument();
+    expect(screen.getByText('new@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Натисни в ньому посилання для підтвердження.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Пароль')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Вже маєш акаунт? Увійди' }));
-    expect(screen.queryByText(/Майже готово/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Надіслати лист ще раз' }));
+    expect(fake.auth.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'new@example.com',
+      options: { emailRedirectTo: 'http://localhost/' },
+    });
+    expect(await screen.findByText('Надіслали ще раз. Перевір пошту.')).toBeInTheDocument();
+
+    fake.auth.resend.mockResolvedValueOnce({ error: { code: 'over_email_send_rate_limit', message: 'slow down' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Надіслати лист ще раз' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Забагато спроб');
+    expect(screen.queryByText('Надіслали ще раз. Перевір пошту.')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Назад до входу' }));
+    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('new@example.com');
+    expect(screen.getByLabelText('Пароль')).toHaveValue('');
+  });
+
+  it('offers a new link when signing in before confirming the email', async () => {
+    const fake = fakeSupabase();
+    fake.auth.signInWithPassword.mockResolvedValueOnce({ error: { code: 'email_not_confirmed', message: 'no' } });
+    renderApp({ client: fake.client });
+    await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'late@example.com');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Спершу підтвердь email');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Надіслати лист ще раз' }));
+    expect(fake.auth.resend).toHaveBeenCalledWith(expect.objectContaining({ email: 'late@example.com' }));
+    expect(await screen.findByRole('dialog', { name: 'Перевір пошту' })).toBeInTheDocument();
+    expect(screen.queryByText('Надіслали ще раз. Перевір пошту.')).not.toBeInTheDocument();
+  });
+
+  it('stays on the form when the new link cannot be sent', async () => {
+    const fake = fakeSupabase();
+    fake.auth.signInWithPassword.mockResolvedValueOnce({ error: { code: 'email_not_confirmed', message: 'no' } });
+    fake.auth.resend.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+    renderApp({ client: fake.client });
+    await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'late@example.com');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
+    await userEvent.click(await screen.findByRole('button', { name: 'Надіслати лист ще раз' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так');
+    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+  });
+
+  it('says the email is confirmed once the link has signed the visitor in', async () => {
+    const fake = fakeSupabase({ session: { user } });
+    renderApp({ client: fake.client, landing: 'confirmed' });
+    expect(await screen.findByRole('dialog', { name: 'Email підтверджено' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Грати' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('says nothing about a confirmation when no session came with the link', async () => {
+    const fake = fakeSupabase();
+    renderApp({ client: fake.client, landing: 'confirmed' });
+    expect(await screen.findByRole('button', { name: 'Увійти' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('explains an expired or broken link and leads to sign-in', async () => {
+    const fake = fakeSupabase();
+    const { unmount } = renderApp({ client: fake.client, landing: 'linkExpired' });
+    expect(await screen.findByRole('dialog', { name: 'Термін дії посилання минув' })).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
+    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    unmount();
+
+    renderApp({ client: fake.client, landing: 'linkFailed' });
+    expect(await screen.findByRole('dialog', { name: 'Посилання не спрацювало' })).toBeInTheDocument();
   });
 
   it('shows why signing in failed', async () => {

@@ -1,0 +1,28 @@
+import { en } from '../locales/en';
+import { uk } from '../locales/uk';
+import type { Language, MessageKey, MessageParams, Translate } from '../types/i18n';
+
+/** The languages the interface can be in. To add one: a file in `src/locales/` with every key of `en.ts`, then one line here. */
+export const LANGUAGES: readonly { value: Language; label: string }[] = [
+  { value: 'uk', label: 'Українська' },
+  { value: 'en', label: 'English' },
+];
+
+/** The platform is for Ukrainian learners for now. */
+export const DEFAULT_LANGUAGE: Language = 'uk';
+
+const CATALOGS: Readonly<Record<Language, Readonly<Record<MessageKey, string>>>> = { en, uk };
+
+export const parseLanguage = (raw: unknown): Language => LANGUAGES.find(({ value }) => value === raw)?.value ?? DEFAULT_LANGUAGE;
+
+export const fill = (text: string, params: MessageParams): string =>
+  text.replace(/\{(\w+)\}/g, (placeholder, name: string) => (name in params ? String(params[name]) : placeholder));
+
+/** The message for a key in a language, with its `{name}` placeholders filled from the params. */
+export const translate = (language: Language, key: MessageKey, params: MessageParams = {}): string =>
+  fill(CATALOGS[language][key], params);
+
+export const translator = (language: Language): Translate => (key, params) => translate(language, key, params);
+
+/** English: what the components and helpers use when nobody gives them a translator. */
+export const defaultTranslate: Translate = translator('en');

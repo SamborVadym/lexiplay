@@ -1,0 +1,40 @@
+import type { Settings } from '../types/settings';
+import { DEFAULT_LANGUAGE, parseLanguage } from './i18n';
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', language: DEFAULT_LANGUAGE };
+
+const KEY = 'lexiplay:settings';
+
+/** Keeps only valid values, so a hand-edited or old stored value can't break the page. */
+export const parseSettings = (raw: unknown): Settings => {
+  const value = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const theme = value['theme'] === 'light' || value['theme'] === 'dark' ? value['theme'] : DEFAULT_SETTINGS.theme;
+  return { theme, language: parseLanguage(value['language']) };
+};
+
+/** Browser storage is sessionStorage only (it is gone when the tab closes). */
+export const loadSettings = (storage: Storage = sessionStorage): Settings => {
+  try {
+    return parseSettings(JSON.parse(storage.getItem(KEY) ?? 'null'));
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
+
+export const saveSettings = (settings: Settings, storage: Storage = sessionStorage): void => {
+  try {
+    storage.setItem(KEY, JSON.stringify(settings));
+  } catch {
+    // Storage full or blocked: the settings just won't survive a reload.
+  }
+};
+
+/** The `theme-color` of the browser bar for each theme (the page background). */
+const THEME_COLORS: Readonly<Record<Settings['theme'], string>> = { dark: '#0f172a', light: '#f8fafc' };
+
+/** Puts the settings on the page: theme attribute, browser bar colour and the document language. */
+export const applySettings = (settings: Settings, root: HTMLElement = document.documentElement): void => {
+  root.dataset['theme'] = settings.theme;
+  root.lang = settings.language;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[settings.theme]);
+};

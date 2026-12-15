@@ -1,0 +1,30 @@
+# Supabase
+
+Lexiplay's backend is a Supabase project (Postgres, Auth). The site stays static: the browser talks to Supabase with the
+public **publishable key**, and Row Level Security in the database decides what each visitor may read or change.
+
+## Migrations
+
+Every change to the database is a SQL file in `migrations/`, named `<timestamp>_<what>.sql` and applied in name order.
+Never edit a migration that has already been applied; add a new one.
+
+To apply one: Supabase dashboard → **SQL Editor** → paste the file → **Run**. (Later this can move to the Supabase CLI,
+`supabase db push`, which reads the same folder.)
+
+Every new table must `enable row level security` and have policies in the same migration.
+
+## Keys
+
+Create `.env.local` in the repo root (git ignores it) with the values from Project Settings → API Keys:
+
+```
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+# "true" once the Google provider is enabled (Authentication → Sign In / Providers).
+VITE_AUTH_GOOGLE=false
+```
+
+- Without these the site works as before, just without sign-in.
+- The URL and the publishable key are public by design and end up in the built site.
+- The **secret** key (and the legacy `service_role` key) bypasses Row Level Security. It never goes into this repo,
+  the app or a chat.

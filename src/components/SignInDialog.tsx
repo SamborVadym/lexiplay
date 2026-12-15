@@ -1,0 +1,92 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useDialog } from '../hooks/useDialog';
+import { useI18n } from '../hooks/useI18n';
+import { useSignIn } from '../hooks/useSignIn';
+import { Dialog } from './Dialog';
+
+type Props = { client: SupabaseClient; google: boolean; onClose: () => void };
+
+const FIELD =
+  'h-11 w-full rounded-xl bg-slate-900 px-3 text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
+
+export const SignInDialog = ({ client, google, onClose }: Props) => {
+  const { t } = useI18n();
+  const { dialogRef, focusRef, handleCancel } = useDialog<HTMLInputElement>(onClose);
+  const form = useSignIn(client, onClose);
+  const signingUp = form.mode === 'signUp';
+  return (
+    <Dialog
+      title={signingUp ? t('auth.title.signUp') : t('auth.title.signIn')}
+      titleId="sign-in-title"
+      dialogRef={dialogRef}
+      onCancel={handleCancel}
+      onClose={onClose}
+    >
+      <p className="mb-5 text-slate-300">{t('auth.intro')}</p>
+      {google && (
+        <>
+          <button
+            type="button"
+            onClick={() => void form.continueWithGoogle()}
+            disabled={form.busy}
+            className="btn h-11 w-full gap-2 rounded-full bg-slate-100 text-slate-900 disabled:opacity-60"
+          >
+            <span aria-hidden="true" className="font-extrabold text-sky-400">
+              G
+            </span>
+            {t('auth.google')}
+          </button>
+          <p className="my-4 text-center text-sm text-slate-400">{t('auth.or')}</p>
+        </>
+      )}
+      <form onSubmit={form.submit} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1 font-bold">
+          {t('auth.email')}
+          <input
+            ref={focusRef}
+            type="email"
+            required
+            autoComplete="email"
+            value={form.email}
+            onChange={(event) => form.setEmail(event.target.value)}
+            className={FIELD}
+          />
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {t('auth.password')}
+          <input
+            type="password"
+            required
+            minLength={6}
+            autoComplete={signingUp ? 'new-password' : 'current-password'}
+            value={form.password}
+            onChange={(event) => form.setPassword(event.target.value)}
+            className={FIELD}
+          />
+        </label>
+        {form.error && (
+          <p role="alert" className="text-red-400">
+            {t(form.error)}
+          </p>
+        )}
+        {form.notice && (
+          <output className="block text-emerald-400">{t(form.notice)}</output>
+        )}
+        <button
+          type="submit"
+          disabled={form.busy}
+          className="btn mt-1 h-11 rounded-full bg-amber-400 text-slate-900 disabled:opacity-60"
+        >
+          {signingUp ? t('auth.submit.signUp') : t('auth.submit.signIn')}
+        </button>
+      </form>
+      <button
+        type="button"
+        onClick={form.switchMode}
+        className="btn mx-auto mt-4 rounded-lg px-2 py-1 text-sm text-amber-300 underline-offset-4 hover:underline"
+      >
+        {signingUp ? t('auth.switch.toSignIn') : t('auth.switch.toSignUp')}
+      </button>
+    </Dialog>
+  );
+};

@@ -1,0 +1,67 @@
+import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js';
+import type { Account, AuthOutcome } from '../types/auth';
+import type { MessageKey } from '../types/i18n';
+
+/** The few Supabase Auth error codes worth their own message; everything else gets the generic one. */
+const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
+  invalid_credentials: 'auth.error.invalidCredentials',
+  email_not_confirmed: 'auth.error.emailNotConfirmed',
+  user_already_exists: 'auth.error.userExists',
+  email_exists: 'auth.error.userExists',
+  weak_password: 'auth.error.weakPassword',
+  over_email_send_rate_limit: 'auth.error.rateLimit',
+  over_request_rate_limit: 'auth.error.rateLimit',
+};
+
+export const authErrorKey = (error: Pick<AuthError, 'code'>): MessageKey =>
+  (error.code ? ERROR_KEYS[error.code] : undefined) ?? 'auth.error.generic';
+
+export const toAccount = (user: User | null | undefined): Account | null => (user ? { id: user.id, email: user.email ?? '' } : null);
+
+const failed = (error: unknown): AuthOutcome => ({
+  ok: false,
+  error: typeof error === 'object' && error !== null && 'code' in error ? authErrorKey(error as AuthError) : 'auth.error.generic',
+});
+
+export const signInWithPassword = async (client: SupabaseClient, email: string, password: string): Promise<AuthOutcome> => {
+  try {
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    return error ? failed(error) : { ok: true };
+  } catch (error) {
+    return failed(error);
+  }
+};
+
+/** With email confirmation on (the Supabase default) there is no session yet: the visitor must open the emailed link. */
+export const signUpWithPassword = async (
+  client: SupabaseClient,
+  email: string,
+  password: string,
+  redirectTo: string,
+): Promise<AuthOutcome> => {
+  try {
+    const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+    if (error) return failed(error);
+    return data.session ? { ok: true } : { ok: true, notice: 'auth.checkEmail' };
+  } catch (error) {
+    return failed(error);
+  }
+};
+
+/** Leaves the page for Google; Supabase brings the visitor back to `redirectTo` signed in. */
+export const signInWithGoogle = async (client: SupabaseClient, redirectTo: string): Promise<AuthOutcome> => {
+  try {
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    return error ? failed(error) : { ok: true };
+  } catch (error) {
+    return failed(error);
+  }
+};
+
+export const signOut = async (client: SupabaseClient): Promise<void> => {
+  try {
+    await client.auth.signOut();
+  } catch {
+    // Offline: the local session is gone anyway (onAuthStateChange reports SIGNED_OUT).
+  }
+};

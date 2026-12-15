@@ -1,0 +1,64 @@
+import type { User } from '@supabase/supabase-js';
+import { authErrorKey, signInWithGoogle, signInWithPassword, signOut, signUpWithPassword, toAccount } from '../../src/lib/auth';
+import { fakeSupabase } from '../mocks/fakeSupabase';
+
+const boom = () => Promise.reject(new Error('offline'));
+
+describe('auth', () => {
+  it('maps known error codes and falls back to the generic message', () => {
+    expect(authErrorKey({ code: 'invalid_credentials' })).toBe('auth.error.invalidCredentials');
+    expect(authErrorKey({ code: 'over_email_send_rate_limit' })).toBe('auth.error.rateLimit');
+    expect(authErrorKey({ code: 'something_new' })).toBe('auth.error.generic');
+    expect(authErrorKey({ code: undefined })).toBe('auth.error.generic');
+  });
+
+  it('turns a user into an account', () => {
+    expect(toAccount(null)).toBeNull();
+    expect(toAccount({ id: '1', email: 'a@b.c' } as User)).toEqual({ id: '1', email: 'a@b.c' });
+    expect(toAccount({ id: '2' } as User)).toEqual({ id: '2', email: '' });
+  });
+
+  it('signs in with a password', async () => {
+    const { client, auth } = fakeSupabase();
+    expect(await signInWithPassword(client, 'a@b.c', 'secret1')).toEqual({ ok: true });
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.c', password: 'secret1' });
+    auth.signInWithPassword.mockResolvedValueOnce({ error: { code: 'invalid_credentials', message: 'no' } });
+    expect(await signInWithPassword(client, 'a@b.c', 'x')).toEqual({ ok: false, error: 'auth.error.invalidCredentials' });
+    auth.signInWithPassword.mockImplementationOnce(boom);
+    expect(await signInWithPassword(client, 'a@b.c', 'x')).toEqual({ ok: false, error: 'auth.error.generic' });
+  });
+
+  it('signs up, asking to confirm the email when there is no session yet', async () => {
+    const { client, auth } = fakeSupabase();
+    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true, notice: 'auth.checkEmail' });
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: 'a@b.c',
+      password: 'secret1',
+      options: { emailRedirectTo: 'https://x/' },
+    });
+    auth.signUp.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true });
+    auth.signUp.mockResolvedValueOnce({ data: {}, error: { code: 'weak_password', message: 'weak' } });
+    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.weakPassword' });
+    auth.signUp.mockImplementationOnce(boom);
+    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
+  });
+
+  it('goes to Google', async () => {
+    const { client, auth } = fakeSupabase();
+    expect(await signInWithGoogle(client, 'https://x/')).toEqual({ ok: true });
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: 'https://x/' } });
+    auth.signInWithOAuth.mockResolvedValueOnce({ error: { message: 'provider is not enabled' } });
+    expect(await signInWithGoogle(client, 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
+    auth.signInWithOAuth.mockImplementationOnce(boom);
+    expect(await signInWithGoogle(client, 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
+  });
+
+  it('signs out, even offline', async () => {
+    const { client, auth } = fakeSupabase();
+    await signOut(client);
+    expect(auth.signOut).toHaveBeenCalled();
+    auth.signOut.mockImplementationOnce(boom);
+    await expect(signOut(client)).resolves.toBeUndefined();
+  });
+});

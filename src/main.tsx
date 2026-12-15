@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import './index.css';
+import { googleEnabled, supabase } from './lib/supabase';
 import { routerBasename } from './utils/router';
 import { applySettings, loadSettings } from './utils/settings';
 
@@ -18,7 +19,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter basename={routerBasename(import.meta.env.BASE_URL)}>
-      <App />
+      <App client={supabase} google={googleEnabled} />
     </BrowserRouter>
   </StrictMode>,
 );

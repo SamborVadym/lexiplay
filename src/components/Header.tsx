@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import type { Language } from '../types/i18n';
@@ -5,9 +6,15 @@ import type { Theme } from '../types/settings';
 import { LanguageSelect } from './LanguageSelect';
 import { ThemeToggle } from './ThemeToggle';
 
-type Props = { theme: Theme; onToggleTheme: () => void; onLanguageChange: (language: Language) => void };
+type Props = {
+  theme: Theme;
+  onToggleTheme: () => void;
+  onLanguageChange: (language: Language) => void;
+  /** The account button, when sign-in is available. */
+  account?: ReactNode;
+};
 
-export const Header = ({ theme, onToggleTheme, onLanguageChange }: Props) => {
+export const Header = ({ theme, onToggleTheme, onLanguageChange, account }: Props) => {
   const { t } = useI18n();
   return (
     <header className="flex items-center justify-between gap-3 py-4">
@@ -21,6 +28,7 @@ export const Header = ({ theme, onToggleTheme, onLanguageChange }: Props) => {
       <div className="flex items-center gap-2">
         <LanguageSelect onChange={onLanguageChange} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        {account}
       </div>
     </header>
   );

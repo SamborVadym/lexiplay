@@ -23,7 +23,7 @@ export const Hero = () => {
       </ul>
       <a
         href="#games"
-        className="btn rounded-2xl bg-amber-400 px-6 py-3 text-lg text-slate-900 hover:brightness-110"
+        className="btn btn-primary rounded-2xl px-6 py-3 text-lg"
       >
         {t('hero.cta')}
       </a>

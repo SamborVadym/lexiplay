@@ -22,7 +22,6 @@ This file holds only what you can't learn from the code. Read `package.json` and
 ## App state
 
 - Shared state lives in one Zustand store, `src/store/appStore.ts`: settings (theme, language, English level; persisted to sessionStorage under `lexiplay:settings`), who is signed in, the loaded profile and which dialog is open. Components and games read it with selectors; `useAuthSync` and `useProfileSync` (run once by `useApp`) keep it in step with Supabase. Tests reset it in `test/setup/jest.setup.ts`.
-- Signing out (from any page, or the session ending) goes to the home page (`useHomeOnSignOut`); `/profile` sends signed-out visitors home.
 - Games read Lexiplay-wide values (theme, language, level) from the store, never from their own copy.
 
 ## Backend (Supabase)
@@ -33,3 +32,4 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - The app must keep working without Supabase (no env vars) and for signed-out visitors, exactly as before. Signing in adds syncing on top.
 - Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Components get it from `useSupabase()` (set by `App`), libs take it as an argument; tests use `test/mocks/fakeSupabase.ts`.
 - The sign-in session is kept in sessionStorage like everything else, so it ends when the tab closes.
+- Signing out (from any page, or the session ending) goes to the home page (`useHomeOnSignOut`); `/profile` sends signed-out visitors home.

@@ -1,6 +1,6 @@
 # Lexiplay
 
-Fun games and learning tools for practicing English, aimed at Ukrainian speakers.
+Fun games and learning tools for practicing English.
 
 ```sh
 npm install

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lexiplay: a platform of fun games and learning tools for practicing English, aimed at Ukrainian speakers for now. Client-only React app (hosted on GitHub Pages once the repo is public). The games Word Builder and Typing Speed Test live in their own repos today; the plan is to move them in as modules of this app, sharing one account/profile and one Supabase backend.
+Lexiplay: a platform of fun games and learning tools for practicing English. The copy never singles out a language group; the interface is simply Ukrainian by default for now. Client-only React app (hosted on GitHub Pages once the repo is public). The games Word Builder and Typing Speed Test live in their own repos today; the plan is to move them in as modules of this app, sharing one account/profile and one Supabase backend.
 
 This file holds only what you can't learn from the code. Read `package.json` and `.github/workflows/` for commands and checks; put rules that a tool can check into oxlint, TypeScript, Jest or CI, not here.
 

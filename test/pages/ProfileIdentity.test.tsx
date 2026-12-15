@@ -45,6 +45,16 @@ describe('name and nickname', () => {
     expect(screen.queryByText('Збережено в акаунті.')).not.toBeInTheDocument();
   });
 
+  it('still opens the name form, empty, when the profile cannot be read', async () => {
+    const fake = fakeSupabase({ session: { user }, profileError: true });
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <App client={fake.client} />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByLabelText('Нікнейм')).toHaveValue('');
+  });
+
   it('loads saved values into the form', async () => {
     await openProfile({ first_name: 'Olena', nickname: 'olena_k' });
     await waitFor(() => expect(screen.getByLabelText('Нікнейм')).toHaveValue('olena_k'));

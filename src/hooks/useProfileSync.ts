@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useRef } from 'react';
 import { fetchProfile, updateProfile } from '../lib/profiles';
-import { useAppStore } from '../store/appStore';
+import { NO_IDENTITY, useAppStore } from '../store/appStore';
 import type { Profile } from '../types/profile';
 import { applyProfileUpdate, profileUpdate, settingsFromProfile } from '../utils/profile';
 
@@ -27,7 +27,12 @@ export const useProfileSync = (client: SupabaseClient | null): void => {
     if (!client || !userId) return undefined;
     let current = true;
     void fetchProfile(client, userId).then((row) => {
-      if (!current || !row) return;
+      if (!current) return;
+      // Unreadable (offline): the page still opens, with empty values, and nothing is written back.
+      if (!row) {
+        setProfile(userId, { avatarPath: null, identity: NO_IDENTITY });
+        return;
+      }
       remote.current = { userId, profile: row.settings };
       adoptSettings(settingsFromProfile(row.settings));
       setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity });

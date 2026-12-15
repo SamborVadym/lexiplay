@@ -20,8 +20,8 @@ describe('the Ukrainian messages', () => {
   it('are never empty and have one, few and many forms wherever English has plural forms', () => {
     expect(Object.values(ukrainian).filter((message) => texts(message).some((text) => text.trim() === ''))).toEqual([]);
     const incomplete = Object.entries(english).filter(([key, message]) => {
-      const uk = ukrainian[key] as Message;
-      return typeof message !== 'string' && (typeof uk === 'string' || !uk.one || !uk.few || !uk.many);
+      const translated = ukrainian[key] as Message;
+      return typeof message !== 'string' && (typeof translated === 'string' || !translated.one || !translated.few || !translated.many);
     });
     expect(incomplete.map(([key]) => key)).toEqual([]);
   });

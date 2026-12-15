@@ -36,8 +36,9 @@ VITE_AUTH_GOOGLE=false
 
 ## Seed data (the grammar quiz questions)
 
-`seed/grammar_questions_NN.sql` files hold the quiz's question bank. They are **generated**: edit
-`scripts/grammar/batch-NN.mjs` and run `npm run build:grammar`, which checks every row (four different options, a valid
-correct index, both explanations, one blank in the prompt, no repeated or near-repeated sentences) and writes the SQL.
-Run a seed in the SQL Editor after the `grammar_questions` migration. Running one twice is safe: sentences that are already
-there are skipped. A question that is wrong is hidden with `update public.grammar_questions set active = false where id = '…'`.
+`seed/grammar_questions_NN.sql` files hold the quiz's question bank; they are the only copy outside the database, so keep
+them if you may need to rebuild it. They are plain SQL: run one in the SQL Editor after the `grammar_questions` migration.
+Running one twice is safe: sentences that are already there are skipped. To add questions, write a new
+`grammar_questions_NN.sql` in the same shape (four different options, `correct_index` from 0, both explanations, one `___`
+blank in the prompt) and run it; the table's checks reject a bad row. A question that is wrong is hidden with
+`update public.grammar_questions set active = false where id = '…'`.

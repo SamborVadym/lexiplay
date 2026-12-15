@@ -76,6 +76,26 @@ html[data-theme='light'] [data-game='typing-speed-test'] {
       @apply bg-slate-800 text-slate-100;
     }
   }
+  /* "← Back" and "← All games": amber text that slides a little to the left and gets underlined on hover (only where
+     hover exists), with the same keyboard focus ring as the buttons. */
+  .back-link {
+    @apply w-fit cursor-pointer touch-manipulation rounded-xl font-bold text-amber-400 underline-offset-4;
+    @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60;
+    transition:
+      transform 120ms ease-out,
+      filter 120ms ease-out;
+  }
+  @media (hover: hover) {
+    .back-link:hover {
+      transform: translateX(-3px);
+      filter: brightness(1.1);
+      text-decoration-line: underline;
+    }
+  }
+  .back-link:active {
+    transform: translateX(-1px) scale(0.97);
+  }
+
   .btn:not(:disabled):active {
     transform: translateY(0) scale(0.96);
     box-shadow: none;

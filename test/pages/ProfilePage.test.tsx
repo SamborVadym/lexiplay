@@ -53,6 +53,8 @@ describe('the profile page', () => {
   it('has the Back button while the session loads', () => {
     renderProfile({ client: fakeSupabase({ session: { user } }).client });
     expect(screen.getByRole('button', { name: '← Назад' })).toBeInTheDocument();
+    // The same look and hover as the "← All games" link (the style is in index.css).
+    expect(screen.getByRole('button', { name: '← Назад' })).toHaveClass('back-link');
   });
 
   it('has the Back button when signed in', async () => {

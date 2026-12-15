@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
 import { signOut, toAccount } from '../lib/auth';
 import { useAppStore } from '../store/appStore';
 import type { Account, AuthStatus } from '../types/auth';
@@ -35,4 +36,18 @@ export const useSignOut = (): (() => Promise<void>) => {
     if (client) await signOut(client);
     openDialog(null);
   }, [client, openDialog]);
+};
+
+/**
+ * Goes to the home page whenever the person signs out, from any page and however it happened (the button, the session
+ * ending, or signing out in another tab). Used once, by the app; needs the router.
+ */
+export const useHomeOnSignOut = (): void => {
+  const status = useAppStore((state) => state.auth.status);
+  const navigate = useNavigate();
+  const previous = useRef(status);
+  useEffect(() => {
+    if (previous.current === 'signedIn' && status === 'signedOut') void navigate('/');
+    previous.current = status;
+  }, [status, navigate]);
 };

@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { AuthLanding } from './types/auth';
 import { Route, Routes } from 'react-router';
 import { AccountButton } from './components/AccountButton';
 import { AccountDialog } from './components/AccountDialog';
+import { AuthLandingDialog } from './components/AuthLandingDialog';
 import { Layout } from './components/Layout';
 import { SignInDialog } from './components/SignInDialog';
 import { GAMES } from './data/games';
@@ -12,11 +14,11 @@ import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /** `client` is null where Supabase isn't configured: the site then works as before, without sign-in. */
-type Props = { client?: SupabaseClient | null; google?: boolean };
+type Props = { client?: SupabaseClient | null; google?: boolean; landing?: AuthLanding | null };
 
 /** Needs a router around it (`BrowserRouter` in `main.tsx`, `MemoryRouter` in tests). */
-export const App = ({ client = null, google = false }: Props) => {
-  const app = useApp(client);
+export const App = ({ client = null, google = false, landing = null }: Props) => {
+  const app = useApp(client, landing);
   const account = client && (
     <AccountButton status={app.status} account={app.account} onSignIn={app.openSignIn} onOpenAccount={app.openAccount} />
   );
@@ -41,6 +43,9 @@ export const App = ({ client = null, google = false }: Props) => {
         </Route>
       </Routes>
       {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
+      {app.dialog === 'landing' && app.landing && (
+        <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
+      )}
       {app.dialog === 'account' && app.account && (
         <AccountDialog
           account={app.account}

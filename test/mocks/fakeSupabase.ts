@@ -29,6 +29,7 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
     }),
     signInWithPassword: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signUp: jest.fn(async (): Promise<Result> => ({ data: { session: null }, error: null })),
+    resend: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signInWithOAuth: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signOut: jest.fn(async (): Promise<Result> => {
       emit('SIGNED_OUT', null);

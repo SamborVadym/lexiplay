@@ -20,7 +20,13 @@ type Props = { client?: SupabaseClient | null; google?: boolean; landing?: AuthL
 export const App = ({ client = null, google = false, landing = null }: Props) => {
   const app = useApp(client, landing);
   const account = client && (
-    <AccountButton status={app.status} account={app.account} onSignIn={app.openSignIn} onOpenAccount={app.openAccount} />
+    <AccountButton
+      status={app.status}
+      account={app.account}
+      avatarUrl={app.avatar.url}
+      onSignIn={app.openSignIn}
+      onOpenAccount={app.openAccount}
+    />
   );
   return (
     <LanguageContext.Provider value={app.settings.language}>
@@ -49,6 +55,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
       {app.dialog === 'account' && app.account && (
         <AccountDialog
           account={app.account}
+          avatar={{ ...app.avatar, remove: () => void app.avatar.remove() }}
           level={app.settings.level}
           onLevelChange={app.setLevel}
           onSignOut={() => void app.signOut()}

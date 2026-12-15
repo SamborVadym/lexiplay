@@ -93,7 +93,7 @@ describe('loading the lazy chunks', () => {
   });
 
   it('warms the chunks that are otherwise loaded on demand', async () => {
-    await expect(warmLazyChunks()).resolves.toHaveLength(3);
+    await expect(warmLazyChunks()).resolves.toHaveLength(2);
   });
 
   it('tries the dictionary again after a failed download', async () => {

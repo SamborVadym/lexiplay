@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { useRoundsStore } from '../../../../src/games/word-builder/store/roundsStore';
 import type { ReactNode } from 'react';
 import { LearnerContext } from '../../../../src/games/word-builder/hooks/useLearner';
 import { useTranslationNote } from '../../../../src/games/word-builder/hooks/useTranslationNote';
@@ -63,7 +64,8 @@ describe('useTranslationNote', () => {
     expect(result.current).toBeNull();
   });
 
-  it('uses the bundled translations by default', async () => {
+  it('uses the translations of the loaded rounds by default', async () => {
+    useRoundsStore.getState().keep({ bigWord: 'seeded', answers: [], translations: { kitchen: 'кухня' } });
     const { result } = renderHook(() => useTranslationNote(['kitchen']), { wrapper: wrap('beginner') });
     await waitFor(() => expect(result.current).toEqual({ word: 'kitchen', text: 'кухня' }));
   });

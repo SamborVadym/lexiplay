@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchTranslation } from '../utils/translations';
-import { useLearner } from './useLearner';
+import { useLearner, useTranslationLookup } from './useLearner';
 
 export const NOTE_DURATION_MS = 4000;
 
@@ -13,10 +12,12 @@ export type TranslationNote = { word: string; text: string };
  */
 export const useTranslationNote = (
   words: readonly string[],
-  fetcher: (word: string) => Promise<string | null> = fetchTranslation,
+  fetcherOverride?: (word: string) => Promise<string | null>,
   durationMs = NOTE_DURATION_MS,
 ): TranslationNote | null => {
   const { translates } = useLearner();
+  const lookup = useTranslationLookup();
+  const fetcher = fetcherOverride ?? lookup;
   const [note, setNote] = useState<TranslationNote | null>(null);
   const latest = words[0];
 

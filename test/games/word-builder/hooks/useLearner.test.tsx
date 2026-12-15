@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
+import { useRoundsStore } from '../../../../src/games/word-builder/store/roundsStore';
 import type { ReactNode } from 'react';
 import { LearnerContext, useHelp, useLearner } from '../../../../src/games/word-builder/hooks/useLearner';
 import type { EnglishLevel } from '../../../../src/games/word-builder/types/learner';
@@ -21,6 +22,7 @@ describe('useLearner', () => {
 
 describe('useHelp', () => {
   it('looks up the translation for a low level', async () => {
+    useRoundsStore.getState().keep({ bigWord: 'seeded', answers: [], translations: { kitchen: 'кухня' } });
     const { result } = renderHook(() => useHelp(), { wrapper: wrap('beginner') });
     await waitFor(async () => expect(await result.current('kitchen')).toMatchObject({ entries: [{ text: 'кухня' }] }));
   });

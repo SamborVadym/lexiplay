@@ -1,7 +1,7 @@
 import { useSavedWords } from '../hooks/useSavedWords';
+import { useTranslationFirst } from '../hooks/useLearner';
 import { useMissedDefinitions } from '../hooks/useMissedDefinitions';
 import { definitionLine } from '../utils/missed';
-import { fetchTranslationFirst } from '../utils/translations';
 import { useI18n } from '../hooks/useI18n';
 
 type Props = { onBack: () => void };
@@ -9,7 +9,7 @@ type Props = { onBack: () => void };
 export const MyWordsScreen = ({ onBack }: Props) => {
   const { t } = useI18n();
   const { words, remove } = useSavedWords();
-  const translations = useMissedDefinitions(words, fetchTranslationFirst);
+  const translations = useMissedDefinitions(words, useTranslationFirst());
   return (
     <section className="flex w-full max-w-md flex-col gap-4 text-left">
       <h2 className="text-2xl font-semibold text-slate-100">{t('myWords.title')}</h2>

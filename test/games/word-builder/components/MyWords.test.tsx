@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { useRoundsStore } from '../../../../src/games/word-builder/store/roundsStore';
 import userEvent from '@testing-library/user-event';
 import { MissedWords } from '../../../../src/games/word-builder/components/MissedWords';
 import { MyWordsButton } from '../../../../src/games/word-builder/components/MyWordsButton';
@@ -47,6 +48,7 @@ describe('MyWordsScreen', () => {
   });
 
   it('lists saved words with their Ukrainian translation, removes one and goes back', async () => {
+    useRoundsStore.getState().keep({ bigWord: 'seeded', answers: [], translations: { kitchen: 'кухня', earth: 'Земля' } });
     const user = userEvent.setup();
     const saved = store(['kitchen', 'earth']);
     const onBack = jest.fn();

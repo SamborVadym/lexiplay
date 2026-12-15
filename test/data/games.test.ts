@@ -10,8 +10,8 @@ describe('the game registry', () => {
     GAMES.forEach(({ path }) => expect(path).toMatch(/^\/[a-z-]+$/));
   });
 
-  it('starts with Word Builder, then Typing Speed Test', () => {
-    expect(GAMES.map(({ id }) => id)).toEqual(['word-builder', 'typing-speed-test']);
+  it('lists Word Builder, Typing Speed Test and Grammar Quiz', () => {
+    expect(GAMES.map(({ id }) => id)).toEqual(['word-builder', 'typing-speed-test', 'grammar-quiz']);
   });
 
   it.each(GAMES)('has texts in every language and an accent for $id', ({ id, accent }) => {

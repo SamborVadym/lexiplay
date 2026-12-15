@@ -31,6 +31,9 @@ export const en = {
   'game.typing-speed-test.title': 'Typing Speed Test',
   'game.typing-speed-test.description':
     'Type English text as fast and as accurately as you can, and see your speed in words per minute.',
+  'game.grammar-quiz.title': 'English Grammar Quiz',
+  'game.grammar-quiz.description':
+    'Ten questions on English grammar for your level. Pick the right answer and see the rule behind it.',
 
   'dialog.close': 'Close',
 

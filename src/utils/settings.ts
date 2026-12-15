@@ -1,7 +1,8 @@
 import type { Settings } from '../types/settings';
 import { DEFAULT_LANGUAGE, parseLanguage } from './i18n';
+import { DEFAULT_LEVEL, parseLevel } from './learner';
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', language: DEFAULT_LANGUAGE };
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', language: DEFAULT_LANGUAGE, level: DEFAULT_LEVEL };
 
 const KEY = 'lexiplay:settings';
 
@@ -9,7 +10,7 @@ const KEY = 'lexiplay:settings';
 export const parseSettings = (raw: unknown): Settings => {
   const value = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const theme = value['theme'] === 'light' || value['theme'] === 'dark' ? value['theme'] : DEFAULT_SETTINGS.theme;
-  return { theme, language: parseLanguage(value['language']) };
+  return { theme, language: parseLanguage(value['language']), level: parseLevel(value['level']) };
 };
 
 /** Browser storage is sessionStorage only (it is gone when the tab closes). */

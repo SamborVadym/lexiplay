@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lexiplay: a platform of fun games and learning tools for practicing English, aimed at Ukrainian speakers for now. Client-only React app (hosted on GitHub Pages once the repo is public). The games Word Builder and Typing Speed Test live in their own repos today; the plan is to move them in as modules of this app, sharing one account/profile and one Supabase backend (not set up yet).
+Lexiplay: a platform of fun games and learning tools for practicing English, aimed at Ukrainian speakers for now. Client-only React app (hosted on GitHub Pages once the repo is public). The games Word Builder and Typing Speed Test live in their own repos today; the plan is to move them in as modules of this app, sharing one account/profile and one Supabase backend.
 
 This file holds only what you can't learn from the code. Read `package.json` and `.github/workflows/` for commands and checks; put rules that a tool can check into oxlint, TypeScript, Jest or CI, not here.
 
@@ -18,3 +18,12 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - Dark and light theme, like the sibling games (`data-theme` on `<html>`; the light theme remaps the slate colours in `src/index.css`, so write components with the dark palette).
 - Routing: `react-router` v7 (v8 is ESM-only and Jest can't load it). `BrowserRouter` with `basename` from Vite's `BASE_URL` (`src/utils/router.ts`); the build copies `index.html` to `404.html` (`scripts/spa-fallback.mjs`) so a direct link or reload of `/lexiplay/word-builder` works on GitHub Pages. Tests render `App` inside `MemoryRouter`.
 - Adding a game = one entry in `src/data/games.ts` (id, route `path`, emoji, accent) plus its `game.<id>.title` and `game.<id>.description` texts in both locale files; the card opens the internal route. Games live in `src/games/<id>/` (a game's own decisions go in a `CLAUDE.md` there; see `src/games/word-builder/CLAUDE.md` and `src/games/typing-speed-test/CLAUDE.md`) and are lazy-loaded by the registry entry's `component`; game storage keys are namespaced `<id>:*`; each game page is wrapped in `GameShell` (back link to the home page). Theme and interface language are Lexiplay's, shared by all games.
+
+## Backend (Supabase)
+
+- Supabase gives auth and Postgres; the site stays static. See `supabase/README.md` for keys and how migrations are applied.
+- Every database change is a new SQL file in `supabase/migrations/`. New tables must enable Row Level Security, have policies, and grant privileges explicitly (the project does not grant API access to new tables automatically); nothing for `anon` unless needed.
+- Only the publishable key goes into the app (the `VITE_SUPABASE_*` env vars). The secret / service_role key never goes into the repo, the app or a chat.
+- The app must keep working without Supabase (no env vars) and for signed-out visitors, exactly as before. Signing in adds syncing on top.
+- Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Everything else takes the client as an argument; tests use `test/mocks/fakeSupabase.ts`.
+- The sign-in session is kept in sessionStorage like everything else, so it ends when the tab closes.

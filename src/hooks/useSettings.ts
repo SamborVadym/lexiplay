@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Language } from '../types/i18n';
+import type { EnglishLevel } from '../types/learner';
 import type { Settings } from '../types/settings';
 import { applySettings, loadSettings, saveSettings } from '../utils/settings';
 
-/** The theme and the interface language; applied to the page and saved in sessionStorage on every change. */
+/** Theme, interface language and English level; applied to the page and saved in sessionStorage on every change. */
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings>(loadSettings);
 
@@ -20,5 +21,14 @@ export const useSettings = () => {
     setSettings((current) => ({ ...current, language }));
   }, []);
 
-  return { settings, toggleTheme, setLanguage };
+  const setLevel = useCallback((level: EnglishLevel) => {
+    setSettings((current) => ({ ...current, level }));
+  }, []);
+
+  /** Takes over values from elsewhere at once (the profile, after signing in). */
+  const adopt = useCallback((values: Partial<Settings>) => {
+    setSettings((current) => ({ ...current, ...values }));
+  }, []);
+
+  return { settings, toggleTheme, setLanguage, setLevel, adopt };
 };

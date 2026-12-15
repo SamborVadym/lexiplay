@@ -1,19 +1,38 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { Route, Routes } from 'react-router';
+import { AccountButton } from './components/AccountButton';
+import { AccountDialog } from './components/AccountDialog';
 import { Layout } from './components/Layout';
+import { SignInDialog } from './components/SignInDialog';
 import { GAMES } from './data/games';
+import { useApp } from './hooks/useApp';
 import { LanguageContext } from './hooks/useI18n';
-import { useSettings } from './hooks/useSettings';
 import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+/** `client` is null where Supabase isn't configured: the site then works as before, without sign-in. */
+type Props = { client?: SupabaseClient | null; google?: boolean };
+
 /** Needs a router around it (`BrowserRouter` in `main.tsx`, `MemoryRouter` in tests). */
-export const App = () => {
-  const { settings, toggleTheme, setLanguage } = useSettings();
+export const App = ({ client = null, google = false }: Props) => {
+  const app = useApp(client);
+  const account = client && (
+    <AccountButton status={app.status} account={app.account} onSignIn={app.openSignIn} onOpenAccount={app.openAccount} />
+  );
   return (
-    <LanguageContext.Provider value={settings.language}>
+    <LanguageContext.Provider value={app.settings.language}>
       <Routes>
-        <Route element={<Layout theme={settings.theme} onToggleTheme={toggleTheme} onLanguageChange={setLanguage} />}>
+        <Route
+          element={
+            <Layout
+              theme={app.settings.theme}
+              onToggleTheme={app.toggleTheme}
+              onLanguageChange={app.setLanguage}
+              account={account}
+            />
+          }
+        >
           <Route index element={<HomePage />} />
           {GAMES.map((game) => (
             <Route key={game.id} path={game.path} element={<GamePage game={game} />} />
@@ -21,6 +40,16 @@ export const App = () => {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
+      {app.dialog === 'account' && app.account && (
+        <AccountDialog
+          account={app.account}
+          level={app.settings.level}
+          onLevelChange={app.setLevel}
+          onSignOut={() => void app.signOut()}
+          onClose={app.closeDialog}
+        />
+      )}
     </LanguageContext.Provider>
   );
 };

@@ -29,9 +29,9 @@ describe('accounts', () => {
     expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Продовжити з Google' })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Email'), ' olena@example.com ');
-    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
     await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
-    expect(fake.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'olena@example.com', password: 'secret1' });
+    expect(fake.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'olena@example.com', password: 'secret12' });
     expect(dialog).not.toBeInTheDocument();
 
     act(() => fake.emit('SIGNED_IN', { user }));
@@ -94,6 +94,42 @@ describe('accounts', () => {
     }
   });
 
+  it('checks the email and the new password before sending anything, and marks the field', async () => {
+    const fake = fakeSupabase();
+    renderApp({ client: fake.client });
+    await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
+    const email = screen.getByLabelText('Email');
+    await userEvent.type(email, 'olena@example');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'old');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Це не схоже на адресу email');
+    expect(email).toHaveAttribute('aria-invalid', 'true');
+    expect(email).toHaveAccessibleDescription(/Це не схоже на адресу email/);
+    expect(fake.auth.signInWithPassword).not.toHaveBeenCalled();
+
+    // Signing in doesn't check the password rule: older accounts may have shorter ones.
+    await userEvent.type(email, '.com');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
+    expect(fake.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'olena@example.com', password: 'old' });
+  });
+
+  it('asks for a stronger password when creating an account', async () => {
+    const fake = fakeSupabase();
+    renderApp({ client: fake.client });
+    await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ще немає акаунта? Створи його' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Створити акаунт' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Введи email.');
+    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
+    const password = screen.getByLabelText('Пароль');
+    await userEvent.type(password, 'secret');
+    expect(screen.getByText('Надійність: слабкий')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Створити акаунт' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Пароль має містити щонайменше 8 символів.');
+    expect(password).toHaveAttribute('aria-invalid', 'true');
+    expect(fake.auth.signUp).not.toHaveBeenCalled();
+  });
+
   it('creates an account and asks to confirm the email', async () => {
     const fake = fakeSupabase();
     renderApp({ client: fake.client });
@@ -102,14 +138,14 @@ describe('accounts', () => {
     expect(screen.getByRole('dialog', { name: 'Створення акаунта' })).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
-    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
     // The role: learning is chosen until another is picked.
     expect(screen.getByRole('radio', { name: /Хочу навчатися/ })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: /Я викладаю/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Створити акаунт' }));
     expect(fake.auth.signUp).toHaveBeenCalledWith({
       email: 'new@example.com',
-      password: 'secret1',
+      password: 'secret12',
       options: { emailRedirectTo: 'http://localhost/', data: { role: 'teacher' } },
     });
     // The form is replaced by clear next steps for the address just used.
@@ -153,7 +189,7 @@ describe('accounts', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Email'), 'c@d.e');
-    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
     await userEvent.click(screen.getByRole('button', { name: 'Вже маєш акаунт? Увійди' }));
     expect(screen.getByLabelText('Email')).toHaveValue('');
     expect(screen.getByLabelText('Пароль')).toHaveValue('');
@@ -171,7 +207,7 @@ describe('accounts', () => {
     renderApp({ client: fake.client });
     await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
     await userEvent.type(screen.getByLabelText('Email'), 'late@example.com');
-    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
     fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
     expect(await screen.findByRole('alert')).toHaveTextContent('Спершу підтвердь email');
 
@@ -188,7 +224,7 @@ describe('accounts', () => {
     renderApp({ client: fake.client });
     await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
     await userEvent.type(screen.getByLabelText('Email'), 'late@example.com');
-    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
     fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
     await userEvent.click(await screen.findByRole('button', { name: 'Надіслати лист ще раз' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так');

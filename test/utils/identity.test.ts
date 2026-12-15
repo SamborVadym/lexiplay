@@ -25,8 +25,25 @@ describe('identity', () => {
 
   it('reports the first problem of the form', () => {
     expect(identityError({ firstName: 'Olena', lastName: null, nickname: 'olena' })).toBeNull();
-    expect(identityError({ firstName: null, lastName: 'a'.repeat(41), nickname: 'x' })).toBe('identity.error.nameLength');
-    expect(identityError({ firstName: null, lastName: null, nickname: 'x' })).toBe('identity.error.nicknameLength');
+    expect(identityError({ firstName: null, lastName: 'a'.repeat(41), nickname: 'x' })).toEqual({
+      field: 'lastName',
+      key: 'identity.error.nameLength',
+    });
+    expect(identityError({ firstName: null, lastName: null, nickname: 'x' })).toEqual({
+      field: 'nickname',
+      key: 'identity.error.nicknameLength',
+    });
+  });
+
+  it('allows names in Latin, Ukrainian, with accents, apostrophes and hyphens, and nothing else', () => {
+    for (const name of ['Анна-Марія', 'О’Коннор', 'Zoë', 'Łukasz Wójcik', "D'Arcy", 'Ґанна']) expect(nameError(name)).toBeNull();
+    for (const name of ['Anna 😀', '<b>Anna</b>', 'Anna2', '---', "''"]) expect(nameError(name)).toBe('identity.error.nameChars');
+  });
+
+  it('refuses reserved nicknames, whatever the case', () => {
+    expect(nicknameError('Admin')).toBe('identity.error.nicknameReserved');
+    expect(nicknameError('МОДЕРАТОР')).toBe('identity.error.nicknameReserved');
+    expect(nicknameError('admin_olena')).toBeNull();
   });
 
   it('shows the nickname, else the first name, never anything else', () => {

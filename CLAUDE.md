@@ -41,3 +41,9 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - Games store a result only through `useRecordResult()` (`src/lib/resultQueue.ts`): signed in it goes to the account; signed out, or when the write fails, it waits in sessionStorage (`lexiplay:unsent-results`) and is sent when someone signs in or the connection comes back. Each result has a `clientId` so it never counts twice.
 - Rows sent later are marked `deferred`: they count in the player's own stats but never on leaderboards. The database checks values, word letters and the pace of live rounds (`supabase/tests/results.sql`).
 - What is kept and shown is described to players on `/privacy` (and at sign-up); change that page when the data changes.
+
+## Validation
+
+- Every rule on what people type lives once in `src/utils` (`identity.ts`, `credentials.ts`), returns a locale key, and is enforced again in the database (check constraints, triggers) with the same rule, tested in `supabase/tests/`. Never trust the browser alone.
+- Forms use `noValidate` and show our own message (`role="alert"` with an id); the field it is about gets `aria-invalid` and `aria-describedby` pointing to it. Raw Supabase error text is never shown: known codes map to friendly keys (`src/lib/auth.ts`, `useIdentity`).
+- New passwords: 8–72 characters with a letter and a digit (`newPasswordError`), with a strength hint; signing in doesn't check the rule, so older accounts still work. Supabase's own minimum (Authentication settings) must match.

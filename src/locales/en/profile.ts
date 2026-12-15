@@ -19,6 +19,8 @@ export const profile = {
   'identity.private': 'Others see your nickname, or your first name if you have no nickname. Your email and last name are never shown.',
   'identity.save': 'Save',
   'identity.error.nameLength': 'A name can be at most 40 characters.',
+  'identity.error.nameChars': 'A name can only have letters, spaces, apostrophes and hyphens.',
+  'identity.error.nicknameReserved': 'This nickname is reserved. Choose another one.',
   'identity.error.nicknameLength': 'A nickname needs 3 to 20 characters.',
   'identity.error.nicknameChars': 'A nickname can only have letters, digits, "_", "." and "-".',
   'identity.error.taken': 'This nickname is already taken. Try another one.',

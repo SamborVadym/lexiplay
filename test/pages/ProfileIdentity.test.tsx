@@ -70,6 +70,21 @@ describe('name and nickname', () => {
     await userEvent.type(screen.getByLabelText('Нікнейм'), ' k');
     await save();
     expect(await screen.findByRole('alert')).toHaveTextContent('лише літери, цифри');
+    const nickname = screen.getByLabelText('Нікнейм');
+    expect(nickname).toHaveAttribute('aria-invalid', 'true');
+    expect(nickname).toHaveAccessibleDescription(/It must be unique|Має бути унікальним|унікальн.*лише літери, цифри/s);
+    expect(screen.getByLabelText('Ім’я')).toHaveAttribute('aria-invalid', 'false');
+
+    await userEvent.clear(nickname);
+    await userEvent.type(nickname, 'Admin');
+    await save();
+    expect(await screen.findByRole('alert')).toHaveTextContent('зарезервовано');
+
+    await userEvent.clear(nickname);
+    await userEvent.type(screen.getByLabelText('Ім’я'), 'Olena 😀');
+    await save();
+    expect(await screen.findByRole('alert')).toHaveTextContent('лише літери, пробіли, апострофи й дефіси');
+    expect(screen.getByLabelText('Ім’я')).toHaveAttribute('aria-invalid', 'true');
     expect(fake.updates).toEqual([]);
   });
 
@@ -83,6 +98,7 @@ describe('name and nickname', () => {
     refuse('23505');
     await save();
     expect(await screen.findByRole('alert')).toHaveTextContent('уже зайнятий');
+    expect(screen.getByLabelText('Нікнейм')).toHaveAttribute('aria-invalid', 'true');
     refuse('23514');
     await save();
     expect(await screen.findByRole('alert')).toHaveTextContent('Деякі значення недопустимі');

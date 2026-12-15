@@ -5,6 +5,9 @@ import { ProfileSection } from './ProfileSection';
 
 type Field = 'firstName' | 'lastName' | 'nickname';
 
+const HINT_ID = 'identity-nickname-hint';
+const ERROR_ID = 'identity-error';
+
 const FIELD =
   'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
@@ -12,13 +15,15 @@ const FIELD =
 export const IdentitySection = () => {
   const { t } = useI18n();
   const identity = useIdentityForm();
-  const input = (field: Field, label: string, autoComplete: string, maxLength: number) => (
+  const input = (field: Field, label: string, autoComplete: string, maxLength: number, hint?: string) => (
     <label className="flex flex-col gap-1 font-bold">
       {label}
       <input
         type="text"
         autoComplete={autoComplete}
         maxLength={maxLength}
+        aria-invalid={identity.errorField === field}
+        aria-describedby={[hint, identity.errorField === field ? ERROR_ID : null].filter(Boolean).join(' ') || undefined}
         value={identity.fields[field]}
         onChange={(event) => identity.change(field, event.target.value)}
         className={FIELD}
@@ -32,14 +37,16 @@ export const IdentitySection = () => {
           {input('firstName', t('identity.firstName'), 'given-name', NAME_MAX)}
           {input('lastName', t('identity.lastName'), 'family-name', NAME_MAX)}
         </div>
-        {input('nickname', t('identity.nickname'), 'nickname', NICKNAME_MAX)}
-        <p className="text-sm text-slate-400">{t('identity.nicknameHint')}</p>
+        {input('nickname', t('identity.nickname'), 'nickname', NICKNAME_MAX, HINT_ID)}
+        <p id={HINT_ID} className="text-sm text-slate-400">
+          {t('identity.nicknameHint')}
+        </p>
         <p className="rounded-2xl bg-slate-900 px-4 py-3 text-slate-300">
           {t('identity.preview')} <strong className="text-slate-100">{identity.previewName ?? t('identity.anonymous')}</strong>
         </p>
         <p className="text-sm text-slate-400">{t('identity.private')}</p>
         {identity.error && (
-          <p role="alert" className="text-sm text-red-400">
+          <p id={ERROR_ID} role="alert" className="text-sm text-red-400">
             {t(identity.error)}
           </p>
         )}

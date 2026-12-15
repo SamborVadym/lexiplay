@@ -1,11 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Link } from 'react-router';
+import { EMAIL_MAX, PASSWORD_MAX } from '../utils/credentials';
+import { PasswordHint } from './PasswordHint';
 import { useDialog } from '../hooks/useDialog';
 import { useI18n } from '../hooks/useI18n';
 import { useSignIn } from '../hooks/useSignIn';
 import { CheckEmail } from './CheckEmail';
 import { Dialog } from './Dialog';
 import { RolePicker } from './role/RolePicker';
+
+const HINT_ID = 'sign-in-password-hint';
+const ERROR_ID = 'sign-in-error';
 
 type Props = { client: SupabaseClient; google: boolean; onClose: () => void };
 
@@ -50,14 +55,17 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
               <p className="my-4 text-center text-sm text-slate-400">{t('auth.or')}</p>
             </>
           )}
-          <form onSubmit={form.submit} className="flex flex-col gap-3">
+          <form onSubmit={form.submit} noValidate className="flex flex-col gap-3">
             <label className="flex flex-col gap-1 font-bold">
               {t('auth.email')}
               <input
                 ref={focusRef}
                 type="email"
                 required
+                maxLength={EMAIL_MAX}
                 autoComplete="email"
+                aria-invalid={form.errorField === 'email'}
+                aria-describedby={form.errorField === 'email' ? ERROR_ID : undefined}
                 value={form.email}
                 onChange={(event) => form.setEmail(event.target.value)}
                 className={FIELD}
@@ -68,16 +76,21 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
               <input
                 type="password"
                 required
-                minLength={6}
+                maxLength={PASSWORD_MAX}
                 autoComplete={signingUp ? 'new-password' : 'current-password'}
+                aria-invalid={form.errorField === 'password'}
+                aria-describedby={
+                  [signingUp ? HINT_ID : null, form.errorField === 'password' ? ERROR_ID : null].filter(Boolean).join(' ') || undefined
+                }
                 value={form.password}
                 onChange={(event) => form.setPassword(event.target.value)}
                 className={FIELD}
               />
             </label>
+            {signingUp && <PasswordHint id={HINT_ID} strength={form.strength} />}
             {signingUp && <RolePicker legend={t('role.question')} value={form.role} onChange={form.setRole} disabled={form.busy} />}
             {form.error && (
-              <p role="alert" className="text-red-400">
+              <p id={ERROR_ID} role="alert" className="text-red-400">
                 {t(form.error)}
               </p>
             )}

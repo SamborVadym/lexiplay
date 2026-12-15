@@ -45,6 +45,8 @@ export const useIdentityForm = () => {
   const [fields, setFields] = useState<Fields>(() => toFields(saved));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  /** The field the error is about, if it is about one. */
+  const [errorField, setErrorField] = useState<keyof Fields | null>(null);
   const [done, setDone] = useState(false);
 
   const change = (field: keyof Fields, value: string) => {
@@ -57,7 +59,8 @@ export const useIdentityForm = () => {
     if (!client || !userId) return;
     const next = fromFields(fields);
     const problem = identityError(next);
-    setError(problem);
+    setError(problem?.key ?? null);
+    setErrorField(problem?.field ?? null);
     setDone(false);
     if (problem) return;
     setBusy(true);
@@ -65,6 +68,7 @@ export const useIdentityForm = () => {
     setBusy(false);
     if (result !== 'saved') {
       setError(SAVE_ERRORS[result]);
+      setErrorField(result === 'taken' ? 'nickname' : null);
       return;
     }
     setIdentity(userId, next);
@@ -78,6 +82,7 @@ export const useIdentityForm = () => {
     fields,
     busy,
     error,
+    errorField,
     saved: done,
     change,
     save: (event: FormEvent) => void save(event),

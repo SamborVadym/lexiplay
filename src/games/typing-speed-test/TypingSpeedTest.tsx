@@ -7,6 +7,7 @@ import { MistakesBreakdown } from './components/MistakesBreakdown';
 import { Results } from './components/Results';
 import { SettingsBar } from './components/SettingsBar';
 import { TypingArea } from './components/TypingArea';
+import { useI18n } from './hooks/useI18n';
 import { useAppearance } from './hooks/useAppearance';
 import { useCertificate } from './hooks/useCertificate';
 import { useKeyboardFocus } from './hooks/useKeyboardFocus';
@@ -17,12 +18,13 @@ import { useTypingTest } from './hooks/useTypingTest';
 export const TypingSpeedTest = () => {
   const test = useTypingTest();
   const certificate = useCertificate(test.lastResult);
+  const { t } = useI18n();
   const isTouch = useMediaQuery(TOUCH_QUERY);
   const { areaRef, onFocus } = useKeyboardFocus(isTouch);
   const { appearance, textStyle, selectTextSize } = useAppearance();
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary t={t}>
     <div data-game="typing-speed-test" className="mx-auto flex w-full max-w-4xl flex-col gap-8 py-2 text-slate-200">
       <header className="flex flex-col items-center gap-4">
         <h1 className="text-3xl font-bold text-amber-400">Typing Speed Test</h1>

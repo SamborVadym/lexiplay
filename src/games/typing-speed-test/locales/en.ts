@@ -1,0 +1,87 @@
+import type { Message } from '../types/i18n';
+
+/** All text of the game's interface. The keys here are the reference: every other language has exactly the same ones. The text to type, the title and the certificate PDF stay English. */
+export const en = {
+  'text.paragraphs': 'Paragraphs',
+  'text.punctuation': 'Punctuation & numbers',
+  'size.small': 'Small',
+  'size.medium': 'Medium',
+  'size.large': 'Large',
+  'unit.seconds': '{count}s',
+  'unit.wpm': '{count} WPM',
+  'mistakes.count': { one: '{count} mistake', other: '{count} mistakes' },
+
+  'settings.text': 'Text',
+  'settings.time': 'Time',
+  'settings.textSize': 'Text size',
+  'settings.stopOnError': 'Stop on error',
+  'settings.stopOnErrorHint': 'A wrong letter stops the caret until you type the right one',
+
+  'live.time': 'Time',
+  'live.wpm': 'WPM',
+  'live.accuracy': 'Accuracy',
+  'live.timeLeft': 'Time left',
+  'live.liveWpm': 'Live WPM',
+  'live.liveAccuracy': 'Live accuracy',
+
+  'start.button': 'Start typing',
+  'start.orEnter': 'or press Enter',
+  'start.startingIn': 'Starting in',
+  'start.timerNote': 'The timer starts after a 3-second countdown, not on a key press.',
+
+  'typing.inputLabel': 'Type the text here',
+  'typing.clickToKeep': 'Click the text to keep typing.',
+  'typing.tapToKeep': 'Tap the text to keep typing.',
+  'typing.practice': "Practice: the words you got wrong. It isn't saved to your results. Press New text to leave.",
+
+  'controls.restart': 'Restart',
+  'controls.newText': 'New text',
+  'controls.tipEsc': 'Tip: press Esc to restart.',
+
+  'results.title': 'Results',
+  'results.newBest': 'New personal best!',
+  'results.wpm': 'WPM',
+  'results.accuracy': 'Accuracy',
+  'results.rawWpm': 'Raw WPM',
+  'results.correctChars': 'Correct characters',
+  'results.mistakes': 'Mistakes',
+  'results.time': 'Time',
+
+  'chart.title': 'Speed over time',
+  'chart.mistakesNote': '(red dots: mistakes)',
+
+  'mistakes.title': 'Your mistakes',
+  'mistakes.none': 'No mistakes this time. Clean run!',
+  'mistakes.letters': 'Letters you missed most',
+  'mistakes.words': 'Words with mistakes',
+  'mistakes.heatmap': 'Where your mistakes are',
+  'mistakes.space': 'space',
+  'mistakes.heatMissed': '{count} missed',
+  'mistakes.practice': 'Practice these words',
+
+  'history.label': 'Your results',
+  'history.title': 'Your results in this tab',
+  'history.best': 'Best:',
+  'history.bestAccuracy': 'with {accuracy}% accuracy',
+  'history.colTime': 'Time',
+  'history.colWpm': 'WPM',
+  'history.colAccuracy': 'Accuracy',
+  'history.colMode': 'Mode',
+
+  'certificate.open': 'Get certificate',
+  'certificate.creating': 'Creating PDF…',
+  'certificate.error': 'The PDF could not be created. Please try again.',
+  'certificate.loadError': 'The PDF tool could not be loaded. Reload the page (Cmd+R or Ctrl+R) and try again.',
+  'certificate.form': 'Certificate',
+  'certificate.title': 'Get your certificate',
+  'certificate.text': 'Your name, in English letters, goes on a PDF certificate with this result. It stays in this browser tab and is not sent anywhere.',
+  'certificate.firstName': 'First name',
+  'certificate.lastName': 'Last name',
+  'certificate.nameHint': 'Please use English letters, e.g. Vadym Sambor.',
+  'certificate.cancel': 'Cancel',
+  'certificate.download': 'Download PDF',
+
+  'crash.title': 'Something went wrong',
+  'crash.text': 'The test crashed. Your saved results are not lost.',
+  'crash.retry': 'Try again',
+} as const satisfies Record<string, Message>;

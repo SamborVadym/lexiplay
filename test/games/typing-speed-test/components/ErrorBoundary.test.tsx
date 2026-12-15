@@ -1,3 +1,4 @@
+import { defaultTranslate } from '../../../../src/games/typing-speed-test/utils/i18n';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ErrorBoundary } from '../../../../src/games/typing-speed-test/components/ErrorBoundary';
 
@@ -25,7 +26,7 @@ describe('ErrorBoundary', () => {
   it('shows its children when nothing fails', () => {
     shouldCrash = false;
     render(
-      <ErrorBoundary>
+      <ErrorBoundary t={defaultTranslate}>
         <Crashy />
       </ErrorBoundary>,
     );
@@ -35,7 +36,7 @@ describe('ErrorBoundary', () => {
 
   it('shows a message when a child crashes, and can try again', () => {
     render(
-      <ErrorBoundary>
+      <ErrorBoundary t={defaultTranslate}>
         <Crashy />
       </ErrorBoundary>,
     );

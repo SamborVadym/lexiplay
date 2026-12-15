@@ -16,7 +16,7 @@ export interface ChartLayout {
   maxWpm: number;
   line: string;
   /** Seconds with mistakes, drawn as red dots on the line. */
-  mistakeDots: { second: number; x: number; y: number; radius: number; label: string }[];
+  mistakeDots: { second: number; x: number; y: number; radius: number; mistakes: number }[];
   /** Horizontal guide lines with their WPM labels. */
   gridLines: { wpm: number; y: number }[];
   /** Labels on the time axis. */

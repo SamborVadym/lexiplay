@@ -1,3 +1,5 @@
+import type { Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
 import { wordsPerMinute } from './stats';
 import type { ProgressPoint } from '../types/session';
 import type { ChartLayout, ChartPoint, ChartSize } from '../types/chart';
@@ -68,8 +70,8 @@ export const mistakeDotRadius = (mistakes: number): number =>
   BASE_DOT_RADIUS + Math.min(mistakes, MAX_EXTRA_DOT_RADIUS);
 
 /** Tooltip text for a second with mistakes, e.g. "4s: 2 mistakes". */
-export const mistakeLabel = (second: number, mistakes: number): string =>
-  `${second}s: ${mistakes} mistake${mistakes === 1 ? '' : 's'}`;
+export const mistakeLabel = (second: number, mistakes: number, t: Translate = defaultTranslate): string =>
+  `${t('unit.seconds', { count: second })}: ${t('mistakes.count', { count: mistakes })}`;
 
 export const CHART_SIZE: ChartSize = { width: 600, height: 160 };
 const TIME_LABEL_STEP = 10;
@@ -90,7 +92,7 @@ export const buildChartLayout = (
       .map((point) => ({
         second: point.second,
         radius: mistakeDotRadius(point.mistakes),
-        label: mistakeLabel(point.second, point.mistakes),
+        mistakes: point.mistakes,
         ...place(point),
       })),
     gridLines: Array.from({ length: GRID_PARTS + 1 }, (_, part) => ({

@@ -28,10 +28,22 @@ export const CertificatePanel = ({
       ref={openButtonRef}
       type="button"
       onClick={open}
-      className="self-start rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300"
+      disabled={status === 'generating'}
+      className="self-start rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60"
     >
-      Get certificate
+      {!isOpen && status === 'generating' ? 'Creating PDF…' : 'Get certificate'}
     </button>
+    {/* Signed in, the PDF is made straight from the profile, so its errors show here rather than in the form. */}
+    {!isOpen && status === 'error' && (
+      <p role="alert" className="text-sm text-rose-400">
+        The PDF could not be created. Please try again.
+      </p>
+    )}
+    {!isOpen && status === 'load-error' && (
+      <p role="alert" className="text-sm text-rose-400">
+        The PDF tool could not be loaded. Reload the page (Cmd+R or Ctrl+R) and try again.
+      </p>
+    )}
     {isOpen && (
       // The backdrop only closes on click; keyboard users close with Esc (the cancel event) or Cancel.
       // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions

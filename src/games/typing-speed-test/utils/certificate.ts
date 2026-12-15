@@ -1,6 +1,8 @@
+import { transliterateUkrainian } from '../../../utils/transliterate';
 import { variantLabel } from './text';
 import type { TestResult } from '../types/results';
 import type { CertificateData, CertificateNames } from '../types/certificate';
+import type { Identity } from '../../../types/profile';
 
 export const NAME_MAX_LENGTH = 40;
 
@@ -8,7 +10,9 @@ export const NAME_MAX_LENGTH = 40;
 export const CERTIFICATE_WIDTH = 1754;
 export const CERTIFICATE_HEIGHT = 1240;
 
-export const SITE_URL = 'samborvadym.github.io/lexiplay/typing-speed-test';
+/** Printed without https://, like the rest of Lexiplay's share texts. */
+export const SITE_URL = 'samborvadym.github.io/lexiplay';
+export const BRAND = 'Lexiplay';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -30,6 +34,23 @@ export const isValidName = (value: string): boolean => {
   return name.length <= NAME_MAX_LENGTH && ENGLISH_NAME.test(name);
 };
 
+/**
+ * The profile's name in English letters (Ukrainian is transliterated), ready for the certificate; the last name is
+ * optional there. Null when there is no first name, or something can't be written in English letters: the form then
+ * asks, starting from `profileNamesDraft`.
+ */
+export const certificateNamesFromProfile = ({ firstName, lastName }: Pick<Identity, 'firstName' | 'lastName'>): CertificateNames | null => {
+  const names = profileNamesDraft({ firstName, lastName });
+  const lastOk = names.lastName === '' || isValidName(names.lastName);
+  return isValidName(names.firstName) && lastOk ? names : null;
+};
+
+/** The profile's name, transliterated, to start the form with when it can't go on the certificate as it is. */
+export const profileNamesDraft = ({ firstName, lastName }: Pick<Identity, 'firstName' | 'lastName'>): CertificateNames => ({
+  firstName: normalizeName(transliterateUkrainian(firstName ?? '')),
+  lastName: normalizeName(transliterateUkrainian(lastName ?? '')),
+});
+
 export const isCertificateNames = (value: unknown): value is CertificateNames => {
   if (typeof value !== 'object' || value === null) {
     return false;
@@ -47,7 +68,8 @@ export const formatCertificateDate = (timestamp: number): string =>
   });
 
 export const buildCertificate = (names: CertificateNames, result: TestResult): CertificateData => ({
-  fullName: `${normalizeName(names.firstName)} ${normalizeName(names.lastName)}`,
+  // The last name may be missing (it is optional in the profile).
+  fullName: [names.firstName, names.lastName].map(normalizeName).filter(Boolean).join(' '),
   wpm: result.wpm,
   rawWpm: result.rawWpm,
   accuracy: result.accuracy,
@@ -55,14 +77,14 @@ export const buildCertificate = (names: CertificateNames, result: TestResult): C
   date: formatCertificateDate(result.finishedAt),
 });
 
-/** File name with the person's name, e.g. "typing-certificate-vadym-sambor.pdf". */
+/** File name with the person's name, e.g. "lexiplay-typing-certificate-vadym-sambor.pdf". */
 export const certificateFileName = (fullName: string): string => {
   const slug = fullName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-  return slug ? `typing-certificate-${slug}.pdf` : 'typing-certificate.pdf';
+  return slug ? `lexiplay-typing-certificate-${slug}.pdf` : 'lexiplay-typing-certificate.pdf';
 };
 
 /** The largest font size, up to maxSize, at which the text fits in maxWidth. */
@@ -114,6 +136,7 @@ export const drawCertificate = (ctx: CanvasRenderingContext2D, data: Certificate
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
+  writeLine(ctx, BRAND.toUpperCase(), 170, `600 30px ${SANS}`, MUTED);
   writeLine(ctx, 'CERTIFICATE', 270, `bold 96px ${SERIF}`, INK);
   writeLine(ctx, 'OF TYPING SPEED', 340, `600 36px ${SANS}`, ACCENT);
   writeLine(ctx, 'This is to certify that', 470, `italic 36px ${SERIF}`, MUTED);
@@ -140,5 +163,5 @@ export const drawCertificate = (ctx: CanvasRenderingContext2D, data: Certificate
   ctx.fillText(data.date, 150, 1110);
 
   ctx.textAlign = 'right';
-  ctx.fillText(`Typing Speed Test  ·  ${SITE_URL}`, width - 150, 1110);
+  ctx.fillText(`${BRAND} Typing Speed Test  ·  ${SITE_URL}`, width - 150, 1110);
 };

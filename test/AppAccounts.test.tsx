@@ -64,6 +64,23 @@ describe('accounts', () => {
     expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
   });
 
+  it('focuses no form control by itself on a touch screen, so no keyboard or picker pops up', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query === '(pointer: coarse)' })) as typeof window.matchMedia;
+    try {
+      const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'uk' } });
+      renderApp({ client: fake.client });
+      await userEvent.click(await screen.findByRole('button', { name: 'Твій акаунт (olena@example.com)' }));
+      expect(screen.getByRole('combobox', { name: 'Твій рівень англійської' })).not.toHaveFocus();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Увійти' }));
+      expect(screen.getByLabelText('Email')).not.toHaveFocus();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('creates an account and asks to confirm the email', async () => {
     const fake = fakeSupabase();
     renderApp({ client: fake.client });

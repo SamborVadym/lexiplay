@@ -34,3 +34,10 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Components get it from `useSupabase()` (set by `App`), libs take it as an argument; tests use `test/mocks/fakeSupabase.ts`.
 - The sign-in session is kept in sessionStorage like everything else, so it ends when the tab closes.
 - Signing out (from any page, or the session ending) goes to the home page (`useHomeOnSignOut`); `/profile` sends signed-out visitors home.
+
+## Results and statistics
+
+- Every finished round or test is one row in the database that can't be changed (`word_builder_rounds`, `typing_tests`); stats, streaks, best scores and leaderboards are computed from these rows, never stored as totals the client can write. The plan (Vadym approved it): https://claude.ai/artifact/4nYfn7SaTGCVQBZnDT4fyA
+- Games store a result only through `useRecordResult()` (`src/lib/resultQueue.ts`): signed in it goes to the account; signed out, or when the write fails, it waits in sessionStorage (`lexiplay:unsent-results`) and is sent when someone signs in or the connection comes back. Each result has a `clientId` so it never counts twice.
+- Rows sent later are marked `deferred`: they count in the player's own stats but never on leaderboards. The database checks values, word letters and the pace of live rounds (`supabase/tests/results.sql`).
+- What is kept and shown is described to players on `/privacy` (and at sign-up); change that page when the data changes.

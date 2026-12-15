@@ -17,6 +17,8 @@ type Options = {
 export const fakeSupabase = ({ session = null, profile = { english_level: null, ui_language: null }, profileError = false }: Options = {}) => {
   let listener: Listener | null = null;
   const updates: unknown[] = [];
+  /** What was added to which table (results). */
+  const upserts: Array<{ table: string; rows: unknown }> = [];
 
   const emit = (event: string, next: Session) => listener?.(event, next);
 
@@ -38,7 +40,11 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
     }),
   };
 
-  const from = jest.fn(() => ({
+  const from = jest.fn((table: string) => ({
+    upsert: async (rows: unknown): Promise<Result> => {
+      upserts.push({ table, rows });
+      return { error: null };
+    },
     select: () => ({
       eq: () => ({
         maybeSingle: async (): Promise<Result> =>
@@ -60,5 +66,5 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
   };
   const storage = { from: jest.fn(() => bucket) };
 
-  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates };
+  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates, upserts };
 };

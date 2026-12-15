@@ -4,6 +4,7 @@ import { useAppStore, type OpenDialog } from '../store/appStore';
 import type { AuthLanding } from '../types/auth';
 import { useAuthSync, useHomeOnSignOut } from './useAuth';
 import { useProfileSync } from './useProfileSync';
+import { usePendingResultsSync } from './useResults';
 import { useRoleQuestion } from './useRole';
 import { useApplySettings, useSettings } from './useSettings';
 
@@ -17,6 +18,7 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
   useAuthSync(client);
   useHomeOnSignOut();
   useProfileSync(client);
+  usePendingResultsSync(client);
   const { settings, toggleTheme, setLanguage } = useSettings();
   const status = useAppStore((state) => state.auth.status);
   const dialog = useAppStore((state) => state.dialog);

@@ -51,3 +51,10 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - The game page is loaded on demand (`lazy` in `src/data/games.ts`), so its dictionary and translations are separate chunks that load only when `/word-builder` opens.
 - The share text and card link to `https://samborvadym.github.io/lexiplay/word-builder` (works once the repo is public and Pages is on).
 - `npm run build:words` and `npm run build:definitions` (scripts in `scripts/word-builder/`) regenerate the data files in `src/games/word-builder/data/`.
+
+## Results in the account
+
+- Every counted round (not leaving at once with 0 words) is stored through `useRecordRound` → Lexiplay's `useRecordResult`: signed in it goes to `word_builder_rounds`, signed out it waits in the tab and joins the account on sign-in (as a "sent later" round: in your stats, never on leaderboards).
+- Signed in, stats, best scores and the daily streak are worked out from the account's rounds (`useAppStore().rounds`, `src/utils/accountStats.ts`), so they follow the player to every device; signed out, the tab's `word-builder:*` keys are used as before. The tab copies are still written either way.
+- Saved words, signed in, are the account's `saved_words`: the tab's words are added on sign-in and every save or remove is written to it.
+- The database refuses a live round that arrives sooner than its length after the previous one, so a round ended early is kept in the tab and sent later.

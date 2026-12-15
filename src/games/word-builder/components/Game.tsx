@@ -3,6 +3,7 @@ import { useBestScores } from '../hooks/useBestScores';
 import { useDailyStreak } from '../hooks/useDailyStreak';
 import { useFeedback } from '../hooks/useFeedback';
 import { useGame } from '../hooks/useGame';
+import { useRecordRound } from '../hooks/useRecordRound';
 import { useStats } from '../hooks/useStats';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
@@ -20,15 +21,25 @@ type Props = {
 export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, sound, animations }: Props) => {
   const feedback = useFeedback({ sound, animations });
   const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play });
+  // Leaving at once, with no words, is not a played round: it counts for neither the streak nor the stats.
+  const counted = game.phase === 'finished' && !(game.endedEarly && game.words.length === 0);
+  const round = useRecordRound({
+    counted,
+    bigWord: game.bigWord,
+    words: game.words,
+    possible: game.possible,
+    durationMinutes: durationSeconds / 60,
+    minWordLength: game.minLength,
+    dailyDate: game.dailyDate,
+  });
   const best = useBestScores({
     finished: game.phase === 'finished',
     bigWord: game.bigWord,
     score: game.words.length,
     durationMinutes: durationSeconds / 60,
     minWordLength: game.minLength,
+    round,
   });
-  // Leaving at once, with no words, is not a played round: it counts for neither the streak nor the stats.
-  const counted = game.phase === 'finished' && !(game.endedEarly && game.words.length === 0);
   const daily = useDailyStreak({ finished: counted, dailyDate: game.dailyDate });
   const stats = useStats({ finished: counted, score: game.words.length });
   const playing = game.phase === 'playing';

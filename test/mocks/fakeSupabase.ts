@@ -11,10 +11,17 @@ type Options = {
   /** The `profiles` row; null = no row. */
   profile?: Record<string, unknown> | null;
   profileError?: boolean;
+  /** Rows already in other tables (results, saved words), by table name. */
+  tables?: Record<string, Array<Record<string, unknown>>>;
 };
 
 /** Just enough of a Supabase client for the app: auth events, the sign-in calls and the `profiles` table. */
-export const fakeSupabase = ({ session = null, profile = { english_level: null, ui_language: null }, profileError = false }: Options = {}) => {
+export const fakeSupabase = ({
+  session = null,
+  profile = { english_level: null, ui_language: null },
+  profileError = false,
+  tables = {},
+}: Options = {}) => {
   let listener: Listener | null = null;
   const updates: unknown[] = [];
   /** What was added to which table (results). */
@@ -40,12 +47,29 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
     }),
   };
 
+  /** Rows of the other tables: what was there at the start plus what was added; reads give them back as they are. */
+  const rowsOf = (table: string) => (tables[table] ??= []);
+  /** A read of a table: awaitable as it is, or after `order` and `limit`, like the real query builder. */
+  const read = (table: string) => {
+    const result = async (): Promise<Result> => ({ data: [...rowsOf(table)], error: null });
+    const query = { order: () => query, limit: result, then: (resolve: (value: Result) => void) => void result().then(resolve) };
+    return query;
+  };
+
   const from = jest.fn((table: string) => ({
     upsert: async (rows: unknown): Promise<Result> => {
       upserts.push({ table, rows });
+      rowsOf(table).unshift(...(rows as Array<Record<string, unknown>>));
       return { error: null };
     },
+    delete: () => ({
+      eq: async (column: string, value: unknown): Promise<Result> => {
+        tables[table] = rowsOf(table).filter((row) => row[column] !== value);
+        return { error: null };
+      },
+    }),
     select: () => ({
+      ...read(table),
       eq: () => ({
         maybeSingle: async (): Promise<Result> =>
           profileError ? { data: null, error: { message: 'relation "profiles" does not exist' } } : { data: profile, error: null },
@@ -66,5 +90,5 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
   };
   const storage = { from: jest.fn(() => bucket) };
 
-  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates, upserts };
+  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates, upserts, tables };
 };

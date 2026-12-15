@@ -7,6 +7,8 @@ import { gameReducer, initialGameState } from '../utils/game';
 import { keepPicked, sanitizeInput, tapTile } from '../utils/letters';
 import type { FeedbackKind } from '../types/feedback';
 import type { LookupResult } from '../types/network';
+import type { RoundSource } from '../types/round';
+import { roundDictionary } from '../utils/round';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom } from '../utils/random';
 import { validateWord } from '../utils/validation';
@@ -24,6 +26,8 @@ type Options = {
   now?: () => Date;
   /** Called when a word is accepted or rejected and when time runs out (for sounds and animations). */
   onFeedback?: (kind: FeedbackKind) => void;
+  /** Rounds from the database (when Supabase is set up); without it, rounds come from `dictionary` and `bigWords`. */
+  rounds?: RoundSource | undefined;
 };
 
 type Entry = { input: string; picked: number[] };
@@ -40,6 +44,7 @@ export const useGame = ({
   lookup = checkWordOnlineIfKnown,
   now = () => new Date(),
   onFeedback,
+  rounds,
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const previousState = useRef(state);
@@ -61,7 +66,13 @@ export const useGame = ({
   const pendingWords = useRef(new Set<string>());
 
   // Computed once per round (the big word only changes at the start).
-  const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
+  // The words of this round: from its database round, else the whole bundled dictionary.
+  const [roundWords, setRoundWords] = useState<ReadonlySet<string> | null>(null);
+  const words = roundWords ?? dictionary;
+  const possible = useMemo(() => possibleWords(state.bigWord, words, state.minLength), [state.bigWord, words, state.minLength]);
+  // A database round is on its way (or failed): starting twice is ignored, and the start screen can say so.
+  const [starting, setStarting] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   // "End game" pauses the clock and asks before finishing early, so a stray tap doesn't end the round.
   const [confirmingEnd, setConfirmingEnd] = useState(false);
@@ -76,7 +87,8 @@ export const useGame = ({
       return { input: next, picked: keepPicked(state.bigWord, next, current.picked) };
     });
 
-  const begin = (bigWord: string, date: string | null) => {
+  const begin = (bigWord: string, date: string | null, ownWords: ReadonlySet<string> | null = null) => {
+    setRoundWords(ownWords);
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
     setConfirmingEnd(false);
@@ -85,12 +97,39 @@ export const useGame = ({
     dispatch({ type: 'start', bigWord, minLength });
   };
 
-  const start = () => begin(pickRandom(bigWords, random), null);
+  /**
+   * With the database: one round from it (or from the rounds already loaded), else the bundled words. The bundled
+   * dictionary is loaded only then, so normally the browser never downloads the whole word list.
+   */
+  const startFromDatabase = async (source: RoundSource, date: string | null) => {
+    if (starting) return;
+    setStarting(true);
+    setStartFailed(false);
+    const round = await source.load(date ?? undefined);
+    if (round) {
+      setStarting(false);
+      begin(round.bigWord, date, roundDictionary(round, minLength));
+      return;
+    }
+    const fallback = await source.fallback().catch(() => null);
+    setStarting(false);
+    if (!fallback) {
+      setStartFailed(true);
+      return;
+    }
+    begin(date ? dailyWord(date, bigWords) : pickRandom(bigWords, random), date, fallback);
+  };
 
-  /** Everyone gets the same big word on the same day (picked from the date, no server needed). */
+  const start = () => {
+    if (rounds) void startFromDatabase(rounds, null);
+    else begin(pickRandom(bigWords, random), null);
+  };
+
+  /** Everyone gets the same big word on the same day (from the database, else picked from the date). */
   const startDaily = () => {
     const date = dateKey(now());
-    begin(dailyWord(date, bigWords), date);
+    if (rounds) void startFromDatabase(rounds, date);
+    else begin(dailyWord(date, bigWords), date);
   };
 
   const reset = () => {
@@ -142,7 +181,7 @@ export const useGame = ({
     const word = input;
     setEntry(EMPTY_ENTRY);
     const result = validateWord({ word, bigWord: state.bigWord, found: state.words,
-      dictionary,
+      dictionary: words,
       minLength: state.minLength,
     });
     // Only a word that follows every rule but is missing from the offline list goes online; the game never waits for it.
@@ -151,7 +190,7 @@ export const useGame = ({
       void verifyOnline(word, state.bigWord);
       return;
     }
-    dispatch({ type: 'submit', word, dictionary });
+    dispatch({ type: 'submit', word, dictionary: words });
   };
 
   return {
@@ -183,6 +222,8 @@ export const useGame = ({
     },
     start,
     startDaily,
+    starting,
+    startFailed,
     reset,
     handleChange,
     handleSubmit,

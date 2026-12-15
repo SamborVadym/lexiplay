@@ -1,13 +1,18 @@
 import { useState } from 'react';
+import { useSupabase } from '../../../hooks/useSupabase';
 import { useAppStore } from '../../../store/appStore';
 import type { Settings } from '../types/settings';
 import { useDictionary } from './useDictionary';
 import { useSavedWordsStore } from './useSavedWords';
 import { useSettings } from './useSettings';
 
+/** With the database, rounds come one at a time: the whole bundled dictionary is loaded only if the database fails. */
+const NO_DICTIONARY = (): Promise<ReadonlySet<string>> => Promise.resolve(new Set<string>());
+
 /** Top-level state: dictionary, settings (the level comes from Lexiplay), saved words, and which page is open. */
 export const useApp = () => {
-  const dictionary = useDictionary();
+  const client = useSupabase();
+  const dictionary = useDictionary(client ? NO_DICTIONARY : undefined);
   const { settings: own, update } = useSettings();
   // The English level is Lexiplay's (the profile's when signed in), not the game's own: one level for every game.
   const level = useAppStore((state) => state.settings.level);

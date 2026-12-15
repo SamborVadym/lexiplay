@@ -4,6 +4,7 @@ import { useDailyStreak } from '../hooks/useDailyStreak';
 import { useFeedback } from '../hooks/useFeedback';
 import { useGame } from '../hooks/useGame';
 import { useRecordRound } from '../hooks/useRecordRound';
+import { useRoundSource } from '../hooks/useRoundSource';
 import { useStats } from '../hooks/useStats';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
@@ -20,7 +21,8 @@ type Props = {
 
 export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, sound, animations }: Props) => {
   const feedback = useFeedback({ sound, animations });
-  const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play });
+  const rounds = useRoundSource();
+  const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play, rounds });
   // Leaving at once, with no words, is not a played round: it counts for neither the streak nor the stats.
   const counted = game.phase === 'finished' && !(game.endedEarly && game.words.length === 0);
   const round = useRecordRound({
@@ -94,6 +96,8 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
       daily={daily}
       onStart={game.start}
       onStartDaily={game.startDaily}
+      starting={game.starting}
+      startFailed={game.startFailed}
       stats={stats}
     />
   );

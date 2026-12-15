@@ -2,6 +2,8 @@ import type { Message } from '../../games/word-builder/types/i18n';
 
 /** All text of the interface. The keys here are the reference: every other language has exactly the same ones. */
 export const wordBuilder = {
+  'start.loadingRound': 'Getting a word…',
+  'start.roundError': 'Could not get a word. Check your connection and try again.',
   'app.loading': 'Loading dictionary…',
   'app.dictionaryError': 'Could not load the dictionary. Please reload the page.',
 

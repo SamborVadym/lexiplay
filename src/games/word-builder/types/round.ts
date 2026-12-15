@@ -9,3 +9,9 @@ export type Round = {
 
 /** What the database answered: a whole round, or only the big word when the browser already has that round. */
 export type RoundReply = { kind: 'round'; round: Round } | { kind: 'known'; bigWord: string };
+
+/** Where a game gets its rounds when the database is there: a round (null = none), else the bundled dictionary. */
+export type RoundSource = {
+  load: (day?: string) => Promise<Round | null>;
+  fallback: () => Promise<ReadonlySet<string>>;
+};

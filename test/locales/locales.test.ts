@@ -1,23 +1,66 @@
-import { en } from '../../src/locales/en';
-import { uk } from '../../src/locales/uk';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { en as shellEn } from '../../src/locales/en/app';
+import { grammarQuiz as grammarQuizEn } from '../../src/locales/en/grammar-quiz';
+import { typingSpeedTest as typingSpeedTestEn } from '../../src/locales/en/typing-speed-test';
+import { wordBuilder as wordBuilderEn } from '../../src/locales/en/word-builder';
+import { uk as shellUk } from '../../src/locales/uk/app';
+import { grammarQuiz as grammarQuizUk } from '../../src/locales/uk/grammar-quiz';
+import { typingSpeedTest as typingSpeedTestUk } from '../../src/locales/uk/typing-speed-test';
+import { wordBuilder as wordBuilderUk } from '../../src/locales/uk/word-builder';
 
-const placeholders = (text: string): string[] => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort();
-const english: Record<string, string> = en;
-const ukrainian: Record<string, string> = uk;
+type Message = string | Readonly<Record<string, string>>;
+type Catalog = Readonly<Record<string, Message>>;
 
-describe('the Ukrainian messages', () => {
-  it('have exactly the keys of the English ones', () => {
+/** Every catalog of the project: the shell's and one per game. The only parity test for UK and EN. */
+const CATALOGS: readonly (readonly [string, Catalog, Catalog])[] = [
+  ['shell', shellEn, shellUk],
+  ['word-builder', wordBuilderEn, wordBuilderUk],
+  ['typing-speed-test', typingSpeedTestEn, typingSpeedTestUk],
+  ['grammar-quiz', grammarQuizEn, grammarQuizUk],
+];
+
+const texts = (message: Message): string[] => (typeof message === 'string' ? [message] : Object.values(message));
+const placeholders = (message: Message): string[] => [...new Set(texts(message).flatMap((text) => text.match(/\{\w+\}/g) ?? []))].sort();
+
+describe.each(CATALOGS)('the %s texts', (_name, english, ukrainian) => {
+  it('have exactly the same keys in Ukrainian and English', () => {
     expect(Object.keys(ukrainian).sort()).toEqual(Object.keys(english).sort());
   });
 
-  it('use the same placeholders as the English ones', () => {
-    const differing = Object.entries(english).filter(
-      ([key, text]) => placeholders(text).join() !== placeholders(ukrainian[key] ?? '').join(),
-    );
+  it('use the same placeholders in both languages', () => {
+    const differing = Object.entries(english).filter(([key, message]) => placeholders(message).join() !== placeholders(ukrainian[key] as Message).join());
     expect(differing.map(([key]) => key)).toEqual([]);
   });
 
   it('are never empty', () => {
-    expect(Object.values(ukrainian).filter((text) => text.trim() === '')).toEqual([]);
+    const empty = [...Object.entries(english), ...Object.entries(ukrainian)].filter(([, message]) => texts(message).some((text) => text.trim() === ''));
+    expect(empty.map(([key]) => key)).toEqual([]);
+  });
+
+  it('give Ukrainian a form for one, few and many wherever English has plural forms', () => {
+    const incomplete = Object.entries(english).filter(([key, message]) => {
+      const translated = ukrainian[key] as Message;
+      return typeof message !== 'string' && (typeof translated === 'string' || !translated['one'] || !translated['few'] || !translated['many']);
+    });
+    expect(incomplete.map(([key]) => key)).toEqual([]);
+  });
+});
+
+describe('the locales folder', () => {
+  const root = join(__dirname, '../../src');
+
+  it('has the same files for every language', () => {
+    expect(readdirSync(join(root, 'locales/uk')).sort()).toEqual(readdirSync(join(root, 'locales/en')).sort());
+  });
+
+  it('is the only place for texts: no game has a locales folder of its own', () => {
+    const games = readdirSync(join(root, 'games'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    expect(games.filter(({ name }) => existsSync(join(root, 'games', name, 'locales'))).map(({ name }) => name)).toEqual([]);
+  });
+
+  it('has a texts file for every game', () => {
+    const games = readdirSync(join(root, 'games'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    games.forEach(({ name }) => expect(existsSync(join(root, 'locales/en', `${name}.ts`))).toBe(true));
   });
 });

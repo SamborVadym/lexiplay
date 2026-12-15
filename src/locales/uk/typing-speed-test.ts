@@ -1,7 +1,7 @@
-import type { Message, MessageKey } from '../types/i18n';
+import type { Message, MessageKey } from '../../games/typing-speed-test/types/i18n';
 
 /** Ukrainian interface text. It must have exactly the keys of `en.ts` (a test checks it). */
-export const uk = {
+export const typingSpeedTest = {
   'text.paragraphs': 'Абзаци',
   'text.punctuation': 'Розділові знаки й цифри',
   'size.small': 'Малий',

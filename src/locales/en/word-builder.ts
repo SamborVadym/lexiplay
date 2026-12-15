@@ -1,7 +1,7 @@
-import type { Message } from '../types/i18n';
+import type { Message } from '../../games/word-builder/types/i18n';
 
 /** All text of the interface. The keys here are the reference: every other language has exactly the same ones. */
-export const en = {
+export const wordBuilder = {
   'app.loading': 'Loading dictionary…',
   'app.dictionaryError': 'Could not load the dictionary. Please reload the page.',
 

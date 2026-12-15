@@ -1,6 +1,6 @@
 import { GAMES } from '../../src/data/games';
-import { en } from '../../src/locales/en';
-import { uk } from '../../src/locales/uk';
+import { en } from '../../src/locales/en/app';
+import { uk } from '../../src/locales/uk/app';
 import { ACCENT_CLASSES } from '../../src/utils/games';
 
 describe('the game registry', () => {

@@ -1,4 +1,4 @@
-import type { en } from '../locales/en';
+import type { wordBuilder as en } from '../../../locales/en/word-builder';
 
 import type { Language } from '../../../types/i18n';
 
@@ -12,5 +12,5 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 
 export type Translate = (key: MessageKey, params?: MessageParams) => string;
 
-/** Every key is defined in `src/locales/en.ts`; the other languages must have exactly the same keys. */
+/** Every key is defined in `src/locales/en/word-builder.ts`; the other languages must have exactly the same keys. */
 export type MessageKey = keyof typeof en;

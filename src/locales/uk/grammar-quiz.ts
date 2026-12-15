@@ -1,6 +1,6 @@
-import type { Message, MessageKey } from '../types/i18n';
+import type { Message, MessageKey } from '../../games/grammar-quiz/types/i18n';
 
-export const uk = {
+export const grammarQuiz = {
   'intro.level': 'Твій рівень: {level}',
   'intro.text': '{count} запитань з англійської граматики, підібраних за твоїм рівнем. Обери правильну відповідь, а після кожної побачиш правило.',
   'intro.start': 'Почати тест',

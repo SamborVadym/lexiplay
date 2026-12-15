@@ -3,6 +3,8 @@ import type { MessageKey } from '../../games/word-builder/types/i18n';
 
 /** Українська. Ті самі ключі, що в `en.ts` (це перевіряє тест). */
 export const wordBuilder: Record<MessageKey, Message> = {
+  'start.loadingRound': 'Добираємо слово…',
+  'start.roundError': 'Не вдалося отримати слово. Перевір з’єднання і спробуй ще раз.',
   'app.loading': 'Завантажуємо словник…',
   'app.dictionaryError': 'Не вдалося завантажити словник. Перезавантаж сторінку.',
 

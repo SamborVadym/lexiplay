@@ -11,11 +11,15 @@ type Props = {
   stats?: Stats | undefined;
   onStart: () => void;
   onStartDaily?: (() => void) | undefined;
+  /** A round is being loaded from the database. */
+  starting?: boolean;
+  /** No round could be loaded (no connection and no bundled words). */
+  startFailed?: boolean;
 };
 
 const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
 
-export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStartDaily }: Props) => {
+export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStartDaily, starting = false, startFailed = false }: Props) => {
   const { t } = useI18n();
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -29,15 +33,21 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
         <li>{t('start.ruleInput')}</li>
       </ul>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onStart} className={`${buttonClass} btn-primary`}>
+        <button type="button" onClick={onStart} disabled={starting} className={`${buttonClass} btn-primary`}>
           {t('start.start')}
         </button>
         {onStartDaily && (
-          <button type="button" onClick={onStartDaily} className={`${buttonClass} btn-secondary`}>
+          <button type="button" onClick={onStartDaily} disabled={starting} className={`${buttonClass} btn-secondary`}>
             {t('start.daily')}
           </button>
         )}
       </div>
+      {starting && <output className="text-slate-400">{t('start.loadingRound')}</output>}
+      {startFailed && (
+        <p role="alert" className="text-rose-400">
+          {t('start.roundError')}
+        </p>
+      )}
       {daily && (
         <p className="text-slate-400" data-testid="daily-status">
           {t('start.dailyInfo')}{' '}

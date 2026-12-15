@@ -9,7 +9,7 @@ export const GamesSection = () => {
       <h2 id="games-title" className="mb-5 text-2xl font-bold text-slate-100">
         {t('games.title')}
       </h2>
-      <ul className="grid gap-5 sm:grid-cols-2">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {GAMES.map((game) => (
           <li key={game.id}>
             <GameCard game={game} />

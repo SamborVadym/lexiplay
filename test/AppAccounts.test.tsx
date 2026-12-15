@@ -43,22 +43,25 @@ describe('accounts', () => {
     await waitFor(() => expect(fake.updates).toContainEqual({ ui_language: 'uk' }));
   });
 
-  it('changes the level and signs out in the account dialog', async () => {
+  it('changes the level and signs out on the profile page', async () => {
     const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'uk' } });
     renderApp({ client: fake.client });
-    await userEvent.click(await screen.findByRole('button', { name: 'Твій акаунт (olena@example.com)' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Твій профіль (olena@example.com)' }));
 
-    expect(screen.getByText('Ти увійшов як olena@example.com')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
+    expect(screen.getByText('olena@example.com')).toBeInTheDocument();
     const level = screen.getByRole('combobox', { name: 'Твій рівень англійської' });
     await waitFor(() => expect(level).toHaveValue('beginner'));
     await userEvent.selectOptions(level, 'advanced');
     await waitFor(() => expect(fake.updates).toEqual([{ english_level: 'advanced' }]));
+    expect(await screen.findByText('Збережено в акаунті.')).toBeInTheDocument();
     expect(JSON.parse(sessionStorage.getItem('lexiplay:settings') ?? '{}')).toMatchObject({ level: 'advanced' });
 
     await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
     expect(fake.auth.signOut).toHaveBeenCalled();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
+    expect(screen.getByText('Увійди, щоб переглянути й змінити свій профіль.')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
+    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
   });
 
   it('creates an account and asks to confirm the email', async () => {
@@ -251,7 +254,7 @@ describe('accounts', () => {
     const fake = fakeSupabase({ session: { user: { id: 'u2' } }, profileError: true });
     renderApp({ client: fake.client });
     expect(screen.queryByRole('button', { name: 'Увійти' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Твій акаунт ()' })).toHaveTextContent('👤');
+    expect(await screen.findByRole('link', { name: 'Твій профіль ()' })).toHaveTextContent('👤');
     expect(fake.updates).toEqual([]);
   });
 });

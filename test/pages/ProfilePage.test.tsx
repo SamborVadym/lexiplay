@@ -1,0 +1,91 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+import { MemoryRouter } from 'react-router';
+import { App } from '../../src/App';
+import { fakeSupabase } from '../mocks/fakeSupabase';
+
+const user = { id: 'u1', email: 'olena@example.com' };
+
+const renderProfile = (props: ComponentProps<typeof App> = {}) =>
+  render(
+    <MemoryRouter initialEntries={['/profile']}>
+      <App {...props} />
+    </MemoryRouter>,
+  );
+
+const signedIn = async (profile: Record<string, unknown> = { english_level: 'beginner', ui_language: 'uk' }) => {
+  const fake = fakeSupabase({ session: { user }, profile });
+  renderProfile({ client: fake.client });
+  expect(await screen.findByRole('region', { name: 'Акаунт' })).toBeInTheDocument();
+  return fake;
+};
+
+const typePasswords = async (password: string, repeat: string) => {
+  await userEvent.type(screen.getByLabelText('Новий пароль'), password);
+  await userEvent.type(screen.getByLabelText('Повтори новий пароль'), repeat);
+  await userEvent.click(screen.getByRole('button', { name: 'Зберегти новий пароль' }));
+};
+
+describe('the profile page', () => {
+  it('says accounts are unavailable without Supabase', () => {
+    renderProfile();
+    expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
+    expect(screen.getByText('Акаунти зараз недоступні.')).toBeInTheDocument();
+  });
+
+  it('shows only the heading while the session loads', () => {
+    renderProfile({ client: fakeSupabase({ session: { user } }).client });
+    expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('has one section per topic', async () => {
+    await signedIn();
+    expect(screen.getByRole('region', { name: 'Фото' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Навчання' })).toBeInTheDocument();
+    expect(screen.getByText('Рівень і мова інтерфейсу зберігаються в акаунті.')).toBeInTheDocument();
+  });
+
+  it('changes the interface language from the profile and saves it', async () => {
+    const fake = await signedIn();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Мова інтерфейсу' }), 'en');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your profile' })).toBeInTheDocument();
+    await waitFor(() => expect(fake.updates).toContainEqual({ ui_language: 'en' }));
+  });
+
+  it('says when a setting could not be saved to the account', async () => {
+    const fake = await signedIn();
+    fake.from.mockImplementation(
+      () => ({ update: () => ({ eq: async () => ({ error: { message: 'offline' } }) }) }) as unknown as ReturnType<typeof fake.from>,
+    );
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Твій рівень англійської' }), 'advanced');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося зберегти в акаунті');
+  });
+
+  it('changes the password', async () => {
+    const fake = await signedIn();
+    await typePasswords('newSecret1', 'newSecret1');
+    expect(fake.auth.updateUser).toHaveBeenCalledWith({ password: 'newSecret1' });
+    expect(await screen.findByText('Пароль змінено.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Новий пароль')).toHaveValue('');
+    expect(screen.getByLabelText('Повтори новий пароль')).toHaveValue('');
+  });
+
+  it('checks that both passwords match, and shows what Supabase refused', async () => {
+    const fake = await signedIn();
+    await typePasswords('newSecret1', 'newSecret2');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Паролі не збігаються.');
+    expect(fake.auth.updateUser).not.toHaveBeenCalled();
+
+    fake.auth.updateUser.mockResolvedValueOnce({ error: { code: 'same_password', message: 'same' } });
+    await userEvent.clear(screen.getByLabelText('Повтори новий пароль'));
+    await userEvent.type(screen.getByLabelText('Повтори новий пароль'), 'newSecret1');
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти новий пароль' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Це твій поточний пароль');
+
+    fake.auth.updateUser.mockRejectedValueOnce(new Error('offline'));
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти новий пароль' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так');
+  });
+});

@@ -29,6 +29,7 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
     }),
     signInWithPassword: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signUp: jest.fn(async (): Promise<Result> => ({ data: { session: null }, error: null })),
+    updateUser: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     resend: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signInWithOAuth: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signOut: jest.fn(async (): Promise<Result> => {
@@ -52,5 +53,12 @@ export const fakeSupabase = ({ session = null, profile = { english_level: null, 
     }),
   }));
 
-  return { client: { auth, from } as unknown as SupabaseClient, auth, from, emit, updates };
+  const bucket = {
+    getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/avatars/${path}` } }),
+    upload: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
+    remove: jest.fn(async (): Promise<Result> => ({ data: [], error: null })),
+  };
+  const storage = { from: jest.fn(() => bucket) };
+
+  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates };
 };

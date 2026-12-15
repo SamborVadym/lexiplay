@@ -6,3 +6,9 @@ export type Profile = { level: EnglishLevel | null; language: Language | null };
 
 /** The columns the app may change (the table's grants allow only these). */
 export type ProfileUpdate = { english_level?: EnglishLevel; ui_language?: Language };
+
+/** Name (private) and nickname (public). null = not set. */
+export type Identity = { firstName: string | null; lastName: string | null; nickname: string | null };
+
+/** How saving the name and nickname went. */
+export type IdentitySave = 'saved' | 'taken' | 'invalid' | 'failed';

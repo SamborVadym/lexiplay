@@ -1,8 +1,8 @@
-import { en } from '../locales/en';
-import { uk } from '../locales/uk';
+import { en } from '../locales/en/app';
+import { uk } from '../locales/uk/app';
 import type { Language, MessageKey, MessageParams, Translate } from '../types/i18n';
 
-/** The languages the interface can be in. To add one: a file in `src/locales/` with every key of `en.ts`, then one line here. */
+/** The languages the interface can be in. To add one: a folder `src/locales/<code>/` with the same files as `en/`, then one line here. */
 export const LANGUAGES: readonly { value: Language; label: string; short: string }[] = [
   { value: 'uk', label: 'Українська', short: 'UA' },
   { value: 'en', label: 'English', short: 'EN' },

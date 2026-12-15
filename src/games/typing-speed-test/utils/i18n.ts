@@ -1,5 +1,5 @@
-import { en } from '../locales/en';
-import { uk } from '../locales/uk';
+import { typingSpeedTest as en } from '../../../locales/en/typing-speed-test';
+import { typingSpeedTest as uk } from '../../../locales/uk/typing-speed-test';
 import type { Language, Message, MessageKey, MessageParams, Translate } from '../types/i18n';
 
 const CATALOGS: Readonly<Record<Language, Readonly<Record<MessageKey, Message>>>> = { en, uk };

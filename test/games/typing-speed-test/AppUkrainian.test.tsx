@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { TypingSpeedTest } from '../../../src/games/typing-speed-test/TypingSpeedTest';
-import { en } from '../../../src/games/typing-speed-test/locales/en';
-import { uk } from '../../../src/games/typing-speed-test/locales/uk';
+import { typingSpeedTest as en } from '../../../src/locales/en/typing-speed-test';
+import { typingSpeedTest as uk } from '../../../src/locales/uk/typing-speed-test';
 import { LanguageContext } from '../../../src/hooks/useI18n';
 
 jest.mock('../../../src/games/typing-speed-test/utils/certificatePdf', () => ({

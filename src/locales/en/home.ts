@@ -1,0 +1,25 @@
+/** The home page and the game cards. */
+export const home = {
+  'hero.badge': 'Games and tools for learning English',
+  'hero.title': 'Learn English by playing',
+  'hero.text':
+    'Lexiplay is a developing platform for people who want to learn words and English in a playful, game-like way. Pick a game, play for a few minutes a day, and watch your vocabulary grow.',
+  'hero.point1': 'Short rounds, a few minutes each',
+  'hero.point2': 'New games added regularly',
+  'hero.point3': 'Works on your phone and your computer',
+  'hero.cta': 'Choose a game',
+  'games.title': 'Games',
+  'games.more': 'More games and tools are on the way.',
+  'game.loading': 'Loading the game…',
+  'game.back': '← All games',
+  'game.play': 'Play',
+  'game.word-builder.title': 'Word Builder',
+  'game.word-builder.description':
+    'You get a big word. Build as many smaller words from its letters as you can before the time runs out.',
+  'game.typing-speed-test.title': 'Typing Speed Test',
+  'game.typing-speed-test.description':
+    'Type English text as fast and as accurately as you can, and see your speed in words per minute.',
+  'game.grammar-quiz.title': 'English Grammar Quiz',
+  'game.grammar-quiz.description':
+    'Ten questions on English grammar for your level. Pick the right answer and see the rule behind it.',
+} as const;

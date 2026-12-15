@@ -8,4 +8,4 @@ Ten multiple-choice grammar questions for the person's English level, with the r
 - Level comes from the profile (`settings.level`, sessionStorage; also stored in the profile when signed in), mapped to A1–C1 in `utils/levels.ts`. Questions come from the level and the one below it.
 - Questions, answer options and the game title are always English. The explanation of the rule is Ukrainian up to B1 and English above, whatever the interface language is (Vadym's rule).
 - One answer per question; it can't be changed once the rule is shown.
-- Strings: `locales/en.ts` is the reference, `uk.ts` has the same keys. A test fails on hard-coded visible text in `components/`.
+- Strings: `src/locales/en/grammar-quiz.ts` is the reference, `src/locales/uk/grammar-quiz.ts` has the same keys. A test fails on hard-coded visible text in `components/`.

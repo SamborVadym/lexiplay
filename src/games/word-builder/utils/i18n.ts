@@ -1,5 +1,5 @@
-import { en } from '../locales/en';
-import { uk } from '../locales/uk';
+import { wordBuilder as en } from '../../../locales/en/word-builder';
+import { wordBuilder as uk } from '../../../locales/uk/word-builder';
 import type { Language, Message, MessageKey, MessageParams, Translate } from '../types/i18n';
 
 const CATALOGS: Readonly<Record<Language, Readonly<Record<MessageKey, Message>>>> = { en, uk };

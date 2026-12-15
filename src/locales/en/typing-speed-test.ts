@@ -1,7 +1,7 @@
-import type { Message } from '../types/i18n';
+import type { Message } from '../../games/typing-speed-test/types/i18n';
 
 /** All text of the game's interface. The keys here are the reference: every other language has exactly the same ones. The text to type, the title and the certificate PDF stay English. */
-export const en = {
+export const typingSpeedTest = {
   'text.paragraphs': 'Paragraphs',
   'text.punctuation': 'Punctuation & numbers',
   'size.small': 'Small',

@@ -1,8 +1,8 @@
-import type { Message } from '../types/i18n';
-import type { MessageKey } from '../types/i18n';
+import type { Message } from '../../games/word-builder/types/i18n';
+import type { MessageKey } from '../../games/word-builder/types/i18n';
 
 /** Українська. Ті самі ключі, що в `en.ts` (це перевіряє тест). */
-export const uk: Record<MessageKey, Message> = {
+export const wordBuilder: Record<MessageKey, Message> = {
   'app.loading': 'Завантажуємо словник…',
   'app.dictionaryError': 'Не вдалося завантажити словник. Перезавантаж сторінку.',
 

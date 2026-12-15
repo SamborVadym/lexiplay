@@ -1,5 +1,5 @@
-import { en } from '../locales/en';
-import { uk } from '../locales/uk';
+import { grammarQuiz as en } from '../../../locales/en/grammar-quiz';
+import { grammarQuiz as uk } from '../../../locales/uk/grammar-quiz';
 import type { Language, Message, MessageKey, MessageParams, Translate } from '../types/i18n';
 
 const CATALOGS: Readonly<Record<Language, Readonly<Record<MessageKey, Message>>>> = { en, uk };

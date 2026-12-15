@@ -20,8 +20,6 @@ export const en = {
   'games.more': 'More games and tools are on the way.',
   'game.loading': 'Loading the game…',
   'game.back': '← All games',
-  'game.moving': 'This game is moving into Lexiplay. Until then, you can play it on its own site.',
-  'game.openLegacy': 'Open the game',
   'notFound.title': 'Page not found',
   'notFound.text': 'That page does not exist. Pick a game on the home page.',
   'notFound.home': 'Go to the home page',

@@ -8,10 +8,8 @@ export type Game = {
   id: string;
   /** The game's route inside Lexiplay. */
   path: string;
-  /** The game itself, loaded when its route opens. Games that have not moved in yet have `legacyUrl` instead. */
-  component?: LazyExoticComponent<ComponentType>;
-  /** The game's own site, until its code has moved in. Remove it with the move. */
-  legacyUrl?: string;
+  /** The game itself, loaded when its route opens (`src/games/<id>/index.ts` has it as the default export). */
+  component: LazyExoticComponent<ComponentType>;
   emoji: string;
   accent: Accent;
 };

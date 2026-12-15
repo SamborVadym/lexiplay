@@ -1,27 +1,17 @@
-import type { FormEvent } from 'react';
+import { useIdentityForm } from '../../hooks/useIdentity';
 import { useI18n } from '../../hooks/useI18n';
-import type { MessageKey } from '../../types/i18n';
 import { NAME_MAX, NICKNAME_MAX } from '../../utils/identity';
 import { ProfileSection } from './ProfileSection';
 
 type Field = 'firstName' | 'lastName' | 'nickname';
 
-export type IdentityControls = {
-  fields: Readonly<Record<Field, string>>;
-  previewName: string | null;
-  busy: boolean;
-  error: MessageKey | null;
-  saved: boolean;
-  change: (field: Field, value: string) => void;
-  save: (event: FormEvent) => void;
-};
-
 const FIELD =
   'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
-/** Name (private) and nickname (public), with a preview of what other people will see. */
-export const IdentitySection = ({ identity }: { identity: IdentityControls }) => {
+/** Name (private) and nickname (public), with a preview of what other people will see. The form starts from the saved values. */
+export const IdentitySection = () => {
   const { t } = useI18n();
+  const identity = useIdentityForm();
   const input = (field: Field, label: string, autoComplete: string, maxLength: number) => (
     <label className="flex flex-col gap-1 font-bold">
       {label}

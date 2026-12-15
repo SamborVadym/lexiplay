@@ -1,16 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Profile, ProfileUpdate } from '../types/profile';
-import { parseProfile } from '../utils/profile';
+import type { ProfileRow, ProfileUpdate } from '../types/profile';
+import { parseProfileRow } from '../utils/profile';
 
-/** The signed-in person's profile; null when it can't be read (offline, or the migration hasn't run). */
-export const fetchProfile = async (client: SupabaseClient, userId: string): Promise<Profile | null> => {
+/**
+ * The signed-in person's whole profile row; null when it can't be read (offline, or the first migration hasn't run).
+ * `*` rather than a column list, so a later migration that hasn't been run yet doesn't break reading the rest.
+ */
+export const fetchProfile = async (client: SupabaseClient, userId: string): Promise<ProfileRow | null> => {
   try {
-    const { data, error } = await client
-      .from('profiles')
-      .select('english_level, ui_language')
-      .eq('id', userId)
-      .maybeSingle();
-    return error || !data ? null : parseProfile(data);
+    const { data, error } = await client.from('profiles').select('*').eq('id', userId).maybeSingle();
+    return error || !data ? null : parseProfileRow(data);
   } catch {
     return null;
   }

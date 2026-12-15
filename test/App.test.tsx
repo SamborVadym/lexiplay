@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { App } from '../src/App';
+import { useAppStore } from '../src/store/appStore';
 
 const renderAt = (path = '/') =>
   render(
@@ -42,6 +43,8 @@ describe('the home page', () => {
 
   it('restores the settings saved in the session', () => {
     sessionStorage.setItem('lexiplay:settings', JSON.stringify({ theme: 'light', language: 'en' }));
+    // In the browser the store reads sessionStorage when the app loads; here the store already exists.
+    void useAppStore.persist.rehydrate();
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
     expect(document.documentElement.dataset['theme']).toBe('light');

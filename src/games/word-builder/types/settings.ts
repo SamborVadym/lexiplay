@@ -8,6 +8,6 @@ export type Settings = {
   animations: boolean;
   /** Short sounds for an accepted word, a rejected word and time's up. */
   sound: boolean;
-  /** At pre-intermediate and below, "?" shows a Ukrainian translation. Moves to the profile once there is registration. */
+  /** At pre-intermediate and below, "?" shows a Ukrainian translation. Lexiplay's level (the profile's when signed in); `useApp` fills it in. */
   level: EnglishLevel;
 };

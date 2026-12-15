@@ -1,17 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { useSignOut } from '../../hooks/useAuth';
 import { useI18n } from '../../hooks/useI18n';
 import { usePasswordChange } from '../../hooks/usePasswordChange';
 import type { Account } from '../../types/auth';
 import { ProfileSection } from './ProfileSection';
 
-type Props = { client: SupabaseClient; account: Account; onSignOut: () => void };
+type Props = { client: SupabaseClient; account: Account };
 
 const FIELD =
   'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
 /** Email (read-only), a new password, and signing out. */
-export const AccountSection = ({ client, account, onSignOut }: Props) => {
+export const AccountSection = ({ client, account }: Props) => {
   const { t } = useI18n();
+  const signOut = useSignOut();
   const form = usePasswordChange(client);
   return (
     <ProfileSection title={t('profile.account')}>
@@ -57,7 +59,7 @@ export const AccountSection = ({ client, account, onSignOut }: Props) => {
           {t('password.submit')}
         </button>
       </form>
-      <button type="button" onClick={onSignOut} className="btn mt-6 h-11 w-full rounded-full bg-amber-400 text-slate-900 sm:w-auto sm:px-8">
+      <button type="button" onClick={() => void signOut()} className="btn mt-6 h-11 w-full rounded-full bg-amber-400 text-slate-900 sm:w-auto sm:px-8">
         {t('account.signOut')}
       </button>
     </ProfileSection>

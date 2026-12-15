@@ -46,6 +46,7 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 ## In Lexiplay
 
 - The theme and the interface language are Lexiplay's (`useI18n` in `src/hooks`); the game's own `useI18n` takes the language from there and translates with the game's catalogs in `src/games/word-builder/locales` (the keys are still `MessageKey` of its `en.ts`; `test/games/word-builder/locales` checks `uk.ts` against it, including Ukrainian plural forms). The game's Settings screen has no theme or language, only round length, minimum word length, English level, animations and sound. The Animations switch sets `data-animations` on the game's root `<div>`, which the button CSS in `src/index.css` reads.
+- The English level is Lexiplay's too (`useAppStore`, the profile's level when signed in): the game's settings select shows and changes that one level, so every game and the profile agree. The `level` still stored in `word-builder:settings` is ignored.
 - No service worker / PWA here (it needs one scope for the whole app; do it at Lexiplay level later).
 - The game page is loaded on demand (`lazy` in `src/data/games.ts`), so its dictionary and translations are separate chunks that load only when `/word-builder` opens.
 - The share text and card link to `https://samborvadym.github.io/lexiplay/word-builder` (works once the repo is public and Pages is on).

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { avatarUrl, fetchAvatarPath, removeAvatar, replaceAvatar } from '../../src/lib/avatars';
+import { avatarUrl, removeAvatar, replaceAvatar } from '../../src/lib/avatars';
 import { fakeSupabase } from '../mocks/fakeSupabase';
 
 const photo = new Blob(['x'], { type: 'image/webp' });
@@ -15,15 +15,6 @@ const refusingUpdates = (fake: ReturnType<typeof fakeSupabase>) =>
 describe('avatars', () => {
   it('gives the public address of a photo', () => {
     expect(avatarUrl(fakeSupabase().client, 'u1/a.webp')).toBe('https://cdn.test/avatars/u1/a.webp');
-  });
-
-  it('reads the current photo path', async () => {
-    expect(await fetchAvatarPath(fakeSupabase({ profile: { avatar_path: 'u1/a.webp' } }).client, 'u1')).toBe('u1/a.webp');
-    expect(await fetchAvatarPath(fakeSupabase({ profile: { avatar_path: '' } }).client, 'u1')).toBeNull();
-    expect(await fetchAvatarPath(fakeSupabase({ profile: null }).client, 'u1')).toBeNull();
-    expect(await fetchAvatarPath(fakeSupabase({ profileError: true }).client, 'u1')).toBeNull();
-    const throwing = { from: () => { throw new Error('offline'); } } as unknown as SupabaseClient;
-    expect(await fetchAvatarPath(throwing, 'u1')).toBeNull();
   });
 
   it('uploads a new photo, saves its path and deletes the old one', async () => {

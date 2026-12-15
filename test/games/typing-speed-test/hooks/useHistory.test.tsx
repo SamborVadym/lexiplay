@@ -1,0 +1,72 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { useHistory } from '../../../../src/games/typing-speed-test/hooks/useHistory';
+import { historyFromTests, toTestRecord } from '../../../../src/games/typing-speed-test/utils/accountHistory';
+import { HISTORY_KEY } from '../../../../src/games/typing-speed-test/utils/history';
+import { SupabaseContext } from '../../../../src/hooks/useSupabase';
+import { useAppStore } from '../../../../src/store/appStore';
+import { readPending } from '../../../../src/utils/pendingResults';
+import { fakeSupabase } from '../../../mocks/fakeSupabase';
+import { TEST } from '../../../mocks/results';
+import { makeResult } from '../test-utils/fixtures';
+
+const EXTRAS = { stopOnError: false, mistakes: 3 };
+
+describe('useHistory', () => {
+  it('records results and tracks the best one, keeping them until sign-in', async () => {
+    const { result } = renderHook(() => useHistory());
+    expect(result.current.history).toEqual([]);
+    expect(result.current.best).toBeNull();
+
+    act(() => result.current.record(makeResult({ wpm: 40 }), EXTRAS));
+    act(() => result.current.record(makeResult({ wpm: 60 }), EXTRAS));
+
+    expect(result.current.history.map(({ wpm }) => wpm)).toEqual([60, 40]);
+    expect(result.current.best?.wpm).toBe(60);
+    expect(result.current.isNewBest).toBe(true);
+    expect(JSON.parse(sessionStorage.getItem(HISTORY_KEY) ?? '[]')).toHaveLength(2);
+    await waitFor(() => expect(readPending()).toHaveLength(2));
+    expect(readPending()[0]).toMatchObject({ kind: 'typing-test', result: { wpm: 40, mistakes: 3, stopOnError: false } });
+  });
+
+  it('shows the account’s tests when signed in, and saves a new one there', async () => {
+    const fake = fakeSupabase();
+    act(() => useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'olena@example.com' }));
+    act(() => useAppStore.getState().setTests([{ ...TEST, clientId: 'old', wpm: 70, rawWpm: 72 }]));
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <SupabaseContext value={fake.client as SupabaseClient}>{children}</SupabaseContext>
+    );
+    const { result } = renderHook(() => useHistory(), { wrapper });
+    expect(result.current.best?.wpm).toBe(70);
+
+    act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS));
+    await waitFor(() => expect(fake.upserts).toHaveLength(1));
+    expect(fake.upserts[0]).toEqual({ table: 'typing_tests', rows: [expect.objectContaining({ wpm: 50, deferred: false })] });
+    expect(result.current.history.map(({ wpm }) => wpm)).toEqual([50, 70]);
+    expect(result.current.best?.wpm).toBe(70);
+    expect(result.current.isNewBest).toBe(false);
+  });
+});
+
+describe('tests in the account', () => {
+  it('keeps a result within the database’s limits', () => {
+    const record = toTestRecord(makeResult({ wpm: 61.26, rawWpm: 60, accuracy: 101, finishedAt: 0 }), {
+      clientId: 'x',
+      stopOnError: true,
+      mistakes: -2,
+    });
+    expect(record).toMatchObject({ clientId: 'x', wpm: 60, rawWpm: 60, accuracy: 100, mistakes: 0, playedAt: '1970-01-01T00:00:00.000Z' });
+    expect(toTestRecord(makeResult({ wpm: 999, rawWpm: 999 }), { clientId: 'y', stopOnError: false, mistakes: 9999 })).toMatchObject({
+      wpm: 250,
+      rawWpm: 300,
+      mistakes: 5000,
+    });
+  });
+
+  it('turns account tests back into results, leaving out what the game can’t show', () => {
+    expect(historyFromTests([TEST, { ...TEST, durationS: 15 }])).toEqual([
+      { wpm: 52.5, rawWpm: 55, accuracy: 97.4, duration: 60, variant: 'paragraphs', finishedAt: Date.parse(TEST.playedAt) },
+    ]);
+  });
+});

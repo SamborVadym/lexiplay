@@ -13,13 +13,16 @@ import { useSupabase } from './useSupabase';
 export const usePendingResultsSync = (client: SupabaseClient | null): void => {
   const userId = useAppStore((state) => state.auth.account?.id ?? null);
   const setRounds = useAppStore((state) => state.setRounds);
+  const setTests = useAppStore((state) => state.setTests);
   useEffect(() => {
     if (!client || !userId) return undefined;
     let current = true;
     const sync = async () => {
-      const rounds = await syncAccount(client);
-      // Signed out or switched account meanwhile: these rounds are someone else's now.
-      if (current && rounds && useAppStore.getState().auth.account?.id === userId) setRounds(rounds);
+      const { rounds, tests } = await syncAccount(client);
+      // Signed out or switched account meanwhile: these results are someone else's now.
+      if (!current || useAppStore.getState().auth.account?.id !== userId) return;
+      if (rounds) setRounds(rounds);
+      if (tests) setTests(tests);
     };
     void sync();
     const onOnline = () => void sync();
@@ -28,22 +31,24 @@ export const usePendingResultsSync = (client: SupabaseClient | null): void => {
       current = false;
       window.removeEventListener('online', onOnline);
     };
-  }, [client, userId, setRounds]);
+  }, [client, userId, setRounds, setTests]);
 };
 
 /**
  * For games: stores a finished round or test (in the account when signed in, else in the browser until sign-in).
- * A Word Builder round played signed in also goes into the store at once, so the stats show it straight away.
+ * A result played signed in also goes into the store at once, so the stats show it straight away.
  */
 export const useRecordResult = (): ((item: PendingResult) => Promise<void>) => {
   const client = useSupabase();
   const signedIn = useAppStore((state) => state.auth.status === 'signedIn');
   const addRound = useAppStore((state) => state.addRound);
+  const addTest = useAppStore((state) => state.addTest);
   return useCallback(
     (item: PendingResult) => {
       if (signedIn && item.kind === 'word-builder') addRound(item.result);
+      if (signedIn && item.kind === 'typing-test') addTest(item.result);
       return recordResult(client, signedIn, item);
     },
-    [client, signedIn, addRound],
+    [client, signedIn, addRound, addTest],
   );
 };

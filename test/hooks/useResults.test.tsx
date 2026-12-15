@@ -36,6 +36,7 @@ describe('results sync', () => {
     });
     await waitFor(() => expect(readPending()).toEqual([]));
     expect(fake.upserts.at(-1)).toEqual({ table: 'typing_tests', rows: [expect.objectContaining({ client_id: 't-1' })] });
+    await waitFor(() => expect(useAppStore.getState().tests).toEqual([expect.objectContaining({ clientId: 't-1' })]));
   });
 
   it('records a result in the account when signed in, else in the browser', async () => {
@@ -51,5 +52,15 @@ describe('results sync', () => {
     act(() => useAppStore.getState().setAuth('signedIn', user));
     await act(() => result.current({ kind: 'word-builder', result: ROUND }));
     expect(fake.upserts).toEqual([{ table: 'word_builder_rounds', rows: [expect.objectContaining({ deferred: false })] }]);
+
+    // Typing tests go into the store at once too, once the account's tests are loaded; never twice.
+    act(() => useAppStore.getState().setTests([]));
+    await act(() => result.current({ kind: 'typing-test', result: TEST }));
+    act(() => useAppStore.getState().addTest(TEST));
+    expect(useAppStore.getState().tests).toEqual([TEST]);
+    act(() => useAppStore.getState().setAuth('signedOut', null));
+    expect(useAppStore.getState().tests).toBeNull();
+    act(() => useAppStore.getState().addTest(TEST));
+    expect(useAppStore.getState().tests).toBeNull();
   });
 });

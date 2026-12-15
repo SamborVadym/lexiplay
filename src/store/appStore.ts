@@ -4,7 +4,7 @@ import type { Account, AuthLanding, AuthStatus } from '../types/auth';
 import type { Language } from '../types/i18n';
 import type { EnglishLevel } from '../types/learner';
 import type { Identity, Preferences } from '../types/profile';
-import type { WordBuilderRound } from '../types/results';
+import type { TypingTestRecord, WordBuilderRound } from '../types/results';
 import type { Role } from '../types/role';
 import type { Settings } from '../types/settings';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
@@ -39,6 +39,8 @@ export type AppState = {
   landing: AuthLanding | null;
   /** The signed-in person's Word Builder rounds from the account (newest first); null = signed out or not loaded yet. */
   rounds: WordBuilderRound[] | null;
+  /** The signed-in person's Typing Speed Tests from the account (newest first); null = signed out or not loaded yet. */
+  tests: TypingTestRecord[] | null;
 
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -59,6 +61,9 @@ export type AppState = {
   openDialog: (dialog: OpenDialog) => void;
   setLanding: (landing: AuthLanding | null) => void;
   setRounds: (rounds: WordBuilderRound[] | null) => void;
+  setTests: (tests: TypingTestRecord[] | null) => void;
+  /** A test just finished while signed in: shown at once, before the account is read again. */
+  addTest: (test: TypingTestRecord) => void;
   /** A round just finished while signed in: shown in the stats at once, before the account is read again. */
   addRound: (round: WordBuilderRound) => void;
 };
@@ -93,6 +98,7 @@ export const useAppStore = create<AppState>()(
       dialog: null,
       landing: null,
       rounds: null,
+      tests: null,
 
       toggleTheme: () =>
         set(({ settings }) => ({ settings: { ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' } })),
@@ -108,7 +114,7 @@ export const useAppStore = create<AppState>()(
             auth: { status, account },
             profile: account?.id === profile.userId ? profile : NO_PROFILE,
             // Another person (or nobody) now: their rounds are not this person's.
-            ...(account?.id === auth.account?.id ? {} : { rounds: null }),
+            ...(account?.id === auth.account?.id ? {} : { rounds: null, tests: null }),
           };
         }),
       setProfile: (userId, values) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), ...values, loaded: true } })),
@@ -120,6 +126,11 @@ export const useAppStore = create<AppState>()(
       openDialog: (dialog) => set({ dialog }),
       setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),
       setRounds: (rounds) => set({ rounds }),
+      setTests: (tests) => set({ tests }),
+      addTest: (test) =>
+        set(({ tests }) =>
+          tests === null || tests.some(({ clientId }) => clientId === test.clientId) ? {} : { tests: [test, ...tests] },
+        ),
       addRound: (round) =>
         set(({ rounds }) =>
           rounds === null || rounds.some(({ clientId }) => clientId === round.clientId) ? {} : { rounds: [round, ...rounds] },

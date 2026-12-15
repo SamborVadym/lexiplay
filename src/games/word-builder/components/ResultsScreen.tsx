@@ -1,0 +1,115 @@
+import { useFocusOnMount } from '../hooks/useFocusOnMount';
+import { longestWord, sortForResults } from '../utils/game';
+import { encouragement } from '../utils/encouragement';
+import { resultWords, totalWords } from '../utils/possible';
+import type { DailyStatus } from '../types/daily';
+import type { ScoreUpdate } from '../types/scores';
+import type { Stats } from '../types/stats';
+import { missedWords } from '../utils/missed';
+import { AllWordsList } from './AllWordsList';
+import { DefinitionHint } from './DefinitionHint';
+import { ShareControls } from './ShareControls';
+import { StatsPanel } from './StatsPanel';
+import { MissedWords } from './MissedWords';
+import { WordList } from './WordList';
+import { useI18n } from '../hooks/useI18n';
+
+type Props = {
+  bigWord: string;
+  words: readonly string[];
+  possible: readonly string[];
+  best?: ScoreUpdate | null;
+  /** Set when this round was the daily word. */
+  daily?: DailyStatus | null;
+  /** The player pressed "End game" before the time ran out. */
+  endedEarly?: boolean;
+  stats?: Stats | undefined;
+  showAll: boolean;
+  onToggleShowAll: () => void;
+  onPlayAgain: () => void;
+};
+
+const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
+
+export const ResultsScreen = ({
+  bigWord,
+  words,
+  possible,
+  best = null,
+  daily = null,
+  endedEarly = false,
+  stats,
+  showAll,
+  onToggleShowAll,
+  onPlayAgain,
+}: Props) => {
+  const { t } = useI18n();
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  // Leaving at once with nothing found is not worth sharing.
+  const canShare = !(endedEarly && words.length === 0);
+  const longest = longestWord(words);
+  const missed = missedWords(possible, words);
+  // After "End game" the answers stay hidden (Vadym), so leaving early can't be used to peek at the words.
+  const revealAnswers = !endedEarly;
+  return (
+    <section className="flex flex-col items-center gap-6 text-center">
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-100 outline-none">{endedEarly ? t('results.roundOver') : t('results.timesUp')}</h2>
+      {daily !== null && (
+        <p className="font-semibold text-amber-400" data-testid="daily-streak">
+          {t('results.dailyDone', { count: daily.streak, days: t('unit.days', { count: daily.streak }) })}
+        </p>
+      )}
+      <p className="text-slate-300">
+        {t('results.word')} <strong className="text-amber-400 uppercase">{bigWord}</strong>
+        <DefinitionHint word={bigWord} large />
+      </p>
+      <p className="text-5xl font-bold text-emerald-400" data-testid="score">
+        {words.length}
+      </p>
+      <p className="text-slate-300">
+        {t('results.foundOf', { count: words.length, total: totalWords(possible, words) })}
+      </p>
+      <p className="text-lg font-semibold text-amber-400" data-testid="encouragement">
+        {encouragement(words.length, totalWords(possible, words), best?.isNewBest ?? false, t)}
+      </p>
+      {best !== null && (
+        <p className={best.isNewBest ? 'font-semibold text-emerald-400' : 'text-slate-400'} data-testid="best">
+          {best.isNewBest ? `${t('results.newBest')} ` : ''}{t('results.best', { word: best.current.words[bigWord] ?? 0, overall: best.current.overall })}
+        </p>
+      )}
+      {stats && <StatsPanel stats={stats} />}
+      {longest !== null && (
+        <p className="text-slate-400">
+          {t('results.longest')} <strong className="text-slate-100">{longest}</strong>
+        </p>
+      )}
+      {showAll && revealAnswers ? (
+        <AllWordsList words={resultWords(possible, words)} />
+      ) : (
+        <WordList words={sortForResults(words)} emptyText={t('results.none')} />
+      )}
+      <div className="flex flex-wrap justify-center gap-3">
+        {revealAnswers && (
+          <button
+            type="button"
+            onClick={onToggleShowAll}
+            aria-pressed={showAll}
+            className={`${buttonClass} btn-secondary`}
+          >
+            {showAll ? t('results.showMine') : t('results.showAll')}
+          </button>
+        )}
+        {canShare && (
+          <ShareControls
+            content={{ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null }}
+            buttonClass={buttonClass}
+          />
+        )}
+        <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
+          {t('results.playAgain')}
+        </button>
+      </div>
+      {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}
+    </section>
+  );
+};

@@ -18,6 +18,7 @@ export const en = {
 
   'games.title': 'Games',
   'games.more': 'More games and tools are on the way.',
+  'game.loading': 'Loading the game…',
   'game.back': '← All games',
   'game.moving': 'This game is moving into Lexiplay. Until then, you can play it on its own site.',
   'game.openLegacy': 'Open the game',

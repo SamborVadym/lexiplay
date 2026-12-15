@@ -14,7 +14,8 @@
     "test:coverage": "jest --coverage",
     "test:sql": "node scripts/test-sql.mjs",
     "build:words": "node scripts/word-builder/build-words.mjs",
-    "build:definitions": "node scripts/word-builder/build-definitions.mjs"
+    "build:definitions": "node scripts/word-builder/build-definitions.mjs",
+    "build:grammar": "node scripts/grammar/build.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

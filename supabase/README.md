@@ -33,3 +33,11 @@ VITE_AUTH_GOOGLE=false
 - The URL and the publishable key are public by design and end up in the built site.
 - The **secret** key (and the legacy `service_role` key) bypasses Row Level Security. It never goes into this repo,
   the app or a chat.
+
+## Seed data (the grammar quiz questions)
+
+`seed/grammar_questions_NN.sql` files hold the quiz's question bank. They are **generated**: edit
+`scripts/grammar/batch-NN.mjs` and run `npm run build:grammar`, which checks every row (four different options, a valid
+correct index, both explanations, one blank in the prompt, no repeated or near-repeated sentences) and writes the SQL.
+Run a seed in the SQL Editor after the `grammar_questions` migration. Running one twice is safe: sentences that are already
+there are skipped. A question that is wrong is hidden with `update public.grammar_questions set active = false where id = '…'`.

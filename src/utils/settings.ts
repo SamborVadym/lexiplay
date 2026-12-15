@@ -1,4 +1,4 @@
-import type { Settings } from '../types/settings';
+import type { Settings, Theme } from '../types/settings';
 import { DEFAULT_LANGUAGE, parseLanguage } from './i18n';
 import { DEFAULT_LEVEL, parseLevel } from './learner';
 
@@ -39,3 +39,6 @@ export const applySettings = (settings: Settings, root: HTMLElement = document.d
   root.lang = settings.language;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[settings.theme]);
 };
+
+/** A theme the app knows. */
+export const isTheme = (value: unknown): value is Theme => value === 'dark' || value === 'light';

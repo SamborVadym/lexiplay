@@ -36,7 +36,7 @@ export const useProfileSync = (client: SupabaseClient | null): void => {
       }
       remote.current = { userId, profile: row.settings };
       adoptSettings(settingsFromProfile(row.settings));
-      setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity, role: row.role });
+      setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity, role: row.role, preferences: row.preferences });
     });
     return () => {
       current = false;

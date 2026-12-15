@@ -11,6 +11,7 @@ describe('profiles', () => {
       settings: { level: 'advanced', language: 'en' },
       avatarPath: null,
       identity: { firstName: null, lastName: null, nickname: null },
+      preferences: null,
       // No role column in this row (its migration not run): counted as a student, never asked.
       role: 'student',
     });
@@ -35,5 +36,14 @@ describe('profiles', () => {
       from: () => ({ update: () => ({ eq: async () => ({ error: { message: 'permission denied' } }) }) }),
     } as unknown as SupabaseClient;
     expect(await updateProfile(refusing, 'u1', { ui_language: 'en' })).toBe(false);
+  });
+});
+
+describe('profile preferences', () => {
+  it('reads the preferences object, and nothing else', async () => {
+    const withPrefs = fakeSupabase({ profile: { preferences: { theme: 'light' } } });
+    expect((await fetchProfile(withPrefs.client, 'u1'))?.preferences).toEqual({ theme: 'light' });
+    const wrong = fakeSupabase({ profile: { preferences: 'x' } });
+    expect((await fetchProfile(wrong.client, 'u1'))?.preferences).toBeNull();
   });
 });

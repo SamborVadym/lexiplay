@@ -72,10 +72,26 @@ describe('the profile page', () => {
     expect(screen.getByLabelText('Повтори новий пароль')).toHaveValue('');
   });
 
+  it('asks for a stronger new password, shows how strong it is, and marks the field', async () => {
+    const fake = await signedIn();
+    const field = screen.getByLabelText('Новий пароль');
+    expect(field).toHaveAccessibleDescription('Щонайменше 8 символів, літери й цифри.');
+    await typePasswords('password', 'password');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Додай у пароль хоча б одну літеру й одну цифру.');
+    expect(screen.getByText('Надійність: слабкий')).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription(/Щонайменше 8 символів.*Додай у пароль/);
+    expect(fake.auth.updateUser).not.toHaveBeenCalled();
+    await userEvent.type(field, '12');
+    expect(screen.getByText('Надійність: середній')).toBeInTheDocument();
+  });
+
   it('checks that both passwords match, and shows what Supabase refused', async () => {
     const fake = await signedIn();
     await typePasswords('newSecret1', 'newSecret2');
     expect(await screen.findByRole('alert')).toHaveTextContent('Паролі не збігаються.');
+    expect(screen.getByLabelText('Повтори новий пароль')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Новий пароль')).toHaveAttribute('aria-invalid', 'false');
     expect(fake.auth.updateUser).not.toHaveBeenCalled();
 
     fake.auth.updateUser.mockResolvedValueOnce({ error: { code: 'same_password', message: 'same' } });

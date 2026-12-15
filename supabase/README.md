@@ -42,3 +42,7 @@ Running one twice is safe: sentences that are already there are skipped. To add 
 `grammar_questions_NN.sql` in the same shape (four different options, `correct_index` from 0, both explanations, one `___`
 blank in the prompt) and run it; the table's checks reject a bad row. A question that is wrong is hidden with
 `update public.grammar_questions set active = false where id = '…'`.
+
+## Auth settings to keep in step with the app
+
+- Authentication → Providers → Email → **Minimum password length: 8**, and **Password requirements: letters and digits**. The app asks for the same (`src/utils/credentials.ts`), but only this setting stops a client that skips the app.

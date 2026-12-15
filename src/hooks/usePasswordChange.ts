@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState, type FormEvent } from 'react';
 import { changePassword } from '../lib/auth';
 import type { MessageKey } from '../types/i18n';
+import { credentialField, newPasswordError, passwordStrength } from '../utils/credentials';
 
 /** The "change password" form: new password twice; the fields are emptied once it is saved. */
 export const usePasswordChange = (client: SupabaseClient) => {
@@ -14,8 +15,9 @@ export const usePasswordChange = (client: SupabaseClient) => {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setDone(false);
-    if (password !== repeat) {
-      setError('auth.error.passwordMismatch');
+    const problem = newPasswordError(password) ?? (password === repeat ? null : 'auth.error.passwordMismatch');
+    if (problem) {
+      setError(problem);
       return;
     }
     setBusy(true);
@@ -31,5 +33,17 @@ export const usePasswordChange = (client: SupabaseClient) => {
     setDone(true);
   };
 
-  return { password, repeat, busy, error, done, setPassword, setRepeat, submit: (event: FormEvent) => void submit(event) };
+  return {
+    password,
+    repeat,
+    busy,
+    error,
+    /** The mismatch is about the second field; the other password errors about the first. */
+    errorField: error === 'auth.error.passwordMismatch' ? ('repeat' as const) : credentialField(error),
+    strength: password === '' ? null : passwordStrength(password),
+    done,
+    setPassword,
+    setRepeat,
+    submit: (event: FormEvent) => void submit(event),
+  };
 };

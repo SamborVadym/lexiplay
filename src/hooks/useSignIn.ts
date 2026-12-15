@@ -5,6 +5,7 @@ import type { AuthMode, AuthOutcome } from '../types/auth';
 import type { Role } from '../types/role';
 import { DEFAULT_ROLE } from '../utils/role';
 import type { MessageKey } from '../types/i18n';
+import { credentialField, emailError, newPasswordError, passwordStrength } from '../utils/credentials';
 import { authRedirectUrl } from '../utils/supabaseConfig';
 
 /**
@@ -42,6 +43,12 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const address = email.trim();
+    // Signing in checks only the email: older accounts may have passwords from before the current rule.
+    const problem = emailError(address) ?? (mode === 'signUp' ? newPasswordError(password) : null);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     void run(address, () =>
       mode === 'signIn'
         ? signInWithPassword(client, address, password)
@@ -103,6 +110,9 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     sentTo,
     resent,
     canResend: error === 'auth.error.emailNotConfirmed',
+    errorField: credentialField(error),
+    /** Shown while a new password is typed. */
+    strength: mode === 'signUp' && password !== '' ? passwordStrength(password) : null,
     setEmail,
     setPassword,
     setRole,

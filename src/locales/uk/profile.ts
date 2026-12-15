@@ -21,6 +21,8 @@ export const profile = {
   'identity.private': 'Інші бачать твій нікнейм, а якщо його немає, то ім’я. Email і прізвище ніколи не показуються.',
   'identity.save': 'Зберегти',
   'identity.error.nameLength': 'Ім’я може мати щонайбільше 40 символів.',
+  'identity.error.nameChars': 'Ім’я може містити лише літери, пробіли, апострофи й дефіси.',
+  'identity.error.nicknameReserved': 'Цей нікнейм зарезервовано. Обери інший.',
   'identity.error.nicknameLength': 'Нікнейм має містити від 3 до 20 символів.',
   'identity.error.nicknameChars': 'У нікнеймі можуть бути лише літери, цифри, «_», «.» і «-».',
   'identity.error.taken': 'Цей нікнейм уже зайнятий. Спробуй інший.',

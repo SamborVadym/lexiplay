@@ -1,11 +1,12 @@
 import type { Language } from './i18n';
 import type { EnglishLevel } from './learner';
+import type { Role } from './role';
 
 /** A row of the `profiles` table as the app sees it. null = not chosen yet. */
 export type Profile = { level: EnglishLevel | null; language: Language | null };
 
 /** Everything the app reads from a profile row. */
-export type ProfileRow = { settings: Profile; avatarPath: string | null; identity: Identity };
+export type ProfileRow = { settings: Profile; avatarPath: string | null; identity: Identity; role: Role | null };
 
 /** The columns the app may change (the table's grants allow only these). */
 export type ProfileUpdate = { english_level?: EnglishLevel; ui_language?: Language };

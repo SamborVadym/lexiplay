@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 import { AccountButton } from './components/AccountButton';
 import { AuthLandingDialog } from './components/AuthLandingDialog';
 import { Layout } from './components/Layout';
+import { RoleQuestion } from './components/role/RoleQuestion';
 import { SignInDialog } from './components/SignInDialog';
 import { GAMES } from './data/games';
 import { useApp } from './hooks/useApp';
@@ -43,6 +44,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
           </Route>
         </Routes>
         {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
+        {client && app.askRole && <RoleQuestion />}
         {app.dialog === 'landing' && app.landing && (
           <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
         )}

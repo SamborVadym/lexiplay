@@ -4,6 +4,7 @@ import { useAppStore, type OpenDialog } from '../store/appStore';
 import type { AuthLanding } from '../types/auth';
 import { useAuthSync } from './useAuth';
 import { useProfileSync } from './useProfileSync';
+import { useRoleQuestion } from './useRole';
 import { useApplySettings, useSettings } from './useSettings';
 
 /**
@@ -21,6 +22,7 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
   const storedLanding = useAppStore((state) => state.landing);
   const setLanding = useAppStore((state) => state.setLanding);
   const openDialog = useAppStore((state) => state.openDialog);
+  const askRole = useRoleQuestion();
 
   useEffect(() => setLanding(landing), [landing, setLanding]);
 
@@ -35,5 +37,5 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
       ? dialog
       : null;
 
-  return { settings, toggleTheme, setLanguage, dialog: shownDialog, landing: storedLanding, openSignIn, closeDialog };
+  return { settings, toggleTheme, setLanguage, dialog: shownDialog, landing: storedLanding, askRole, openSignIn, closeDialog };
 };

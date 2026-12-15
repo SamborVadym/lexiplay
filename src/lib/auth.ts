@@ -1,6 +1,8 @@
 import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js';
 import type { Account, AuthOutcome } from '../types/auth';
 import type { MessageKey } from '../types/i18n';
+import type { Role } from '../types/role';
+import { DEFAULT_ROLE } from '../utils/role';
 
 /** The few Supabase Auth error codes worth their own message; everything else gets the generic one. */
 const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
@@ -40,9 +42,11 @@ export const signUpWithPassword = async (
   email: string,
   password: string,
   redirectTo: string,
+  role: Role = DEFAULT_ROLE,
 ): Promise<AuthOutcome> => {
   try {
-    const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+    // The role goes along as user metadata; the database trigger takes it only if it is student or teacher.
+    const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { role } } });
     if (error) return failed(error);
     return data.session ? { ok: true } : { ok: true, awaitingEmail: true };
   } catch (error) {

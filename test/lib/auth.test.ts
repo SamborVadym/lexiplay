@@ -42,7 +42,7 @@ describe('auth', () => {
     expect(auth.signUp).toHaveBeenCalledWith({
       email: 'a@b.c',
       password: 'secret1',
-      options: { emailRedirectTo: 'https://x/' },
+      options: { emailRedirectTo: 'https://x/', data: { role: 'student' } },
     });
     auth.signUp.mockResolvedValueOnce({ data: { session: {} }, error: null });
     expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true });

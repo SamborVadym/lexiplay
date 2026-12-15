@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { fetchProfile, updateProfile } from '../lib/profiles';
 import { NO_IDENTITY, useAppStore } from '../store/appStore';
 import type { Profile } from '../types/profile';
+import { DEFAULT_ROLE } from '../utils/role';
 import { applyProfileUpdate, profileUpdate, settingsFromProfile } from '../utils/profile';
 
 /** The settings part of the profile as last read or written, and whose it is. */
@@ -30,12 +31,12 @@ export const useProfileSync = (client: SupabaseClient | null): void => {
       if (!current) return;
       // Unreadable (offline): the page still opens, with empty values, and nothing is written back.
       if (!row) {
-        setProfile(userId, { avatarPath: null, identity: NO_IDENTITY });
+        setProfile(userId, { avatarPath: null, identity: NO_IDENTITY, role: DEFAULT_ROLE });
         return;
       }
       remote.current = { userId, profile: row.settings };
       adoptSettings(settingsFromProfile(row.settings));
-      setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity });
+      setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity, role: row.role });
     });
     return () => {
       current = false;

@@ -4,6 +4,7 @@ import type { Account, AuthLanding, AuthStatus } from '../types/auth';
 import type { Language } from '../types/i18n';
 import type { EnglishLevel } from '../types/learner';
 import type { Identity } from '../types/profile';
+import type { Role } from '../types/role';
 import type { Settings } from '../types/settings';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
 
@@ -18,6 +19,8 @@ export type ProfileState = {
   loaded: boolean;
   avatarPath: string | null;
   identity: Identity;
+  /** null = not chosen yet (an account from before roles): the app asks once and counts it as a student meanwhile. */
+  role: Role | null;
   saved: SaveState;
 };
 
@@ -39,16 +42,17 @@ export type AppState = {
   adoptSettings: (values: Partial<Settings>) => void;
   setAuth: (status: AuthStatus, account: Account | null) => void;
   /** A freshly read profile of `userId`. */
-  setProfile: (userId: string, values: Pick<ProfileState, 'avatarPath' | 'identity'>) => void;
+  setProfile: (userId: string, values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role'>>) => void;
   setAvatarPath: (userId: string, path: string | null) => void;
   setIdentity: (userId: string, identity: Identity) => void;
+  setRole: (userId: string, role: Role) => void;
   setSaved: (saved: SaveState) => void;
   openDialog: (dialog: OpenDialog) => void;
   setLanding: (landing: AuthLanding | null) => void;
 };
 
 export const NO_IDENTITY: Identity = { firstName: null, lastName: null, nickname: null };
-const NO_PROFILE: ProfileState = { userId: null, loaded: false, avatarPath: null, identity: NO_IDENTITY, saved: null };
+const NO_PROFILE: ProfileState = { userId: null, loaded: false, avatarPath: null, identity: NO_IDENTITY, role: null, saved: null };
 
 /** Saves only the settings, in the same plain shape as before (`lexiplay:settings`), in sessionStorage. */
 const settingsStorage: PersistStorage<Pick<AppState, 'settings'>> = {
@@ -83,6 +87,7 @@ export const useAppStore = create<AppState>()(
       setProfile: (userId, values) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), ...values, loaded: true } })),
       setAvatarPath: (userId, avatarPath) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), avatarPath } })),
       setIdentity: (userId, identity) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), identity } })),
+      setRole: (userId, role) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), role } })),
       setSaved: (saved) => set(({ profile }) => ({ profile: { ...profile, saved } })),
       openDialog: (dialog) => set({ dialog }),
       setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),

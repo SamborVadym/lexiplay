@@ -11,6 +11,8 @@ describe('profiles', () => {
       settings: { level: 'advanced', language: 'en' },
       avatarPath: null,
       identity: { firstName: null, lastName: null, nickname: null },
+      // No role column in this row (its migration not run): counted as a student, never asked.
+      role: 'student',
     });
     expect(from).toHaveBeenCalledWith('profiles');
   });

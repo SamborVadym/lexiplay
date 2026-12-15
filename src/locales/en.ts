@@ -42,6 +42,16 @@ export const en = {
   'account.synced': 'Your level and interface language are saved to your account.',
   'account.signOut': 'Sign out',
 
+  'avatar.upload': 'Upload a photo',
+  'avatar.change': 'Change photo',
+  'avatar.remove': 'Remove photo',
+  'avatar.busy': 'Saving the photo…',
+  'avatar.hint': 'JPG, PNG, WebP or GIF up to 10 MB. We crop it to a square and make it small.',
+  'avatar.error.type': 'This file is not a photo. Choose a JPG, PNG, WebP or GIF.',
+  'avatar.error.size': 'This photo is too large. Choose one under 10 MB.',
+  'avatar.error.read': 'We could not open this photo. Try another one.',
+  'avatar.error.upload': 'The photo could not be saved. Check your connection and try again.',
+
   'auth.title.signIn': 'Sign in to Lexiplay',
   'auth.title.signUp': 'Create an account',
   'auth.intro': 'Your level, settings and progress are saved to your account and follow you to any device.',

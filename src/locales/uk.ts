@@ -42,6 +42,16 @@ export const uk = {
   'account.synced': 'Рівень і мова інтерфейсу зберігаються в акаунті.',
   'account.signOut': 'Вийти',
 
+  'avatar.upload': 'Завантажити фото',
+  'avatar.change': 'Змінити фото',
+  'avatar.remove': 'Видалити фото',
+  'avatar.busy': 'Зберігаємо фото…',
+  'avatar.hint': 'JPG, PNG, WebP або GIF до 10 МБ. Ми обріжемо його до квадрата й зменшимо.',
+  'avatar.error.type': 'Це не фото. Обери JPG, PNG, WebP або GIF.',
+  'avatar.error.size': 'Фото завелике. Обери менше за 10 МБ.',
+  'avatar.error.read': 'Не вдалося відкрити це фото. Спробуй інше.',
+  'avatar.error.upload': 'Не вдалося зберегти фото. Перевір з’єднання і спробуй ще раз.',
+
   'auth.title.signIn': 'Вхід у Lexiplay',
   'auth.title.signUp': 'Створення акаунта',
   'auth.intro': 'Твій рівень, налаштування й прогрес зберігаються в акаунті та доступні на будь-якому пристрої.',

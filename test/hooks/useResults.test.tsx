@@ -27,6 +27,8 @@ describe('results sync', () => {
     act(() => fake.emit('SIGNED_IN', { user }));
     await waitFor(() => expect(readPending()).toEqual([]));
     expect(fake.upserts).toEqual([{ table: 'word_builder_rounds', rows: [expect.objectContaining({ client_id: 'c-1', deferred: true })] }]);
+    // Then the account's rounds are read back, including the one just sent.
+    await waitFor(() => expect(useAppStore.getState().rounds).toEqual([expect.objectContaining({ clientId: 'c-1' })]));
 
     addPending({ kind: 'typing-test', result: TEST });
     act(() => {

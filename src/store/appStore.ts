@@ -4,6 +4,7 @@ import type { Account, AuthLanding, AuthStatus } from '../types/auth';
 import type { Language } from '../types/i18n';
 import type { EnglishLevel } from '../types/learner';
 import type { Identity } from '../types/profile';
+import type { WordBuilderRound } from '../types/results';
 import type { Role } from '../types/role';
 import type { Settings } from '../types/settings';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
@@ -34,6 +35,8 @@ export type AppState = {
   profile: ProfileState;
   dialog: OpenDialog;
   landing: AuthLanding | null;
+  /** The signed-in person's Word Builder rounds from the account (newest first); null = signed out or not loaded yet. */
+  rounds: WordBuilderRound[] | null;
 
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -49,6 +52,9 @@ export type AppState = {
   setSaved: (saved: SaveState) => void;
   openDialog: (dialog: OpenDialog) => void;
   setLanding: (landing: AuthLanding | null) => void;
+  setRounds: (rounds: WordBuilderRound[] | null) => void;
+  /** A round just finished while signed in: shown in the stats at once, before the account is read again. */
+  addRound: (round: WordBuilderRound) => void;
 };
 
 export const NO_IDENTITY: Identity = { firstName: null, lastName: null, nickname: null };
@@ -72,6 +78,7 @@ export const useAppStore = create<AppState>()(
       profile: NO_PROFILE,
       dialog: null,
       landing: null,
+      rounds: null,
 
       toggleTheme: () =>
         set(({ settings }) => ({ settings: { ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' } })),
@@ -82,7 +89,13 @@ export const useAppStore = create<AppState>()(
         set(({ auth, profile }) => {
           // A token refresh brings the same person again: keep the old objects so nothing re-renders.
           const same = auth.status === status && auth.account?.id === account?.id && auth.account?.email === account?.email;
-          return same ? {} : { auth: { status, account }, profile: account?.id === profile.userId ? profile : NO_PROFILE };
+          if (same) return {};
+          return {
+            auth: { status, account },
+            profile: account?.id === profile.userId ? profile : NO_PROFILE,
+            // Another person (or nobody) now: their rounds are not this person's.
+            ...(account?.id === auth.account?.id ? {} : { rounds: null }),
+          };
         }),
       setProfile: (userId, values) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), ...values, loaded: true } })),
       setAvatarPath: (userId, avatarPath) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), avatarPath } })),
@@ -91,6 +104,11 @@ export const useAppStore = create<AppState>()(
       setSaved: (saved) => set(({ profile }) => ({ profile: { ...profile, saved } })),
       openDialog: (dialog) => set({ dialog }),
       setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),
+      setRounds: (rounds) => set({ rounds }),
+      addRound: (round) =>
+        set(({ rounds }) =>
+          rounds === null || rounds.some(({ clientId }) => clientId === round.clientId) ? {} : { rounds: [round, ...rounds] },
+        ),
     }),
     { name: 'lexiplay:settings', storage: settingsStorage, partialize: ({ settings }) => ({ settings }) },
   ),

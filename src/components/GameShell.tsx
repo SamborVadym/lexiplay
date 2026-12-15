@@ -9,7 +9,7 @@ export const GameShell = ({ children }: Props) => {
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/" className="w-fit rounded-xl font-bold text-amber-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60">
+      <Link to="/" className="back-link">
         {t('game.back')}
       </Link>
       {children}

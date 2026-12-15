@@ -9,7 +9,7 @@ export const BackButton = () => {
     <button
       type="button"
       onClick={goBack}
-      className="w-fit rounded-xl font-bold text-amber-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
+      className="back-link"
     >
       {t('profile.back')}
     </button>

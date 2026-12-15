@@ -18,31 +18,69 @@ html[data-theme='light'] {
   --color-sky-400: #0369a1;
 }
 
-/* Buttons and links that look like buttons: hover lifts (only where the device can hover), press pushes down,
-   keyboard focus gets an amber ring. */
+/* Buttons: one look for every button. Hover lifts and brightens (only on devices that can hover, so it doesn't stick
+   after a tap), press pushes down, keyboard focus gets an amber ring. Brightness works in both themes, where a lighter
+   shade would not (amber-300 and amber-400 are the same colour in the light theme). */
 @layer components {
   .btn {
     @apply inline-flex cursor-pointer touch-manipulation items-center justify-center font-bold select-none;
     @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60;
+    @apply disabled:cursor-not-allowed disabled:opacity-40;
     transition:
       transform 120ms ease-out,
       box-shadow 120ms ease-out,
+      filter 120ms ease-out,
       background-color 120ms ease-out,
       color 120ms ease-out;
   }
-  .btn-icon {
-    @apply rounded-full bg-slate-800 text-slate-100;
+  .btn-primary {
+    @apply bg-amber-400 text-slate-900;
   }
+  .btn-secondary {
+    @apply bg-slate-800 text-slate-100;
+  }
+  /* Round icon buttons (settings, saved words): no lift, a soft circle behind the icon. */
+  .btn-icon {
+    @apply rounded-full text-slate-400;
+  }
+
   @media (hover: hover) {
-    .btn-icon:hover,
-    .card-link:hover {
+    .btn:not(:disabled):not(.btn-icon):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+      filter: brightness(1.1);
+    }
+    .btn-secondary:not(:disabled):hover {
       @apply bg-slate-700;
     }
-    .card-link:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 28px rgb(0 0 0 / 0.25);
+    .btn-icon:not(:disabled):hover {
+      @apply bg-slate-800 text-slate-100;
     }
   }
+  .btn:not(:disabled):active {
+    transform: translateY(0) scale(0.96);
+    box-shadow: none;
+  }
+}
+
+/* No movement for players who asked for less motion, in the system or with the Animations switch. */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:not(:disabled):hover,
+  .btn:not(:disabled):active {
+    transform: none !important;
+    transition: none;
+  }
+}
+[data-animations='off'] .btn,
+[data-animations='off'] .btn:not(:disabled):hover,
+[data-animations='off'] .btn:not(:disabled):active {
+  transform: none !important;
+  transition: none;
+}
+
+/* Game cards on the home page. */
+@layer components {
   .card-link {
     @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60;
     transition:
@@ -50,10 +88,15 @@ html[data-theme='light'] {
       box-shadow 160ms ease-out,
       background-color 160ms ease-out;
   }
+  @media (hover: hover) {
+    .card-link:hover {
+      @apply bg-slate-700;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgb(0 0 0 / 0.25);
+    }
+  }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .btn,
   .card-link,
   .card-link:hover {
     transform: none !important;

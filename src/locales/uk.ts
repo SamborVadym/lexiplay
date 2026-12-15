@@ -18,6 +18,7 @@ export const uk = {
 
   'games.title': 'Ігри',
   'games.more': 'Незабаром з’являться нові ігри та інструменти.',
+  'game.loading': 'Завантажуємо гру…',
   'game.back': '← Усі ігри',
   'game.moving': 'Ця гра переїжджає до Lexiplay. Поки що її можна пройти на окремому сайті.',
   'game.openLegacy': 'Відкрити гру',

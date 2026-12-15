@@ -58,9 +58,17 @@ describe('routing', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
   });
 
-  it('opens a game route directly', () => {
+  it('opens a game that has moved in from its route, with a back link', async () => {
     renderAt('/word-builder');
-    expect(screen.getByRole('heading', { level: 1, name: 'Word Builder' })).toBeInTheDocument();
+    expect(screen.getByText('Завантажуємо гру…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Word Builder' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Усі ігри' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Старт' })).toBeInTheDocument();
+  });
+
+  it('shows a stand-in with a link for a game that has not moved in yet', () => {
+    renderAt('/typing-speed-test');
+    expect(screen.getByRole('heading', { level: 1, name: 'Typing Speed Test' })).toBeInTheDocument();
   });
 
   it('shows a page for an unknown route, with a way home', async () => {

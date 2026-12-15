@@ -1,0 +1,31 @@
+import { QuestionView } from './components/QuestionView';
+import { QuizIntro } from './components/QuizIntro';
+import { QuizResults } from './components/QuizResults';
+import { useGrammarQuiz } from './hooks/useGrammarQuiz';
+
+/** English Grammar Quiz: 10 questions for the person's level, the rule after each one. */
+export const GrammarQuiz = () => {
+  const quiz = useGrammarQuiz();
+  const { presented, summary } = quiz;
+  return (
+    <div data-game="grammar-quiz" className="flex flex-col gap-6">
+      <h1 className="text-3xl font-extrabold text-slate-100">English Grammar Quiz</h1>
+      {quiz.phase !== 'playing' && <QuizIntro level={quiz.level} loading={quiz.phase === 'loading'} onStart={() => void quiz.start()} />}
+      {presented && (
+        <QuestionView
+          presented={presented}
+          step={quiz.step}
+          total={quiz.total}
+          picked={quiz.picked}
+          rule={quiz.explainIn === 'uk' ? presented.question.explanationUk : presented.question.explanationEn}
+          isLast={quiz.step === quiz.total - 1}
+          onPick={quiz.pick}
+          onNext={quiz.next}
+        />
+      )}
+      {summary && (
+        <QuizResults summary={summary} explainIn={quiz.explainIn} onRetrySame={quiz.retrySame} onNewQuestions={() => void quiz.start()} />
+      )}
+    </div>
+  );
+};

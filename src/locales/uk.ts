@@ -31,6 +31,9 @@ export const uk = {
   'game.typing-speed-test.title': 'Typing Speed Test',
   'game.typing-speed-test.description':
     'Друкуй англійський текст якомога швидше й точніше та дізнайся свою швидкість у словах за хвилину.',
+  'game.grammar-quiz.title': 'English Grammar Quiz',
+  'game.grammar-quiz.description':
+    'Десять запитань з англійської граматики для твого рівня. Обирай правильну відповідь і дізнавайся правило.',
 
   'dialog.close': 'Закрити',
 

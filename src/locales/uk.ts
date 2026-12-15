@@ -41,7 +41,6 @@ export const uk = {
   'account.signOut': 'Вийти',
 
   'profile.title': 'Твій профіль',
-  'profile.signedOut': 'Увійди, щоб переглянути й змінити свій профіль.',
   'profile.unavailable': 'Акаунти зараз недоступні.',
   'profile.photo': 'Фото',
   'profile.learning': 'Навчання',

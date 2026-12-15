@@ -41,7 +41,6 @@ export const en = {
   'account.signOut': 'Sign out',
 
   'profile.title': 'Your profile',
-  'profile.signedOut': 'Sign in to see and edit your profile.',
   'profile.unavailable': 'Accounts are not available right now.',
   'profile.photo': 'Photo',
   'profile.learning': 'Learning',

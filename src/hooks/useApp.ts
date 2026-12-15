@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect } from 'react';
 import { useAppStore, type OpenDialog } from '../store/appStore';
 import type { AuthLanding } from '../types/auth';
-import { useAuthSync } from './useAuth';
+import { useAuthSync, useHomeOnSignOut } from './useAuth';
 import { useProfileSync } from './useProfileSync';
 import { useRoleQuestion } from './useRole';
 import { useApplySettings, useSettings } from './useSettings';
@@ -15,6 +15,7 @@ import { useApplySettings, useSettings } from './useSettings';
 export const useApp = (client: SupabaseClient | null, landing: AuthLanding | null = null) => {
   useApplySettings();
   useAuthSync(client);
+  useHomeOnSignOut();
   useProfileSync(client);
   const { settings, toggleTheme, setLanguage } = useSettings();
   const status = useAppStore((state) => state.auth.status);

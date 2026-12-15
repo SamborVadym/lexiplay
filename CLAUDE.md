@@ -33,3 +33,4 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - The app must keep working without Supabase (no env vars) and for signed-out visitors, exactly as before. Signing in adds syncing on top.
 - Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Components get it from `useSupabase()` (set by `App`), libs take it as an argument; tests use `test/mocks/fakeSupabase.ts`.
 - The sign-in session is kept in sessionStorage like everything else, so it ends when the tab closes.
+- Signing out (from any page, or the session ending) goes to the home page (`useHomeOnSignOut`); `/profile` sends signed-out visitors home.

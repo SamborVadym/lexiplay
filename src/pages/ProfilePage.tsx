@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router';
 import { AccountSection } from '../components/profile/AccountSection';
 import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
@@ -14,7 +15,6 @@ export const ProfilePage = () => {
   const client = useSupabase();
   const { status, account } = useAccount();
   const profileLoaded = useAppStore((state) => state.profile.loaded);
-  const openDialog = useAppStore((state) => state.openDialog);
   const heading = <h1 className="text-3xl font-extrabold text-slate-100">{t('profile.title')}</h1>;
   if (!client) {
     return (
@@ -25,17 +25,8 @@ export const ProfilePage = () => {
     );
   }
   if (status === 'loading') return <div className="py-10">{heading}</div>;
-  if (status !== 'signedIn' || !account) {
-    return (
-      <div className="flex flex-col items-start gap-4 py-10">
-        {heading}
-        <p className="text-slate-300">{t('profile.signedOut')}</p>
-        <button type="button" onClick={() => openDialog('signIn')} className="btn btn-primary rounded-2xl px-6 py-3">
-          {t('account.signIn')}
-        </button>
-      </div>
-    );
-  }
+  // Only for signed-in people: anyone else goes to the home page (where "Sign in" is in the header).
+  if (status !== 'signedIn' || !account) return <Navigate to="/" replace />;
   return (
     <div className="flex flex-col gap-5 py-6">
       {heading}

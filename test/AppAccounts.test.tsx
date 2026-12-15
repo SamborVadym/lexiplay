@@ -5,9 +5,9 @@ import { MemoryRouter } from 'react-router';
 import { App } from '../src/App';
 import { fakeSupabase } from './mocks/fakeSupabase';
 
-const renderApp = (props: ComponentProps<typeof App> = {}) =>
+const renderApp = (props: ComponentProps<typeof App> = {}, initialEntries = ['/']) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={initialEntries}>
       <App {...props} />
     </MemoryRouter>,
   );
@@ -59,9 +59,27 @@ describe('accounts', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
     expect(fake.auth.signOut).toHaveBeenCalled();
-    expect(screen.getByText('Увійди, щоб переглянути й змінити свій профіль.')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
-    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    // Signing out leads to the home page.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
+  });
+
+  it('goes to the home page when the session ends on any page, and keeps signed-out visitors off the profile', async () => {
+    const fake = fakeSupabase({ session: { user } });
+    render(
+      <MemoryRouter initialEntries={['/typing-speed-test']}>
+        <App client={fake.client} />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('link', { name: /Твій профіль/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).not.toBeInTheDocument();
+    act(() => fake.emit('SIGNED_OUT', null));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
+  });
+
+  it('sends a signed-out visitor from the profile page to the home page', async () => {
+    renderApp({ client: fakeSupabase().client }, ['/profile']);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
   });
 
   it('focuses no form control by itself on a touch screen, so no keyboard or picker pops up', async () => {

@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './index.css';
+import { applySettings, loadSettings } from './utils/settings';
+
+// Before the first render, so a light-theme visitor never sees a dark flash.
+applySettings(loadSettings());
 
 const rootElement = document.getElementById('root');
 

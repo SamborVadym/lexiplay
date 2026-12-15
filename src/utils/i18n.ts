@@ -3,9 +3,9 @@ import { uk } from '../locales/uk';
 import type { Language, MessageKey, MessageParams, Translate } from '../types/i18n';
 
 /** The languages the interface can be in. To add one: a file in `src/locales/` with every key of `en.ts`, then one line here. */
-export const LANGUAGES: readonly { value: Language; label: string }[] = [
-  { value: 'uk', label: 'Українська' },
-  { value: 'en', label: 'English' },
+export const LANGUAGES: readonly { value: Language; label: string; short: string }[] = [
+  { value: 'uk', label: 'Українська', short: 'UA' },
+  { value: 'en', label: 'English', short: 'EN' },
 ];
 
 /** The interface is Ukrainian by default for now (the copy itself does not target a language group). */

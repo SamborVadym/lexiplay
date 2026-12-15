@@ -25,7 +25,7 @@ describe('the home page', () => {
 
   it('switches to English', async () => {
     renderAt();
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Мова' }), 'en');
+    await userEvent.click(screen.getByRole('radio', { name: 'English' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(JSON.parse(sessionStorage.getItem('lexiplay:settings') ?? '{}')).toMatchObject({ language: 'en' });
@@ -76,5 +76,27 @@ describe('routing', () => {
     renderAt('/word-builder');
     await userEvent.click(screen.getByRole('link', { name: 'Lexiplay, головна' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
+  });
+});
+
+describe('the language toggle', () => {
+  it('is a UA | EN radio group with the current language checked', () => {
+    renderAt();
+    const group = screen.getByRole('radiogroup', { name: 'Мова' });
+    expect(group).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Українська' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'English' })).not.toBeChecked();
+    expect(group).toHaveTextContent('UA');
+    expect(group).toHaveTextContent('EN');
+  });
+
+  it('switches with the keyboard (arrow keys)', async () => {
+    renderAt();
+    screen.getByRole('radio', { name: 'Українська' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
+    expect(screen.getByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('radio', { name: 'Українська' })).toBeChecked();
   });
 });

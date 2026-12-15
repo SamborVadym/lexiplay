@@ -39,7 +39,7 @@ describe('accounts', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
     await waitFor(() => expect(fake.updates).toEqual([{ english_level: 'intermediate' }]));
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'uk');
+    await userEvent.click(screen.getByRole('radio', { name: 'Українська' }));
     await waitFor(() => expect(fake.updates).toContainEqual({ ui_language: 'uk' }));
   });
 

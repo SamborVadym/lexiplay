@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AccountSection } from '../components/profile/AccountSection';
+import { IdentitySection, type IdentityControls } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection, type AvatarControls } from '../components/profile/PhotoSection';
 import { useI18n } from '../hooks/useI18n';
@@ -14,6 +15,9 @@ type Props = {
   status: AuthStatus;
   account: Account | null;
   avatar: AvatarControls;
+  identity: IdentityControls;
+  /** For the initials when there is no photo: the public name, else the email. */
+  name: string;
   settings: Settings;
   saved: SaveState;
   onLevelChange: (level: EnglishLevel) => void;
@@ -23,7 +27,7 @@ type Props = {
 };
 
 /** Everything about the signed-in person in one place, one section per topic. */
-export const ProfilePage = ({ client, status, account, avatar, settings, saved, onLevelChange, onLanguageChange, onSignIn, onSignOut }: Props) => {
+export const ProfilePage = ({ client, status, account, avatar, identity, name, settings, saved, onLevelChange, onLanguageChange, onSignIn, onSignOut }: Props) => {
   const { t } = useI18n();
   const heading = <h1 className="text-3xl font-extrabold text-slate-100">{t('profile.title')}</h1>;
   if (!client) {
@@ -49,7 +53,8 @@ export const ProfilePage = ({ client, status, account, avatar, settings, saved, 
   return (
     <div className="flex flex-col gap-5 py-6">
       {heading}
-      <PhotoSection avatar={avatar} name={account.email} />
+      <PhotoSection avatar={avatar} name={name} />
+      <IdentitySection identity={identity} />
       <LearningSection
         level={settings.level}
         language={settings.language}

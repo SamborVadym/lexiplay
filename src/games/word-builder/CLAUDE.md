@@ -58,3 +58,9 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - Signed in, stats, best scores and the daily streak are worked out from the account's rounds (`useAppStore().rounds`, `src/utils/accountStats.ts`), so they follow the player to every device; signed out, the tab's `word-builder:*` keys are used as before. The tab copies are still written either way.
 - Saved words, signed in, are the account's `saved_words`: the tab's words are added on sign-in and every save or remove is written to it.
 - The database refuses a live round that arrives sooner than its length after the previous one, so a round ended early is kept in the tab and sent later.
+
+## Words in the database
+
+- Vadym: the database hands out one round at a time, never the whole list, and the browser keeps every round it loaded in Zustand. Tables `words` and `round_answers` (precomputed by `rebuild_round_answers`, the same rule as `possibleWords`), functions `random_round(known)` and `daily_round(day, known)`: the browser sends the big words it already has (`known`) and gets only the word back for those.
+- `src/lib/loadRound.ts` is the one way to get a round: from the database, served from `useRoundsStore` (`src/store/roundsStore.ts`, sessionStorage `word-builder:rounds`, last 50 rounds) when already loaded. Null = use the bundled words.
+- The seed is generated from the bundled JSON (`npm run build:words-sql`), so the JSON files stay the source for now and the bundled words are the offline fallback.

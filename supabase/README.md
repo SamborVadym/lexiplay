@@ -43,6 +43,10 @@ Running one twice is safe: sentences that are already there are skipped. To add 
 blank in the prompt) and run it; the table's checks reject a bad row. A question that is wrong is hidden with
 `update public.grammar_questions set active = false where id = '…'`.
 
+`seed/words.sql` loads Word Builder's words (dictionary, big words, Ukrainian translations) and works out every big
+word's answers. It is **generated**: after `npm run build:words` run `npm run build:words-sql`, then run the file in the
+SQL Editor (after the `words` migration). Running it again updates the words and removes ones no longer in the game.
+
 ## Auth settings to keep in step with the app
 
 - Authentication → Providers → Email → **Minimum password length: 8**, and **Password requirements: letters and digits**. The app asks for the same (`src/utils/credentials.ts`), but only this setting stops a client that skips the app.

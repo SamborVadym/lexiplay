@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import './index.css';
+import { routerBasename } from './utils/router';
 import { applySettings, loadSettings } from './utils/settings';
 
 // Before the first render, so a light-theme visitor never sees a dark flash.
@@ -15,6 +17,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <BrowserRouter basename={routerBasename(import.meta.env.BASE_URL)}>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 );

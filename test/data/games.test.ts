@@ -4,9 +4,10 @@ import { uk } from '../../src/locales/uk';
 import { ACCENT_CLASSES } from '../../src/utils/games';
 
 describe('the game registry', () => {
-  it('has unique ids and https links', () => {
+  it('has unique ids and unique routes that start with a slash', () => {
     expect(new Set(GAMES.map(({ id }) => id)).size).toBe(GAMES.length);
-    GAMES.forEach(({ url }) => expect(url).toMatch(/^https:\/\//));
+    expect(new Set(GAMES.map(({ path }) => path)).size).toBe(GAMES.length);
+    GAMES.forEach(({ path }) => expect(path).toMatch(/^\/[a-z-]+$/));
   });
 
   it('starts with Word Builder, then Typing Speed Test', () => {

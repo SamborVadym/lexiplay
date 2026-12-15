@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import type { Language } from '../types/i18n';
 import type { Theme } from '../types/settings';
@@ -10,13 +11,13 @@ export const Header = ({ theme, onToggleTheme, onLanguageChange }: Props) => {
   const { t } = useI18n();
   return (
     <header className="flex items-center justify-between gap-3 py-4">
-      <a
-        href="./"
+      <Link
+        to="/"
         aria-label={t('header.home')}
         className="rounded-xl text-2xl font-extrabold tracking-tight text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
       >
         Lexi<span className="text-amber-400">play</span>
-      </a>
+      </Link>
       <div className="flex items-center gap-2">
         <LanguageSelect onChange={onLanguageChange} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />

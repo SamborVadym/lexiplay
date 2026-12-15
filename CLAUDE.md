@@ -30,5 +30,5 @@ This file holds only what you can't learn from the code. Read `package.json` and
 - Every database change is a new SQL file in `supabase/migrations/`. New tables must enable Row Level Security, have policies, and grant privileges explicitly (the project does not grant API access to new tables automatically); nothing for `anon` unless needed.
 - Only the publishable key goes into the app (the `VITE_SUPABASE_*` env vars). The secret / service_role key never goes into the repo, the app or a chat.
 - The app must keep working without Supabase (no env vars) and for signed-out visitors, exactly as before. Signing in adds syncing on top.
-- Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Everything else takes the client as an argument; tests use `test/mocks/fakeSupabase.ts`.
+- Only `src/lib/supabase.ts` creates the client (it reads `import.meta.env` and is the one file left out of coverage). Components get it from `useSupabase()` (set by `App`), libs take it as an argument; tests use `test/mocks/fakeSupabase.ts`.
 - The sign-in session is kept in sessionStorage like everything else, so it ends when the tab closes.

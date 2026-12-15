@@ -102,7 +102,8 @@ begin
       order by
         -- the level and the one below it first, then the nearest others
         case when array_position(levels, q.level) between level_index - 1 and level_index then 0 else 1 end,
-        abs(array_position(levels, q.level) - level_index),
+        case when array_position(levels, q.level) between level_index - 1 and level_index then 0
+             else abs(array_position(levels, q.level) - level_index) end,
         -- never seen first, then seen longest ago
         s.seen_at nulls first,
         random()

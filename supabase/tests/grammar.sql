@@ -52,6 +52,13 @@ select 't' || n, (array['A1','A2','B1','B2','C1'])[1 + n % 5], 'Question number 
 from generate_series(1, 60) as n;
 set local role anon;
 select count(*) as rows, bool_and(level in ('B1', 'B2')) as in_window from public.random_grammar_questions('B2', 10)
+-- case: a quiz mixes the level with the one below it
+insert into public.grammar_questions (topic, level, prompt, options, correct_index, explanation_uk, explanation_en)
+select 't' || n, (array['B1','B2'])[1 + n % 2], 'Question number ' || n || ' ___', array['a','b','c','d'], 0, 'Правило ' || n, 'Rule ' || n
+from generate_series(1, 40) as n;
+set local role anon;
+select count(*) filter (where level = 'B1') > 0 as has_below, count(*) filter (where level = 'B2') > 0 as has_level
+from generate_series(1, 5) as run, lateral public.random_grammar_questions('B2', 10)
 -- case: it never returns more than asked, at most 20, and never a hidden question
 insert into public.grammar_questions (topic, level, prompt, options, correct_index, explanation_uk, explanation_en, active)
 select 't' || n, 'A1', 'Question number ' || n || ' ___', array['a','b','c','d'], 0, 'Правило ' || n, 'Rule ' || n, n % 2 = 0

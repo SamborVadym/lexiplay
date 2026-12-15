@@ -12,6 +12,7 @@ import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { getPublicName } from './utils/identity';
 
 /** `client` is null where Supabase isn't configured: the site then works as before, without sign-in. */
 type Props = { client?: SupabaseClient | null; google?: boolean; landing?: AuthLanding | null };
@@ -19,11 +20,13 @@ type Props = { client?: SupabaseClient | null; google?: boolean; landing?: AuthL
 /** Needs a router around it (`BrowserRouter` in `main.tsx`, `MemoryRouter` in tests). */
 export const App = ({ client = null, google = false, landing = null }: Props) => {
   const app = useApp(client, landing);
+  const name = (app.identity.identity && getPublicName(app.identity.identity)) ?? app.account?.email ?? '';
   const account = client && (
     <AccountButton
       status={app.status}
       account={app.account}
       avatarUrl={app.avatar.url}
+      name={name}
       onSignIn={app.openSignIn}
     />
   );
@@ -52,6 +55,8 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
                 status={app.status}
                 account={app.account}
                 avatar={{ ...app.avatar, remove: () => void app.avatar.remove() }}
+                identity={app.identity}
+                name={name}
                 settings={app.settings}
                 saved={app.saved}
                 onLevelChange={app.setLevel}

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import type { AuthLanding } from '../types/auth';
 import { useAuth } from './useAuth';
 import { useAvatar } from './useAvatar';
+import { useIdentity } from './useIdentity';
 import { useProfileSync } from './useProfileSync';
 import { useSettings } from './useSettings';
 
@@ -17,6 +18,7 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
   const auth = useAuth(client);
   const saved = useProfileSync(client, auth.account?.id ?? null, settings, adopt);
   const avatar = useAvatar(client, auth.account?.id ?? null);
+  const identity = useIdentity(client, auth.account?.id ?? null);
 
   const [dialog, setDialog] = useState<OpenDialog>(landing ? 'landing' : null);
   const openSignIn = useCallback(() => setDialog('signIn'), []);
@@ -44,6 +46,7 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
     status: auth.status,
     account: auth.account,
     avatar,
+    identity,
     saved,
     dialog: shownDialog,
     landing,

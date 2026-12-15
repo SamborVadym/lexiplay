@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router';
+import { BackButton } from '../components/BackButton';
 import { AccountSection } from '../components/profile/AccountSection';
 import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
@@ -19,16 +20,25 @@ export const ProfilePage = () => {
   if (!client) {
     return (
       <div className="flex flex-col items-start gap-4 py-10">
+        <BackButton />
         {heading}
         <p className="text-slate-300">{t('profile.unavailable')}</p>
       </div>
     );
   }
-  if (status === 'loading') return <div className="py-10">{heading}</div>;
+  if (status === 'loading') {
+    return (
+      <div className="flex flex-col items-start gap-4 py-10">
+        <BackButton />
+        {heading}
+      </div>
+    );
+  }
   // Only for signed-in people: anyone else goes to the home page (where "Sign in" is in the header).
   if (status !== 'signedIn' || !account) return <Navigate to="/" replace />;
   return (
     <div className="flex flex-col gap-5 py-6">
+      <BackButton />
       {heading}
       <PhotoSection />
       {/* The form starts from the saved values, so it waits until the profile has been read. */}

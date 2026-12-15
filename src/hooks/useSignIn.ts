@@ -19,13 +19,19 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
 
+  /** The "check your email" view keeps only the address; the password is never kept. */
+  const awaitEmail = (address: string) => {
+    setSentTo(address);
+    setPassword('');
+  };
+
   const run = async (address: string, attempt: () => Promise<AuthOutcome>) => {
     setBusy(true);
     setError(null);
     const outcome = await attempt();
     setBusy(false);
     if (!outcome.ok) setError(outcome.error);
-    else if (outcome.awaitingEmail) setSentTo(address);
+    else if (outcome.awaitingEmail) awaitEmail(address);
     else onSignedIn();
   };
 
@@ -52,7 +58,7 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
       return;
     }
     setResent(sentTo !== null);
-    setSentTo(address);
+    awaitEmail(address);
   };
 
   /** On success the browser is already on its way to Google, so the dialog stays as it is. */
@@ -66,19 +72,21 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     }
   };
 
-  const switchMode = () => {
-    setMode((current) => (current === 'signIn' ? 'signUp' : 'signIn'));
+  /** Every switch of view starts clean: no typed email or password, no message. (Closing the dialog unmounts it.) */
+  const showForm = (next: AuthMode) => {
+    setMode(next);
+    setEmail('');
+    setPassword('');
     setError(null);
-  };
-
-  /** From the "check your email" view back to the sign-in form, with the address already filled in. */
-  const backToSignIn = () => {
     setSentTo(null);
     setResent(false);
-    setError(null);
-    setPassword('');
-    setMode('signIn');
+    setBusy(false);
   };
+
+  const switchMode = () => showForm(mode === 'signIn' ? 'signUp' : 'signIn');
+
+  /** From the "check your email" view back to the sign-in form. */
+  const backToSignIn = () => showForm('signIn');
 
   return {
     mode,

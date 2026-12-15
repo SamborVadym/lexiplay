@@ -97,8 +97,36 @@ describe('accounts', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Назад до входу' }));
     expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveValue('new@example.com');
+    expect(screen.getByLabelText('Email')).toHaveValue('');
     expect(screen.getByLabelText('Пароль')).toHaveValue('');
+  });
+
+  it('starts every view clean: switching forms, and closing and reopening the dialog', async () => {
+    const fake = fakeSupabase();
+    fake.auth.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials', message: 'no' } });
+    renderApp({ client: fake.client });
+    await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'a@b.c');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'wrong12');
+    fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ще немає акаунта? Створи його' }));
+    expect(screen.getByLabelText('Email')).toHaveValue('');
+    expect(screen.getByLabelText('Пароль')).toHaveValue('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Email'), 'c@d.e');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    await userEvent.click(screen.getByRole('button', { name: 'Вже маєш акаунт? Увійди' }));
+    expect(screen.getByLabelText('Email')).toHaveValue('');
+    expect(screen.getByLabelText('Пароль')).toHaveValue('');
+
+    await userEvent.type(screen.getByLabelText('Email'), 'c@d.e');
+    await userEvent.click(screen.getByRole('button', { name: 'Закрити' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Увійти' }));
+    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('');
   });
 
   it('offers a new link when signing in before confirming the email', async () => {

@@ -7,6 +7,7 @@ import {
   isValidName,
 } from '../utils/certificate';
 import { downloadCertificatePdf, PdfLoadError } from '../utils/certificatePdf';
+import { isTouchScreen } from '../../../utils/touch';
 import { useSessionState } from './useSessionState';
 import type { CertificateNames, CertificateStatus } from '../types/certificate';
 import type { TestResult } from '../types/results';
@@ -39,7 +40,8 @@ export const useCertificate = (result: TestResult | null) => {
         dialog.setAttribute('open', '');
       }
 
-      firstInputRef.current?.focus();
+      // On a phone this would open the keyboard by itself.
+      if (!isTouchScreen()) firstInputRef.current?.focus();
     } else if (wasOpenRef.current) {
       openButtonRef.current?.focus();
     }

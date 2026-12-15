@@ -1,4 +1,5 @@
 import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { isTouchScreen } from '../utils/touch';
 
 /**
  * A native modal `<dialog>` (as in Word Builder): opens with `showModal` (the page behind can't be clicked or tabbed to),
@@ -14,7 +15,8 @@ export const useDialog = <T extends HTMLElement>(onClose: () => void) => {
     // Older browsers (and jsdom) have no showModal; the dialog then just shows on top.
     if (typeof dialog?.showModal === 'function') dialog.showModal();
     else dialog?.setAttribute('open', '');
-    focusRef.current?.focus();
+    // On a phone, focusing a field would open the keyboard or a select's picker by itself; the dialog keeps the focus.
+    if (!isTouchScreen()) focusRef.current?.focus();
     return () => before?.focus();
   }, []);
 

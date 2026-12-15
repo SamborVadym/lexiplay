@@ -279,6 +279,25 @@ describe('TypingSpeedTest', () => {
     expect(screen.queryByRole('button', { name: 'Get certificate' })).not.toBeInTheDocument();
   });
 
+  it('focuses the first name in the certificate form only where there is no on-screen keyboard', () => {
+    const original = window.matchMedia;
+    render(<TypingSpeedTest />);
+    begin();
+    fireEvent.change(input(), { target: { value: fullText() } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+    const firstName = within(screen.getByRole('form', { name: 'Certificate' })).getByLabelText('First name');
+    expect(firstName).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    window.matchMedia = ((query: string) => ({ matches: query === '(pointer: coarse)' })) as typeof window.matchMedia;
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+      expect(within(screen.getByRole('form', { name: 'Certificate' })).getByLabelText('First name')).not.toHaveFocus();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('offers a certificate after the test', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     render(<TypingSpeedTest />);

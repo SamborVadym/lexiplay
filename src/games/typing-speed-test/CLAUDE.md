@@ -32,3 +32,9 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - The certificate is Lexiplay-branded ("LEXIPLAY" above the title; footer "Lexiplay Typing Speed Test · samborvadym.github.io/lexiplay"; file `lexiplay-typing-certificate-<name>.pdf`).
 - Signed in with a first name in the profile (Vadym): "Get certificate" makes the PDF at once from the profile name, no form; the last name is optional. Ukrainian is transliterated with the official national system (`src/utils/transliterate.ts`, as in passports). If a name still has letters with no English spelling, the form opens, started from the transliterated name. Signed out, or no first name in the profile: the form as before.
 - Loaded on demand by the registry (`lazy`); `jspdf` is a dependency of Lexiplay now and loads only when "Get certificate" is clicked.
+
+## Results in the account
+
+- Every finished test (not practice) is stored through Lexiplay's `useRecordResult` (`useHistory.record`): signed in it goes to `typing_tests`, signed out it waits in the tab and joins the account on sign-in (as "sent later": in your history, never on leaderboards). `toTestRecord` keeps the values inside the database's limits.
+- Signed in, the history and best come from the account's tests (`useAppStore().tests`), so they follow the player to every device; the best is over every test in the account, the list shows the last 10. Signed out, `typing-speed-test:history` is used as before.
+- A test that ends before its time (text finished) arrives sooner than the database's pace limit allows, so it is kept and sent later instead.

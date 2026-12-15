@@ -121,7 +121,7 @@ export const useTypingTest = () => {
       duration: settings.duration,
       variant: settings.variant,
       finishedAt: session.endedAt ?? Date.now(),
-    });
+    }, { stopOnError: settings.stopOnError, mistakes: session.typing.mistakes });
   }, [isFinished, isPractice, session, stats, settings, record]);
 
   useEffect(() => {

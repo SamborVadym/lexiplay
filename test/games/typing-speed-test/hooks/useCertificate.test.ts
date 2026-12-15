@@ -3,6 +3,14 @@ import { act, renderHook } from '@testing-library/react';
 import { NAMES_KEY, useCertificate } from '../../../../src/games/typing-speed-test/hooks/useCertificate';
 import { downloadCertificatePdf, PdfLoadError as LoadError } from '../../../../src/games/typing-speed-test/utils/certificatePdf';
 import { makeResult } from '../test-utils/fixtures';
+import { useAppStore } from '../../../../src/store/appStore';
+import type { Identity } from '../../../../src/types/profile';
+
+const signIn = (identity: Partial<Identity>) =>
+  act(() => {
+    useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'olena@example.com' });
+    useAppStore.getState().setProfile('u1', { avatarPath: null, identity: { firstName: null, lastName: null, nickname: null, ...identity } });
+  });
 
 jest.mock('../../../../src/games/typing-speed-test/utils/certificatePdf', () => ({
   downloadCertificatePdf: jest.fn(),
@@ -99,5 +107,54 @@ describe('useCertificate', () => {
 
     await act(() => result.current.onSubmit(submitEvent()));
     expect(download).not.toHaveBeenCalled();
+  });
+
+  describe('signed in', () => {
+    it('makes the PDF at once from the profile name, in English letters, without the form', async () => {
+      download.mockResolvedValue();
+      signIn({ firstName: 'Юлія', lastName: 'Згурська' });
+      const { result } = renderHook(() => useCertificate(makeResult({ wpm: 70 })));
+
+      await act(async () => result.current.open());
+      expect(result.current.isOpen).toBe(false);
+      expect(download).toHaveBeenCalledWith(expect.objectContaining({ fullName: 'Yuliia Zghurska', wpm: 70 }));
+      expect(result.current.status).toBe('idle');
+    });
+
+    it('uses the first name alone when the profile has no last name', async () => {
+      download.mockResolvedValue();
+      signIn({ firstName: 'Olena' });
+      const { result } = renderHook(() => useCertificate(makeResult()));
+      await act(async () => result.current.open());
+      expect(download).toHaveBeenCalledWith(expect.objectContaining({ fullName: 'Olena' }));
+    });
+
+    it('reports a failure next to the button', async () => {
+      download.mockRejectedValue(new LoadError('chunk 404'));
+      signIn({ firstName: 'Olena' });
+      const { result } = renderHook(() => useCertificate(makeResult()));
+      await act(async () => result.current.open());
+      expect(result.current.isOpen).toBe(false);
+      expect(result.current.status).toBe('load-error');
+    });
+
+    it('opens the form, started from the profile name, when it cannot be written in English letters', () => {
+      signIn({ firstName: 'Олена', lastName: 'Ёлкина' });
+      const { result } = renderHook(() => useCertificate(makeResult()));
+      act(() => result.current.open());
+      expect(download).not.toHaveBeenCalled();
+      expect(result.current.isOpen).toBe(true);
+      expect(result.current.names).toEqual({ firstName: 'Olena', lastName: 'Ёlkyna' });
+      expect(result.current.showNameHint).toBe(true);
+    });
+
+    it('asks for the name when the profile has none', () => {
+      sessionStorage.setItem(NAMES_KEY, JSON.stringify({ firstName: 'Vadym', lastName: 'Sambor' }));
+      signIn({ nickname: 'olena_k' });
+      const { result } = renderHook(() => useCertificate(makeResult()));
+      act(() => result.current.open());
+      expect(result.current.isOpen).toBe(true);
+      expect(result.current.names).toEqual({ firstName: 'Vadym', lastName: 'Sambor' });
+    });
   });
 });

@@ -1,10 +1,13 @@
 import type { ChangeEvent, FormEvent, MouseEvent, SyntheticEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppStore } from '../../../store/appStore';
 import {
   buildCertificate,
+  certificateNamesFromProfile,
   hasInvalidNameCharacters,
   isCertificateNames,
   isValidName,
+  profileNamesDraft,
 } from '../utils/certificate';
 import { downloadCertificatePdf, PdfLoadError } from '../utils/certificatePdf';
 import { isTouchScreen } from '../../../utils/touch';
@@ -16,9 +19,18 @@ export const NAMES_KEY = 'typing-speed-test:certificate-names';
 
 const EMPTY_NAMES: CertificateNames = { firstName: '', lastName: '' };
 
+/** The signed-in person's saved name, or null when signed out (or the profile isn't read yet). */
+const useProfileName = () =>
+  useAppStore((state) =>
+    state.auth.status === 'signedIn' && state.profile.loaded && state.profile.identity.firstName
+      ? state.profile.identity
+      : null,
+  );
+
 /**
- * The "Get certificate" modal: names are kept in sessionStorage so the next one is quicker.
- * Focus moves to the first field on open and back to the button on close.
+ * "Get certificate": signed in with a name in the profile, the PDF is made at once from that name (in English letters).
+ * Otherwise a modal asks for the name (started from the profile's name, if there is one); the names are kept in
+ * sessionStorage so the next one is quicker. Focus moves to the first field on open and back to the button on close.
  */
 export const useCertificate = (result: TestResult | null) => {
   const [names, setNames] = useSessionState(NAMES_KEY, isCertificateNames, EMPTY_NAMES);
@@ -55,7 +67,37 @@ export const useCertificate = (result: TestResult | null) => {
     isValidName(names.firstName) &&
     isValidName(names.lastName);
 
-  const open = useCallback(() => setIsOpen(true), []);
+  const profileName = useProfileName();
+
+  const download = useCallback(
+    async (chosen: CertificateNames, data: TestResult): Promise<boolean> => {
+      setStatus('generating');
+      try {
+        await downloadCertificatePdf(buildCertificate(chosen, data));
+        setStatus('idle');
+        return true;
+      } catch (error) {
+        // The user only sees a short message, so the real cause goes to the console.
+        // oxlint-disable-next-line no-console
+        console.error('Certificate PDF failed:', error);
+        setStatus(error instanceof PdfLoadError ? 'load-error' : 'error');
+        return false;
+      }
+    },
+    [],
+  );
+
+  const open = useCallback(() => {
+    const fromProfile = profileName && certificateNamesFromProfile(profileName);
+    if (fromProfile && result) {
+      void download(fromProfile, result);
+      return;
+    }
+    // The profile's name can't be written in English letters as it is: the form starts from it.
+    if (profileName) setNames(profileNamesDraft(profileName));
+    setStatus('idle');
+    setIsOpen(true);
+  }, [profileName, result, download, setNames]);
 
   const close = useCallback(() => {
     setIsOpen(false);
@@ -99,20 +141,9 @@ export const useCertificate = (result: TestResult | null) => {
         return;
       }
 
-      setStatus('generating');
-
-      try {
-        await downloadCertificatePdf(buildCertificate(names, result));
-        setStatus('idle');
-        setIsOpen(false);
-      } catch (error) {
-        // The user only sees a short message, so the real cause goes to the console.
-        // oxlint-disable-next-line no-console
-        console.error('Certificate PDF failed:', error);
-        setStatus(error instanceof PdfLoadError ? 'load-error' : 'error');
-      }
+      if (await download(names, result)) setIsOpen(false);
     },
-    [canSubmit, names, result],
+    [canSubmit, names, result, download],
   );
 
   const showNameHint =

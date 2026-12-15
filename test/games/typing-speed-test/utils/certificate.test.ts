@@ -1,6 +1,7 @@
 import {
   buildCertificate,
   certificateFileName,
+  certificateNamesFromProfile,
   drawCertificate,
   fitFontSize,
   formatCertificateDate,
@@ -9,6 +10,7 @@ import {
   isValidName,
   NAME_MAX_LENGTH,
   normalizeName,
+  profileNamesDraft,
 } from '../../../../src/games/typing-speed-test/utils/certificate';
 import { createFakeContext } from '../test-utils/canvas';
 import { makeResult } from '../test-utils/fixtures';
@@ -39,7 +41,30 @@ describe('certificate names', () => {
   });
 });
 
+describe('names from the profile', () => {
+  it('uses English names as they are, and the first name alone when there is no last name', () => {
+    expect(certificateNamesFromProfile({ firstName: ' Vadym ', lastName: 'Sambor' })).toEqual({ firstName: 'Vadym', lastName: 'Sambor' });
+    expect(certificateNamesFromProfile({ firstName: 'Olena', lastName: null })).toEqual({ firstName: 'Olena', lastName: '' });
+  });
+
+  it('writes Ukrainian names in English letters', () => {
+    expect(certificateNamesFromProfile({ firstName: 'Юлія', lastName: 'Згурська' })).toEqual({ firstName: 'Yuliia', lastName: 'Zghurska' });
+  });
+
+  it('gives up when there is no first name or a letter has no English spelling, leaving a draft for the form', () => {
+    expect(certificateNamesFromProfile({ firstName: null, lastName: 'Sambor' })).toBeNull();
+    expect(certificateNamesFromProfile({ firstName: 'José', lastName: null })).toBeNull();
+    expect(certificateNamesFromProfile({ firstName: 'Олена', lastName: 'Ёлкина' })).toBeNull();
+    expect(profileNamesDraft({ firstName: 'Олена', lastName: 'Ёлкина' })).toEqual({ firstName: 'Olena', lastName: 'Ёlkyna' });
+    expect(profileNamesDraft({ firstName: null, lastName: null })).toEqual({ firstName: '', lastName: '' });
+  });
+});
+
 describe('buildCertificate', () => {
+  it('leaves out a missing last name', () => {
+    expect(buildCertificate({ firstName: 'Olena', lastName: '' }, makeResult()).fullName).toBe('Olena');
+  });
+
   it('collects the result and the full name', () => {
     const finishedAt = new Date(2026, 11, 11, 10, 0).getTime();
     const data = buildCertificate(
@@ -61,9 +86,9 @@ describe('buildCertificate', () => {
 
 describe('certificateFileName', () => {
   it('uses the name in the file name', () => {
-    expect(certificateFileName('Vadym Sambor')).toBe('typing-certificate-vadym-sambor.pdf');
-    expect(certificateFileName("Anna-Maria O'Neil")).toBe('typing-certificate-anna-maria-o-neil.pdf');
-    expect(certificateFileName('---')).toBe('typing-certificate.pdf');
+    expect(certificateFileName('Vadym Sambor')).toBe('lexiplay-typing-certificate-vadym-sambor.pdf');
+    expect(certificateFileName("Anna-Maria O'Neil")).toBe('lexiplay-typing-certificate-anna-maria-o-neil.pdf');
+    expect(certificateFileName('---')).toBe('lexiplay-typing-certificate.pdf');
   });
 });
 
@@ -96,6 +121,8 @@ describe('drawing', () => {
         'with 97% accuracy  ·  raw speed 65 WPM',
         'Paragraphs, 45 seconds',
         '11 December 2026',
+        'LEXIPLAY',
+        'Lexiplay Typing Speed Test  ·  samborvadym.github.io/lexiplay',
       ]),
     );
   });

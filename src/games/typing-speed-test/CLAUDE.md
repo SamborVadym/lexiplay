@@ -29,5 +29,6 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 
 - The game's own theme switch is gone; only the text size is left in its appearance bar (`useAppearance`).
 - The interface is English only (the game had no translations); Ukrainian text would need an `src/games/typing-speed-test/locales` like Word Builder's.
-- The certificate says `samborvadym.github.io/lexiplay/typing-speed-test` as the site.
+- The certificate is Lexiplay-branded ("LEXIPLAY" above the title; footer "Lexiplay Typing Speed Test · samborvadym.github.io/lexiplay"; file `lexiplay-typing-certificate-<name>.pdf`).
+- Signed in with a first name in the profile (Vadym): "Get certificate" makes the PDF at once from the profile name, no form; the last name is optional. Ukrainian is transliterated with the official national system (`src/utils/transliterate.ts`, as in passports). If a name still has letters with no English spelling, the form opens, started from the transliterated name. Signed out, or no first name in the profile: the form as before.
 - Loaded on demand by the registry (`lazy`); `jspdf` is a dependency of Lexiplay now and loads only when "Get certificate" is clicked.

@@ -85,11 +85,14 @@ describe('accounts', () => {
 
     await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
     await userEvent.type(screen.getByLabelText('Пароль'), 'secret1');
+    // The role: learning is chosen until another is picked.
+    expect(screen.getByRole('radio', { name: /Хочу навчатися/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: /Я викладаю/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Створити акаунт' }));
     expect(fake.auth.signUp).toHaveBeenCalledWith({
       email: 'new@example.com',
       password: 'secret1',
-      options: { emailRedirectTo: 'http://localhost/' },
+      options: { emailRedirectTo: 'http://localhost/', data: { role: 'teacher' } },
     });
     // The form is replaced by clear next steps for the address just used.
     expect(await screen.findByRole('dialog', { name: 'Перевір пошту' })).toBeInTheDocument();

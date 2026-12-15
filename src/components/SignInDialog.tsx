@@ -4,6 +4,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useSignIn } from '../hooks/useSignIn';
 import { CheckEmail } from './CheckEmail';
 import { Dialog } from './Dialog';
+import { RolePicker } from './role/RolePicker';
 
 type Props = { client: SupabaseClient; google: boolean; onClose: () => void };
 
@@ -73,6 +74,7 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
                 className={FIELD}
               />
             </label>
+            {signingUp && <RolePicker legend={t('role.question')} value={form.role} onChange={form.setRole} disabled={form.busy} />}
             {form.error && (
               <p role="alert" className="text-red-400">
                 {t(form.error)}

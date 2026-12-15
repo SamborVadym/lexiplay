@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState, type FormEvent } from 'react';
 import { resendConfirmation, signInWithGoogle, signInWithPassword, signUpWithPassword } from '../lib/auth';
 import type { AuthMode, AuthOutcome } from '../types/auth';
+import type { Role } from '../types/role';
+import { DEFAULT_ROLE } from '../utils/role';
 import type { MessageKey } from '../types/i18n';
 import { authRedirectUrl } from '../utils/supabaseConfig';
 
@@ -13,6 +15,8 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
   const [mode, setMode] = useState<AuthMode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  /** Asked only when creating an account. */
+  const [role, setRole] = useState<Role>(DEFAULT_ROLE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   /** The address the confirmation link went to; set = show the "check your email" view. */
@@ -41,7 +45,7 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     void run(address, () =>
       mode === 'signIn'
         ? signInWithPassword(client, address, password)
-        : signUpWithPassword(client, address, password, authRedirectUrl(window.location)),
+        : signUpWithPassword(client, address, password, authRedirectUrl(window.location), role),
     );
   };
 
@@ -77,6 +81,7 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     setMode(next);
     setEmail('');
     setPassword('');
+    setRole(DEFAULT_ROLE);
     setError(null);
     setSentTo(null);
     setResent(false);
@@ -92,6 +97,7 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     mode,
     email,
     password,
+    role,
     busy,
     error,
     sentTo,
@@ -99,6 +105,7 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     canResend: error === 'auth.error.emailNotConfirmed',
     setEmail,
     setPassword,
+    setRole,
     submit,
     resend,
     continueWithGoogle,

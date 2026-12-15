@@ -22,6 +22,7 @@ This file holds only what you can't learn from the code. Read `package.json` and
 ## App state
 
 - Shared state lives in one Zustand store, `src/store/appStore.ts`: settings (theme, language, English level; persisted to sessionStorage under `lexiplay:settings`), who is signed in, the loaded profile and which dialog is open. Components and games read it with selectors; `useAuthSync` and `useProfileSync` (run once by `useApp`) keep it in step with Supabase. Tests reset it in `test/setup/jest.setup.ts`.
+- Role (Vadym): "I want to learn" (student) or "I'm a teacher" (teacher), chosen at sign-up, changeable on the profile; accounts from before roles are asked once. `useRole()` gives it (null in the profile = not chosen = student). Teacher features come later. The `role` column only ever holds student/teacher and people can change it themselves, so anything privileged (admin, verified teacher) must live in its own table or column that only the service role writes.
 - Games read Lexiplay-wide values (theme, language, level) from the store, never from their own copy.
 
 ## Backend (Supabase)

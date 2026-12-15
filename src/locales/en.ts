@@ -7,12 +7,12 @@ export const en = {
   'header.themeToDark': 'Switch to the dark theme',
   'header.language': 'Language',
 
-  'hero.badge': 'English practice for Ukrainian speakers',
+  'hero.badge': 'Games and tools for learning English',
   'hero.title': 'Learn English by playing',
   'hero.text':
     'Lexiplay is a developing platform for people who want to learn words and English in a playful, game-like way. Pick a game, play for a few minutes a day, and watch your vocabulary grow.',
   'hero.point1': 'Short rounds, a few minutes each',
-  'hero.point2': 'Built with Ukrainian speakers in mind',
+  'hero.point2': 'New games added regularly',
   'hero.point3': 'Works on your phone and your computer',
   'hero.cta': 'Choose a game',
 

@@ -8,7 +8,7 @@ export const LANGUAGES: readonly { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
 ];
 
-/** The platform is for Ukrainian learners for now. */
+/** The interface is Ukrainian by default for now (the copy itself does not target a language group). */
 export const DEFAULT_LANGUAGE: Language = 'uk';
 
 const CATALOGS: Readonly<Record<Language, Readonly<Record<MessageKey, string>>>> = { en, uk };

@@ -18,12 +18,12 @@ const openAccount = async (profile: Record<string, unknown> = {}) => {
       <App client={fake.client} />
     </MemoryRouter>,
   );
-  await userEvent.click(await screen.findByRole('button', { name: 'Твій акаунт (olena.k@example.com)' }));
+  await userEvent.click(await screen.findByRole('link', { name: 'Твій профіль (olena.k@example.com)' }));
   return fake;
 };
 
 const fileInput = () => screen.getByLabelText(/фото/i, { selector: 'input' });
-const headerButton = () => screen.getByRole('button', { name: 'Твій акаунт (olena.k@example.com)' });
+const headerButton = () => screen.getByRole('link', { name: 'Твій профіль (olena.k@example.com)' });
 
 beforeEach(() => thumbnail.mockResolvedValue(new Blob(['x'], { type: 'image/webp' })));
 afterEach(() => thumbnail.mockReset());

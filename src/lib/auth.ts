@@ -11,6 +11,8 @@ const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
   weak_password: 'auth.error.weakPassword',
   over_email_send_rate_limit: 'auth.error.rateLimit',
   over_request_rate_limit: 'auth.error.rateLimit',
+  same_password: 'auth.error.samePassword',
+  reauthentication_needed: 'auth.error.reauthNeeded',
 };
 
 export const authErrorKey = (error: Pick<AuthError, 'code'>): MessageKey =>
@@ -62,6 +64,16 @@ export const resendConfirmation = async (client: SupabaseClient, email: string, 
 export const signInWithGoogle = async (client: SupabaseClient, redirectTo: string): Promise<AuthOutcome> => {
   try {
     const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    return error ? failed(error) : { ok: true };
+  } catch (error) {
+    return failed(error);
+  }
+};
+
+/** Sets a new password for the signed-in person. */
+export const changePassword = async (client: SupabaseClient, password: string): Promise<AuthOutcome> => {
+  try {
+    const { error } = await client.auth.updateUser({ password });
     return error ? failed(error) : { ok: true };
   } catch (error) {
     return failed(error);

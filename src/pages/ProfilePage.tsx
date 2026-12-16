@@ -3,6 +3,7 @@ import { BackButton } from '../components/BackButton';
 import { AccountSection } from '../components/profile/AccountSection';
 import { DataSection } from '../components/profile/DataSection';
 import { DuelsSection } from '../components/profile/DuelsSection';
+import { LeagueSection } from '../components/profile/LeagueSection';
 import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection } from '../components/profile/PhotoSection';
@@ -48,6 +49,7 @@ export const ProfilePage = () => {
       {profileLoaded && <IdentitySection />}
       <StatsSection />
       <DuelsSection />
+      <LeagueSection />
       <LearningSection />
       {profileLoaded && <RoleSection />}
       <AccountSection client={client} account={account} />

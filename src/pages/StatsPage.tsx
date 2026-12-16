@@ -1,3 +1,4 @@
+import { BackButton } from '../components/BackButton';
 import { DailyBoardCard } from '../components/stats/DailyBoardCard';
 import { LeaderboardCard } from '../components/stats/LeaderboardCard';
 import { PlatformNumbers } from '../components/stats/PlatformNumbers';
@@ -15,6 +16,9 @@ export const StatsPage = () => {
   const summary = usePlatformSummary();
   return (
     <article className="flex flex-col gap-6 py-8">
+      <div className="self-start">
+        <BackButton />
+      </div>
       <h1 className="text-3xl font-extrabold text-slate-100">{t('stats.title')}</h1>
       <p className="max-w-2xl text-slate-300">{t('stats.intro')}</p>
       {summary && <PlatformNumbers summary={summary} />}

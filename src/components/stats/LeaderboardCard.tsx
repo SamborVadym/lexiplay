@@ -37,7 +37,7 @@ export const LeaderboardCard = ({ game }: Props) => {
       </fieldset>
 
       <div className="flex flex-wrap gap-4 text-sm text-slate-300">
-        {game !== 'english-traps' && (
+        {(game === 'word-builder' || game === 'typing-test') && (
         <label className="flex items-center gap-2">
           {t(`stats.filter.${game}.a`)}
           <select value={query.a} onChange={(event) => board.setA(Number(event.target.value))} className="rounded-lg bg-slate-800 px-2 py-1">

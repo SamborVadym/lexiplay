@@ -1,46 +1,59 @@
 /** The five levels questions are written for. */
 export type QuizLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
-/** One grammar question. The prompt and the four options are English; the explanation of the rule comes in both languages. */
-export type Question = {
+/** A question as the server hands it out: no answer until it is answered. The prompt and the four options are English. */
+export type QuizQuestion = {
   id: string;
   /** A short slug such as `present-perfect`, used to group results. */
   topic: string;
   level: QuizLevel;
   prompt: string;
   options: readonly string[];
+};
+
+/** One grammar question with its answer (the bundled set). The explanation of the rule comes in both languages. */
+export type Question = QuizQuestion & {
   /** Index into `options`. */
   correctIndex: number;
   explanationUk: string;
   explanationEn: string;
 };
 
-/** The questions of one attempt, in order. The seed also decides the order of each question's options, so a retry looks the same. */
-export type Attempt = { seed: number; questions: readonly Question[] };
+/** What answering a question shows: the right option, the rule in both languages, and the streak of right answers in a row. */
+export type QuizReveal = { answer: string; explanationUk: string; explanationEn: string; streak: number; best: number };
 
-/** A question as shown: its options in this attempt's order. */
-export type PresentedQuestion = { question: Question; options: readonly string[]; correct: number };
+/** A question as shown: its options in this set's order, and once answered, the right one and the rule. */
+export type PresentedQuestion = { question: QuizQuestion; options: readonly string[]; correct: number | null; reveal: QuizReveal | null };
 
 export type QuizPhase = 'intro' | 'loading' | 'playing';
 
 export type QuizState = {
   phase: QuizPhase;
-  attempt: Attempt | null;
-  /** Equal to the number of questions once the quiz is finished. */
+  /** Decides the order of each question's options. */
+  seed: number;
+  questions: readonly QuizQuestion[];
+  /** Equal to the number of questions once the set is finished. */
   step: number;
-  /** The shown option the person picked, per question answered so far. */
+  /** The shown option picked, per question answered so far (the last one may still be waiting for its reveal). */
   picks: readonly number[];
+  reveals: readonly QuizReveal[];
+  /** Right answers in a row in this visit, across sets, and the best of this visit. */
+  streak: number;
+  best: number;
+  /** The last answer couldn't be checked. */
+  failed: boolean;
   startedAt: number;
   finishedAt: number | null;
 };
 
 export type QuizAction =
   | { type: 'loading' }
-  | { type: 'loaded'; attempt: Attempt; now: number }
+  | { type: 'loaded'; questions: readonly QuizQuestion[]; seed: number; now: number }
   | { type: 'pick'; index: number }
+  | { type: 'revealed'; reveal: QuizReveal }
+  | { type: 'failed' }
   | { type: 'next'; now: number }
-  | { type: 'retry'; now: number }
-  | { type: 'reset' };
+  | { type: 'restart' };
 
 export type TopicResult = { topic: string; correct: number; total: number };
 
@@ -51,4 +64,6 @@ export type QuizSummary = {
   topics: readonly TopicResult[];
   /** The questions answered wrongly, with what was picked. */
   missed: readonly { presented: PresentedQuestion; picked: number }[];
+  streak: number;
+  best: number;
 };

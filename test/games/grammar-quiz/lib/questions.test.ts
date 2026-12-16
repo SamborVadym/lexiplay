@@ -1,76 +1,65 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fromRow, loadQuestions } from '../../../../src/games/grammar-quiz/lib/questions';
+import { FALLBACK_QUESTIONS } from '../../../../src/games/grammar-quiz/data/fallbackQuestions';
+import { answerQuestion, endRun, fromRow, localQuestions, nextQuestions, parseReveal, startRun } from '../../../../src/games/grammar-quiz/lib/questions';
 
-const row = (n: number) => ({
-  id: `db-${n}`,
-  topic: 'articles',
-  level: 'A1',
-  prompt: `Question ${n}`,
-  options: ['a', 'b', 'c', 'd'],
-  correct_index: 2,
-  explanation_uk: 'Правило',
-  explanation_en: 'Rule',
-});
+const ROW = { id: 'q1', topic: 'articles', level: 'A1', prompt: 'I have ___ apple.', options: ['a', 'an', 'the', 'two'] };
+const REVEAL = { correct: true, answer: 'an', explanation_uk: 'Перед голосним — an.', explanation_en: 'Use an before a vowel sound.', streak: 3, best: 5 };
 
-const clientWith = (result: unknown) => ({ rpc: jest.fn(() => result) }) as unknown as SupabaseClient & { rpc: jest.Mock };
+const client = (reply: (name: string, args: unknown) => Promise<unknown>) => {
+  const rpc = jest.fn(reply);
+  return { client: { rpc } as unknown as SupabaseClient, rpc };
+};
+const ok = (data: unknown) => async () => ({ data, error: null });
 
-describe('fromRow', () => {
-  it('reads a good row', () => {
-    expect(fromRow(row(1))).toEqual({
-      id: 'db-1',
-      topic: 'articles',
-      level: 'A1',
-      prompt: 'Question 1',
-      options: ['a', 'b', 'c', 'd'],
-      correctIndex: 2,
-      explanationUk: 'Правило',
-      explanationEn: 'Rule',
+describe('questions from the server', () => {
+  it('reads a question without its answer, and nothing broken', () => {
+    expect(fromRow({ ...ROW, correct_index: 1 })).toEqual(ROW);
+    expect(fromRow({ ...ROW, level: 'Z9' })).toBeNull();
+    expect(fromRow({ ...ROW, options: ['a', 'a', 'the', 'two'] })).toBeNull();
+    expect(fromRow({ ...ROW, options: 'an' })).toBeNull();
+    expect(fromRow({ ...ROW, options: ['a'] })).toBeNull();
+    expect(fromRow({ ...ROW, options: ['a', '', 'the', 'two'] })).toBeNull();
+    expect(fromRow({ ...ROW, prompt: ' ' })).toBeNull();
+    expect(fromRow('text')).toBeNull();
+    expect(fromRow(null)).toBeNull();
+  });
+
+  it('reads the reply to an answer', () => {
+    expect(parseReveal(REVEAL)).toEqual({
+      answer: 'an',
+      explanationUk: 'Перед голосним — an.',
+      explanationEn: 'Use an before a vowel sound.',
+      streak: 3,
+      best: 5,
     });
+    expect(parseReveal({ ...REVEAL, streak: -1 })).toBeNull();
+    expect(parseReveal({ ...REVEAL, answer: '' })).toBeNull();
+    expect(parseReveal({ ...REVEAL, explanation_en: undefined })).toBeNull();
+    expect(parseReveal('x')).toBeNull();
   });
 
-  it.each([
-    ['not an object', 'text'],
-    ['null', null],
-    ['an empty prompt', { ...row(1), prompt: ' ' }],
-    ['a missing explanation', { ...row(1), explanation_en: undefined }],
-    ['an unknown level', { ...row(1), level: 'Z9' }],
-    ['options that are not a list', { ...row(1), options: 'abcd' }],
-    ['too few options', { ...row(1), options: ['a'] }],
-    ['an empty option', { ...row(1), options: ['a', '', 'c', 'd'] }],
-    ['a repeated option', { ...row(1), options: ['a', 'a', 'c', 'd'] }],
-    ['a correct index out of range', { ...row(1), correct_index: 4 }],
-    ['a correct index that is not a whole number', { ...row(1), correct_index: 1.5 }],
-  ])('drops a row with %s', (_name, value) => {
-    expect(fromRow(value)).toBeNull();
+  it('starts a run, takes a full set, checks answers and ends the run', async () => {
+    const rows = Array.from({ length: 10 }, (_, index) => ({ ...ROW, id: `q${index}` }));
+    expect(await startRun(client(ok('run-1')).client)).toBe('run-1');
+    expect(await startRun(client(ok(null)).client)).toBeNull();
+    const set = client(ok(rows));
+    expect(await nextQuestions(set.client, 'run-1', 'B1', 10)).toHaveLength(10);
+    expect(set.rpc).toHaveBeenCalledWith('next_grammar_questions', { p_run: 'run-1', p_level: 'B1', p_count: 10 });
+    expect(await nextQuestions(client(ok(rows.slice(0, 3))).client, 'run-1', 'B1', 10)).toBeNull();
+    expect(await nextQuestions(client(ok(null)).client, 'run-1', 'B1', 10)).toBeNull();
+    const answer = client(ok(REVEAL));
+    expect(await answerQuestion(answer.client, 'run-1', 'q1', 'an')).toMatchObject({ streak: 3 });
+    expect(answer.rpc).toHaveBeenCalledWith('answer_grammar', { p_run: 'run-1', p_question: 'q1', p_answer: 'an' });
+    expect(await answerQuestion(client(async () => ({ data: null, error: { message: 'too fast' } })).client, 'run-1', 'q1', 'an')).toBeNull();
+    const end = client(async () => Promise.reject(new Error('offline')));
+    await expect(endRun(end.client, 'run-1')).resolves.toBeUndefined();
+    expect(end.rpc).toHaveBeenCalledWith('end_grammar_run', { p_run: 'run-1' });
   });
-});
 
-describe('loadQuestions', () => {
-  const random = () => 0.5;
-
-  it('uses the bundled set without a client', async () => {
-    const questions = await loadQuestions(null, 'B1', 10, random);
+  it('makes a set from the bundled questions', () => {
+    const bundled = new Set(FALLBACK_QUESTIONS.map(({ id }) => id));
+    const questions = localQuestions('B1', 10, Math.random);
     expect(questions).toHaveLength(10);
-    expect(questions[0]?.id).toMatch(/^fb-/);
-  });
-
-  it('uses the database rows when there are enough', async () => {
-    const client = clientWith(Promise.resolve({ data: Array.from({ length: 12 }, (_, n) => row(n)), error: null }));
-    const questions = await loadQuestions(client, 'A1', 10, random);
-    expect(client.rpc).toHaveBeenCalledWith('random_grammar_questions', { p_level: 'A1', p_count: 10 });
-    expect(questions).toHaveLength(10);
-    expect(questions[0]?.id).toBe('db-0');
-  });
-
-  it('falls back when the database has too few good rows, an error, a thrown error or odd data', async () => {
-    const few = clientWith(Promise.resolve({ data: [row(1), { bad: true }], error: null }));
-    const failed = clientWith(Promise.resolve({ data: null, error: { message: 'no function' } }));
-    const thrown = clientWith(Promise.reject(new Error('offline')));
-    const odd = clientWith(Promise.resolve({ data: 'text', error: null }));
-    for (const client of [few, failed, thrown, odd]) {
-      const questions = await loadQuestions(client, 'A2', 10, random);
-      expect(questions).toHaveLength(10);
-      expect(questions[0]?.id).toMatch(/^fb-/);
-    }
+    expect(questions.every(({ id }) => bundled.has(id))).toBe(true);
   });
 });

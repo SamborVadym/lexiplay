@@ -30,16 +30,17 @@ const finishWith = (answers: ('right' | 'wrong')[]) =>
 
 const setLevel = (level: EnglishLevel) => act(() => useAppStore.getState().setLevel(level));
 
-describe('GrammarQuiz', () => {
+describe('GrammarQuiz (bundled questions, checked in the browser)', () => {
   afterEach(() => setLevel('beginner'));
 
-  it('plays ten questions, shows the rule after each answer and then the results', async () => {
+  it('plays ten questions, shows the rule after each answer and then the results with the streak', async () => {
     setLevel('upper-intermediate');
     renderQuiz();
     expect(screen.getByRole('heading', { name: 'English Grammar Quiz' })).toBeInTheDocument();
     expect(screen.getByText('Your level: B2')).toBeInTheDocument();
     await start();
     expect(screen.getByText('Question 1 of 10')).toBeInTheDocument();
+    expect(screen.getByTestId('quiz-streak')).toHaveTextContent('Streak: 0 · best: 0');
     expect(screen.queryByRole('button', { name: 'Next question' })).not.toBeInTheDocument();
 
     answerWrong();
@@ -56,6 +57,7 @@ describe('GrammarQuiz', () => {
 
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByTestId('quiz-score')).toHaveTextContent('9 of 10 right');
+    expect(within(results).getByTestId('quiz-run-streak')).toHaveTextContent('Streak: 9 · best: 9');
     expect(within(results).getByText('Review these')).toBeInTheDocument();
     expect(within(results).getByText(/Your answer:/)).toBeInTheDocument();
   });
@@ -74,22 +76,15 @@ describe('GrammarQuiz', () => {
     expect(screen.getByText('Every answer was right. Great work!')).toBeInTheDocument();
   });
 
-  it('retries the same questions, or starts with new ones', async () => {
+  it('carries the streak into a new set', async () => {
     setLevel('advanced');
     renderQuiz();
     await start();
-    const first = prompt();
-    finishWith(Array.from({ length: 10 }, () => 'wrong' as const));
-    expect(screen.getByTestId('quiz-score')).toHaveTextContent('0 of 10 right');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Try the same questions again' }));
-    expect(prompt()).toBe(first);
-    expect(screen.getByText('Question 1 of 10')).toBeInTheDocument();
     finishWith(Array.from({ length: 10 }, () => 'right' as const));
-
     fireEvent.click(screen.getByRole('button', { name: 'New questions' }));
     await screen.findByRole('heading', { level: 2 });
     expect(screen.getByText('Question 1 of 10')).toBeInTheDocument();
+    expect(screen.getByTestId('quiz-streak')).toHaveTextContent('Streak: 10 · best: 10');
   });
 
   it('is in Ukrainian when the interface is, and keeps the questions in English', async () => {

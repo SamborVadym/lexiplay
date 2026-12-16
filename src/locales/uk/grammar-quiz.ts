@@ -12,7 +12,13 @@ export const grammarQuiz = {
   'question.wrong': 'Не зовсім. Правильна відповідь: {answer}',
   'question.rule': 'Правило',
   'question.next': 'Наступне запитання',
+  'question.checking': 'Перевіряємо…',
+  'question.failed': 'Не вдалося перевірити відповідь. Обери ще раз.',
   'question.finish': 'Побачити результати',
+
+  'streak.now': 'Серія: {count}',
+  'streak.best': 'рекорд: {count}',
+  'streak.carry': 'Правильні відповіді поспіль рахуються через набори, поки ти граєш. Помилка починає серію заново, як і вихід із квізу.',
 
   'results.title': 'Результати',
   'results.score': '{score} з {total} правильно',
@@ -22,6 +28,5 @@ export const grammarQuiz = {
   'results.missed': 'Повтори це',
   'results.yourAnswer': 'Твоя відповідь: {answer}',
   'results.rightAnswer': 'Правильна відповідь: {answer}',
-  'results.retrySame': 'Спробувати ті самі запитання ще раз',
   'results.newQuestions': 'Нові запитання',
 } as const satisfies Record<MessageKey, Message>;

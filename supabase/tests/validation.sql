@@ -38,23 +38,29 @@ insert into public.grammar_questions (topic, level, prompt, options, correct_ind
   select 'articles', 'A1', 'Question number ' || n, array['a','an','the','two'], 1, 'Пояснення.', 'Explanation.'
   from generate_series(1, 21) as n;
 insert into public.grammar_question_reports (question_id, user_id, reason)
-  select id, '11111111-1111-1111-1111-111111111111', 'typo' from public.grammar_questions limit 20;
+  select id, '11111111-1111-1111-1111-111111111111', 'typo' from qs limit 20;
+create temporary table qs on commit drop as select id from public.grammar_questions order by id;
+grant select on qs to authenticated;
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 insert into public.grammar_question_reports (question_id, reason)
-  select id, 'typo' from public.grammar_questions offset 20 limit 1
+  select id, 'typo' from qs offset 20 limit 1
 -- case: FAIL a report comment of only spaces
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 insert into public.grammar_questions (topic, level, prompt, options, correct_index, explanation_uk, explanation_en)
   select 'articles', 'A1', 'Question number ' || n, array['a','an','the','two'], 1, 'Пояснення.', 'Explanation.'
   from generate_series(1, 21) as n;
+create temporary table qs on commit drop as select id from public.grammar_questions order by id;
+grant select on qs to authenticated;
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 insert into public.grammar_question_reports (question_id, reason, comment)
-  select id, 'other', '   ' from public.grammar_questions limit 1
+  select id, 'other', '   ' from qs limit 1
 -- case: 20 reports in a day are fine
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 insert into public.grammar_questions (topic, level, prompt, options, correct_index, explanation_uk, explanation_en)
   select 'articles', 'A1', 'Question number ' || n, array['a','an','the','two'], 1, 'Пояснення.', 'Explanation.'
   from generate_series(1, 21) as n;
+create temporary table qs on commit drop as select id from public.grammar_questions order by id;
+grant select on qs to authenticated;
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 insert into public.grammar_question_reports (question_id, reason, comment)
-  select id, 'typo', 'A typo here' from public.grammar_questions limit 20
+  select id, 'typo', 'A typo here' from qs limit 20

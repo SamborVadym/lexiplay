@@ -13,7 +13,13 @@ export const grammarQuiz = {
   'question.wrong': 'Not quite. The right answer is: {answer}',
   'question.rule': 'The rule',
   'question.next': 'Next question',
+  'question.checking': 'Checking…',
+  'question.failed': 'Your answer couldn’t be checked. Pick again.',
   'question.finish': 'See the results',
+
+  'streak.now': 'Streak: {count}',
+  'streak.best': 'best: {count}',
+  'streak.carry': 'Right answers in a row count across sets while you keep playing. A mistake starts the streak over; so does leaving the quiz.',
 
   'results.title': 'Results',
   'results.score': '{score} of {total} right',
@@ -23,6 +29,5 @@ export const grammarQuiz = {
   'results.missed': 'Review these',
   'results.yourAnswer': 'Your answer: {answer}',
   'results.rightAnswer': 'Right answer: {answer}',
-  'results.retrySame': 'Try the same questions again',
   'results.newQuestions': 'New questions',
 } as const satisfies Record<string, Message>;

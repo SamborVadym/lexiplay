@@ -22,4 +22,11 @@ export const home = {
   'game.grammar-quiz.title': 'English Grammar Quiz',
   'game.grammar-quiz.description':
     'Ten questions on English grammar for your level. Pick the right answer and see the rule behind it.',
+  'homeStats.title': 'Lexiplay in numbers',
+  'homeStats.more': 'All statistics and leaderboards →',
+  'daily.streak': 'Days in a row: {count}',
+  'daily.goal': 'Today’s goal: {done} of {goal} games',
+  'daily.goalDone': 'Today’s goal is done. Well played!',
+  'daily.goalLabel': 'Today’s goal',
+  'daily.keep': 'Play today to keep your streak.',
 } as const;

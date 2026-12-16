@@ -31,4 +31,9 @@ export const stats = {
   'stats.climb': 'Climb the ranking: {count} more to pass #{place}',
   'stats.climbTop': 'Keep your first place: play again',
   'stats.climbStart': 'Play to get on the board',
+  'platform.players': 'Players',
+  'platform.activeToday': 'Played in the last 24 hours',
+  'platform.rounds': 'Word Builder rounds',
+  'platform.tests': 'Typing tests',
+  'platform.wordsFound': 'Words found',
 } as const;

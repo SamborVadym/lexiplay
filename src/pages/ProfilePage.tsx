@@ -6,6 +6,7 @@ import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection } from '../components/profile/PhotoSection';
 import { RoleSection } from '../components/profile/RoleSection';
+import { StatsSection } from '../components/profile/StatsSection';
 import { useAccount } from '../hooks/useAuth';
 import { useI18n } from '../hooks/useI18n';
 import { useSupabase } from '../hooks/useSupabase';
@@ -44,6 +45,7 @@ export const ProfilePage = () => {
       <PhotoSection />
       {/* The form starts from the saved values, so it waits until the profile has been read. */}
       {profileLoaded && <IdentitySection />}
+      <StatsSection />
       <LearningSection />
       {profileLoaded && <RoleSection />}
       <AccountSection client={client} account={account} />

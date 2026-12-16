@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { APPEARANCE_KEY, defaultAppearance, isAppearance, textSizeStyle } from '../utils/appearance';
 import { NARROW_QUERY, useMediaQuery } from './useMediaQuery';
+import { usePreference } from '../../../hooks/usePreference';
 import { useSessionState } from './useSessionState';
 import type { TextSize } from '../types/appearance';
 
@@ -12,6 +13,7 @@ export const useAppearance = () => {
     defaultAppearance,
   );
 
+  usePreference('typingAppearance', appearance, isAppearance, setAppearance);
   const isNarrow = useMediaQuery(NARROW_QUERY);
 
   const selectTextSize = useCallback(

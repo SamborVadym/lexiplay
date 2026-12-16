@@ -19,6 +19,7 @@ import { defaultSettings, isSettings, SETTINGS_KEY } from '../utils/settings';
 import { computeStats } from '../utils/stats';
 import { generateText } from '../utils/text';
 import { useHistory } from './useHistory';
+import { usePreference } from '../../../hooks/usePreference';
 import { useSessionState } from './useSessionState';
 import type { TestSession, TestStatus } from '../types/session';
 import type { Duration } from '../types/settings';
@@ -31,6 +32,7 @@ const BLOCKED_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
 
 export const useTypingTest = () => {
   const [settings, setSettings] = useSessionState(SETTINGS_KEY, isSettings, defaultSettings);
+  usePreference('typingTest', settings, isSettings, setSettings);
   const [seed, setSeed] = useState(newSeed);
   const [session, setSession] = useState<TestSession>(createSession);
   /** Words to practise after a test; null for a normal text. */

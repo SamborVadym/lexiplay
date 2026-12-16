@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ProfileRow, ProfileUpdate } from '../types/profile';
+import type { Preferences, ProfileRow, ProfileUpdate } from '../types/profile';
 import { parseProfileRow } from '../utils/profile';
 
 /**
@@ -19,6 +19,16 @@ export const fetchProfile = async (client: SupabaseClient, userId: string): Prom
 export const updateProfile = async (client: SupabaseClient, userId: string, update: ProfileUpdate): Promise<boolean> => {
   try {
     const { error } = await client.from('profiles').update(update).eq('id', userId);
+    return !error;
+  } catch {
+    return false;
+  }
+};
+
+/** Writes the whole preferences object (the database keeps it under 4 KB); reports whether it worked. */
+export const savePreferences = async (client: SupabaseClient, userId: string, preferences: Preferences): Promise<boolean> => {
+  try {
+    const { error } = await client.from('profiles').update({ preferences }).eq('id', userId);
     return !error;
   } catch {
     return false;

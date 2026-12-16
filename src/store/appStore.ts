@@ -3,7 +3,7 @@ import { persist, type PersistStorage } from 'zustand/middleware';
 import type { Account, AuthLanding, AuthStatus } from '../types/auth';
 import type { Language } from '../types/i18n';
 import type { EnglishLevel } from '../types/learner';
-import type { Identity } from '../types/profile';
+import type { Identity, Preferences } from '../types/profile';
 import type { TypingTestRecord, WordBuilderRound } from '../types/results';
 import type { Role } from '../types/role';
 import type { Settings } from '../types/settings';
@@ -22,6 +22,8 @@ export type ProfileState = {
   identity: Identity;
   /** null = not chosen yet (an account from before roles): the app asks once and counts it as a student meanwhile. */
   role: Role | null;
+  /** The account's saved preferences; null = not loaded, or the column isn't there yet (nothing is synced then). */
+  preferences: Preferences | null;
   saved: SaveState;
 };
 
@@ -47,7 +49,11 @@ export type AppState = {
   adoptSettings: (values: Partial<Settings>) => void;
   setAuth: (status: AuthStatus, account: Account | null) => void;
   /** A freshly read profile of `userId`. */
-  setProfile: (userId: string, values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role'>>) => void;
+  setProfile: (
+    userId: string,
+    values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role' | 'preferences'>>,
+  ) => void;
+  setPreferences: (userId: string, preferences: Preferences) => void;
   setAvatarPath: (userId: string, path: string | null) => void;
   setIdentity: (userId: string, identity: Identity) => void;
   setRole: (userId: string, role: Role) => void;
@@ -63,7 +69,15 @@ export type AppState = {
 };
 
 export const NO_IDENTITY: Identity = { firstName: null, lastName: null, nickname: null };
-const NO_PROFILE: ProfileState = { userId: null, loaded: false, avatarPath: null, identity: NO_IDENTITY, role: null, saved: null };
+const NO_PROFILE: ProfileState = {
+  userId: null,
+  loaded: false,
+  avatarPath: null,
+  identity: NO_IDENTITY,
+  role: null,
+  preferences: null,
+  saved: null,
+};
 
 /** Saves only the settings, in the same plain shape as before (`lexiplay:settings`), in sessionStorage. */
 const settingsStorage: PersistStorage<Pick<AppState, 'settings'>> = {
@@ -107,6 +121,7 @@ export const useAppStore = create<AppState>()(
       setAvatarPath: (userId, avatarPath) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), avatarPath } })),
       setIdentity: (userId, identity) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), identity } })),
       setRole: (userId, role) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), role } })),
+      setPreferences: (userId, preferences) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), preferences } })),
       setSaved: (saved) => set(({ profile }) => ({ profile: { ...profile, saved } })),
       openDialog: (dialog) => set({ dialog }),
       setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),

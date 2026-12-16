@@ -1,4 +1,4 @@
-import { applySettings, DEFAULT_SETTINGS, loadSettings, parseSettings, saveSettings } from '../../src/utils/settings';
+import { applySettings, DEFAULT_SETTINGS, isTheme, loadSettings, parseSettings, saveSettings } from '../../src/utils/settings';
 
 describe('settings', () => {
   it('falls back to defaults for invalid values', () => {
@@ -33,5 +33,13 @@ describe('settings', () => {
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#f8fafc');
     document.head.innerHTML = '';
     expect(() => applySettings(DEFAULT_SETTINGS)).not.toThrow();
+  });
+});
+
+describe('isTheme', () => {
+  it('knows the two themes', () => {
+    expect(isTheme('dark')).toBe(true);
+    expect(isTheme('light')).toBe(true);
+    expect(isTheme('blue')).toBe(false);
   });
 });

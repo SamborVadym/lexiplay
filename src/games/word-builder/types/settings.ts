@@ -11,3 +11,6 @@ export type Settings = {
   /** At pre-intermediate and below, "?" shows a Ukrainian translation. Lexiplay's level (the profile's when signed in); `useApp` fills it in. */
   level: EnglishLevel;
 };
+
+/** The game's own settings (the level is Lexiplay's). */
+export type GameSettings = Omit<Settings, 'level'>;

@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, loadSettings, parseSettings, saveSettings } from '../../../../src/games/word-builder/utils/settings';
+import { DEFAULT_SETTINGS, isGameSettings, loadSettings, parseSettings, saveSettings } from '../../../../src/games/word-builder/utils/settings';
 
 describe('parseSettings', () => {
   it('keeps valid values', () => {
@@ -50,5 +50,16 @@ describe('loadSettings / saveSettings', () => {
     } as unknown as Storage;
     expect(loadSettings(broken)).toEqual(DEFAULT_SETTINGS);
     expect(() => saveSettings(DEFAULT_SETTINGS, broken)).not.toThrow();
+  });
+});
+
+describe('isGameSettings', () => {
+  it('accepts only exactly what the game keeps', () => {
+    const own = { durationMinutes: 5, minWordLength: 4, animations: false, sound: true };
+    expect(isGameSettings(own)).toBe(true);
+    expect(isGameSettings({ ...own, durationMinutes: 7 })).toBe(false);
+    expect(isGameSettings({ ...own, extra: 1 })).toBe(false);
+    expect(isGameSettings('x')).toBe(false);
+    expect(isGameSettings(null)).toBe(false);
   });
 });

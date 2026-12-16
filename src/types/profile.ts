@@ -6,7 +6,17 @@ import type { Role } from './role';
 export type Profile = { level: EnglishLevel | null; language: Language | null };
 
 /** Everything the app reads from a profile row. */
-export type ProfileRow = { settings: Profile; avatarPath: string | null; identity: Identity; role: Role | null };
+export type ProfileRow = {
+  settings: Profile;
+  avatarPath: string | null;
+  identity: Identity;
+  role: Role | null;
+  /** Settings that follow the person (theme, each game's settings), by name; null = the column isn't there yet. */
+  preferences: Preferences | null;
+};
+
+/** The `preferences` column: each part's own settings under its name (for example `wordBuilder`). */
+export type Preferences = Readonly<Record<string, unknown>>;
 
 /** The columns the app may change (the table's grants allow only these). */
 export type ProfileUpdate = { english_level?: EnglishLevel; ui_language?: Language };

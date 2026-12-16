@@ -1,4 +1,4 @@
-import type { Settings } from '../types/settings';
+import type { GameSettings, Settings } from '../types/settings';
 import { DEFAULT_LEVEL, parseLevel } from './learner';
 
 export const DURATION_OPTIONS = [1, 3, 5] as const;
@@ -42,3 +42,10 @@ export const saveSettings = (settings: Settings, storage: Storage = sessionStora
 };
 
 /** The `theme-color` of the browser bar for each theme (the page background). */
+
+/** A saved value is used only when it is exactly what the game would keep (no unknown or invalid fields). */
+export const isGameSettings = (value: unknown): value is GameSettings => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { level: _level, ...parsed } = parseSettings(value);
+  return JSON.stringify(parsed) === JSON.stringify(value);
+};

@@ -25,6 +25,7 @@ export const parseProfileRow = (row: unknown): ProfileRow => {
     identity: { firstName: text(value['first_name']), lastName: text(value['last_name']), nickname: text(value['nickname']) },
     // Without the column (its migration not run yet) nobody is asked: everyone counts as the default.
     role: 'role' in value ? parseRole(value['role']) : DEFAULT_ROLE,
+    preferences: isRecord(value['preferences']) ? value['preferences'] : null,
   };
 };
 

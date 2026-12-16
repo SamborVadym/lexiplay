@@ -24,6 +24,8 @@ export type ProfileState = {
   role: Role | null;
   /** The account's saved preferences; null = not loaded, or the column isn't there yet (nothing is synced then). */
   preferences: Preferences | null;
+  /** Listed on leaderboards (true until the profile says otherwise). */
+  showOnLeaderboards: boolean;
   saved: SaveState;
 };
 
@@ -51,9 +53,10 @@ export type AppState = {
   /** A freshly read profile of `userId`. */
   setProfile: (
     userId: string,
-    values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role' | 'preferences'>>,
+    values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role' | 'preferences' | 'showOnLeaderboards'>>,
   ) => void;
   setPreferences: (userId: string, preferences: Preferences) => void;
+  setShowOnLeaderboards: (userId: string, show: boolean) => void;
   setAvatarPath: (userId: string, path: string | null) => void;
   setIdentity: (userId: string, identity: Identity) => void;
   setRole: (userId: string, role: Role) => void;
@@ -76,6 +79,7 @@ const NO_PROFILE: ProfileState = {
   identity: NO_IDENTITY,
   role: null,
   preferences: null,
+  showOnLeaderboards: true,
   saved: null,
 };
 
@@ -122,6 +126,8 @@ export const useAppStore = create<AppState>()(
       setIdentity: (userId, identity) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), identity } })),
       setRole: (userId, role) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), role } })),
       setPreferences: (userId, preferences) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), preferences } })),
+      setShowOnLeaderboards: (userId, showOnLeaderboards) =>
+        set(({ profile }) => ({ profile: { ...forUser(profile, userId), showOnLeaderboards } })),
       setSaved: (saved) => set(({ profile }) => ({ profile: { ...profile, saved } })),
       openDialog: (dialog) => set({ dialog }),
       setLanding: (landing) => set({ landing, dialog: landing ? 'landing' : null }),

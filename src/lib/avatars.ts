@@ -54,3 +54,17 @@ export const removeAvatar = async (client: SupabaseClient, userId: string, path:
   await deleteFile(client, path);
   return true;
 };
+
+/** Deletes every photo file in the person's folder (before the account goes); reports whether it worked. */
+export const removeAllAvatars = async (client: SupabaseClient, userId: string): Promise<boolean> => {
+  try {
+    const bucket = client.storage.from(BUCKET);
+    const { data, error } = await bucket.list(userId);
+    if (error || !data) return false;
+    if (data.length === 0) return true;
+    const removed = await bucket.remove(data.map(({ name }) => `${userId}/${name}`));
+    return !removed.error;
+  } catch {
+    return false;
+  }
+};

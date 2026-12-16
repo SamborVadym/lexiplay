@@ -233,7 +233,7 @@ describe('WordBuilder saved words', () => {
     await user.click(missed.getByRole('button', { name: `Save ${word}` }));
     expect(screen.getByTestId('saved-count')).toHaveTextContent('1');
 
-    await user.click(screen.getByRole('button', { name: 'My words' }));
+    await user.click(screen.getByRole('button', { name: 'Open the words you saved, to revise them' }));
     expect(screen.getByRole('list', { name: 'Saved words' })).toHaveTextContent(word);
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
     expect(screen.getByText("Time's up!")).toBeInTheDocument();

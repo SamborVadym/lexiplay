@@ -1,0 +1,65 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { DataExport } from '../types/accountData';
+import type { Account } from '../types/auth';
+import { removeAllAvatars } from './avatars';
+
+const PAGE = 1000;
+
+/** Every row of a table the person may read (only their own, by the tables' rules); null when it can't be read. */
+const ownRows = async (client: SupabaseClient, table: string, order: string): Promise<unknown[] | null> => {
+  const rows: unknown[] = [];
+  try {
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await client.from(table).select('*').order(order).range(from, from + PAGE - 1);
+      if (error || !Array.isArray(data)) return null;
+      rows.push(...data);
+      if (data.length < PAGE) return rows;
+    }
+  } catch {
+    return null;
+  }
+};
+
+const ownProfile = async (client: SupabaseClient, userId: string): Promise<Record<string, unknown> | null | undefined> => {
+  try {
+    const { data, error } = await client.from('profiles').select('*').eq('id', userId).maybeSingle();
+    return error ? undefined : ((data as Record<string, unknown> | null) ?? null);
+  } catch {
+    return undefined;
+  }
+};
+
+/** All of the person's data in one object, for "Download my data"; null when any part can't be read. */
+export const exportData = async (client: SupabaseClient, account: Account, now = new Date()): Promise<DataExport | null> => {
+  const [profile, wordBuilderRounds, typingTests, savedWords] = await Promise.all([
+    ownProfile(client, account.id),
+    ownRows(client, 'word_builder_rounds', 'played_at'),
+    ownRows(client, 'typing_tests', 'played_at'),
+    ownRows(client, 'saved_words', 'saved_at'),
+  ]);
+  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords) return null;
+  return {
+    exportedAt: now.toISOString(),
+    email: account.email,
+    profile,
+    wordBuilderRounds,
+    typingTests,
+    savedWords,
+  };
+};
+
+const call = async (client: SupabaseClient, name: string): Promise<boolean> => {
+  try {
+    const { error } = await client.rpc(name);
+    return !error;
+  } catch {
+    return false;
+  }
+};
+
+/** Deletes all of the person's rounds and tests; reports whether it worked. */
+export const deleteMyResults = (client: SupabaseClient): Promise<boolean> => call(client, 'delete_my_results');
+
+/** Deletes the photo files, then the account with everything in it; reports whether it worked. */
+export const deleteMyAccount = async (client: SupabaseClient, userId: string): Promise<boolean> =>
+  (await removeAllAvatars(client, userId)) && call(client, 'delete_my_account');

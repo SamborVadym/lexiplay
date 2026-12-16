@@ -1,0 +1,15 @@
+/** Everything the account holds, as the person downloads it. */
+export type DataExport = {
+  exportedAt: string;
+  email: string;
+  profile: Record<string, unknown> | null;
+  wordBuilderRounds: unknown[];
+  typingTests: unknown[];
+  savedWords: unknown[];
+};
+
+/** What the last action in the "Your data" section came to. */
+export type DataNotice = 'exported' | 'exportFailed' | 'resultsDeleted' | 'deleteFailed' | 'saveFailed' | null;
+
+/** Which deletion is waiting for a second click. */
+export type DataConfirm = 'results' | 'account' | null;

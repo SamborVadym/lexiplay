@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router';
 import { BackButton } from '../components/BackButton';
 import { AccountSection } from '../components/profile/AccountSection';
+import { DataSection } from '../components/profile/DataSection';
 import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection } from '../components/profile/PhotoSection';
@@ -46,6 +47,7 @@ export const ProfilePage = () => {
       <LearningSection />
       {profileLoaded && <RoleSection />}
       <AccountSection client={client} account={account} />
+      {profileLoaded && <DataSection client={client} account={account} />}
     </div>
   );
 };

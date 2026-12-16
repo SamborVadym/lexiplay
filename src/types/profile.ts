@@ -13,6 +13,8 @@ export type ProfileRow = {
   role: Role | null;
   /** Settings that follow the person (theme, each game's settings), by name; null = the column isn't there yet. */
   preferences: Preferences | null;
+  /** Listed on leaderboards (the person can hide themselves). */
+  showOnLeaderboards: boolean;
 };
 
 /** The `preferences` column: each part's own settings under its name (for example `wordBuilder`). */

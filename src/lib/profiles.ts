@@ -34,3 +34,13 @@ export const savePreferences = async (client: SupabaseClient, userId: string, pr
     return false;
   }
 };
+
+/** Shows or hides the person on leaderboards; reports whether it worked. */
+export const saveShowOnLeaderboards = async (client: SupabaseClient, userId: string, show: boolean): Promise<boolean> => {
+  try {
+    const { error } = await client.from('profiles').update({ show_on_leaderboards: show }).eq('id', userId);
+    return !error;
+  } catch {
+    return false;
+  }
+};

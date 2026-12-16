@@ -44,6 +44,8 @@ export type ChallengePlace = { place: number; total: number };
 /** How a game plays checked rounds (when signed in with Supabase). */
 export type CheckedSource = {
   startDaily: () => Promise<CheckedStart | null>;
+  /** Starts (or resumes) the player's turn of a duel. */
+  startDuel: (duel: string) => Promise<CheckedStart | null>;
   submit: (session: string, word: string) => Promise<CheckedReply>;
   finish: (session: string) => Promise<CheckedResult | null>;
 };

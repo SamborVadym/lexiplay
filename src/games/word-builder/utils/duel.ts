@@ -1,0 +1,103 @@
+import type { Translate } from '../types/i18n';
+import type { DuelPerson, DuelSide, DuelStatus, DuelView } from '../types/duel';
+import type { ShareLink } from '../types/share';
+import { defaultTranslate } from './i18n';
+import { SHARE_URL } from './share';
+
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+
+/** The duel id in the part of the address after /word-builder/ ("duel/<id>"); null for anything else. */
+export const duelIdFrom = (rest: string | undefined): string | null => {
+  const match = /^duel\/([^/]+)\/?$/.exec(rest ?? '');
+  const id = match?.[1]?.toLowerCase() ?? null;
+  return id && ID.test(id) ? id : null;
+};
+
+/** The route of a duel inside the app. */
+export const duelPath = (id: string): string => `/word-builder/duel/${id}`;
+
+/** The link a friend opens. */
+export const duelUrl = (id: string, base = SHARE_URL): string => `${base}/duel/${id}`;
+
+const parsePerson = (raw: unknown): DuelPerson | null =>
+  isRecord(raw) ? { name: text(raw['name']), avatar: text(raw['avatar']) } : null;
+
+const TURNS: readonly DuelSide['turn'][] = ['none', 'ready', 'playing', 'done'];
+
+const parseSide = (raw: unknown): DuelSide | null => {
+  if (!isRecord(raw)) return null;
+  const turn = TURNS.find((value) => value === raw['turn']);
+  if (!turn) return null;
+  const words = Array.isArray(raw['words']) ? raw['words'].filter((word): word is string => typeof word === 'string') : [];
+  return { turn, score: num(raw['score']), words, longest: num(raw['longest']) };
+};
+
+const STATUSES: readonly DuelStatus[] = ['open', 'ready', 'done', 'expired'];
+const WINNERS: readonly NonNullable<DuelView['winner']>[] = ['me', 'them', 'creator', 'opponent', 'draw'];
+
+/** The database's `get_duel` reply; null when there is no such duel. */
+export const parseDuel = (raw: unknown): DuelView | null => {
+  if (!isRecord(raw)) return null;
+  const id = text(raw['id']);
+  const status = STATUSES.find((value) => value === raw['status']);
+  const creator = parsePerson(raw['creator']);
+  const deadline = text(raw['deadline']);
+  if (!id || !status || !creator || !deadline) return null;
+  return {
+    id,
+    status,
+    me: raw['me'] === 'creator' || raw['me'] === 'opponent' ? raw['me'] : null,
+    deadline,
+    creator,
+    opponent: parsePerson(raw['opponent']),
+    mine: parseSide(raw['mine']),
+    theirs: parseSide(raw['theirs']),
+    bigWord: text(raw['big_word']),
+    winner: WINNERS.find((value) => value === raw['winner']) ?? null,
+  };
+};
+
+/** The other player, as the viewer sees the duel. */
+export const otherPlayer = (duel: DuelView): DuelPerson | null => (duel.me === 'opponent' ? duel.creator : duel.opponent);
+
+/** What the lobby shows the viewer. */
+export type DuelStage =
+  | 'signIn' // signed out: sign in to accept
+  | 'taken' // two other players
+  | 'expired'
+  | 'play' // your turn is waiting
+  | 'resume' // your turn is running (after a reload)
+  | 'waitingJoin' // you played; nobody has accepted yet
+  | 'waitingTurn' // you played; the other player hasn't
+  | 'done';
+
+export const duelStage = (duel: DuelView, signedIn: boolean): DuelStage => {
+  if (duel.status === 'done') return 'done';
+  if (!duel.me) {
+    if (duel.status === 'expired') return 'expired';
+    return signedIn ? 'taken' : 'signIn';
+  }
+  if (duel.mine?.turn === 'playing') return 'resume';
+  if (duel.status === 'expired') return 'expired';
+  if (duel.mine?.turn !== 'done') return 'play';
+  return duel.opponent ? 'waitingTurn' : 'waitingJoin';
+};
+
+/** The invitation: who sends it, without the word. */
+export const duelInvite = (sender: string | null, t: Translate = defaultTranslate): string =>
+  sender ? t('duel.inviteText', { name: sender }) : t('duel.inviteTextAnonymous');
+
+/** Links that open a chat app with the invitation and the duel's link. */
+export const duelShareLinks = (url: string, message: string): ShareLink[] => {
+  const link = encodeURIComponent(url);
+  const full = encodeURIComponent(`${message}\n${url}`);
+  return [
+    { id: 'telegram', label: 'Telegram', href: `https://t.me/share/url?url=${link}&text=${encodeURIComponent(message)}`, newTab: true },
+    { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${full}`, newTab: true },
+    { id: 'viber', label: 'Viber', href: `viber://forward?text=${full}`, newTab: false },
+  ];
+};

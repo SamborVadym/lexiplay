@@ -77,3 +77,8 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 
 - Every word found in a saved round goes into `collected_words` through a database trigger (`20261216150000_word_collection.sql`); the browser never writes it. `my_collection()` returns the player's words with how many players have each, for rarity (`rarityOf`: half or more of collectors common, a fifth uncommon, a twentieth rare, fewer epic).
 - Collector levels at 50, 150, 400, 1,000 and 2,500 words (`COLLECTOR_LEVELS`). The Collection tab sits beside Saved in My words (signed in only); the results screen says "+N new words" (`useNewWords`).
+
+## Duels
+
+- A duel (`20261216160000_duels.sql`) is two players on one hidden big word, each turn a checked round (`start_duel_turn`, then the same `submit_word` / `finish_session`). The `duels` table's word is never readable; `get_duel` / `join_duel` give the viewer's view and show the other side's score and words only when both have played. Most words wins, then the longest word, then a draw. Duel rounds count in the players' own stats, never on leaderboards (`board_scores` skips `mode = 'duel'`).
+- The lobby lives at `/word-builder/duel/<id>` (the game's route is `/word-builder/*`; `useDuelId`). The first signed-in player who isn't the creator becomes the opponent. Deadlines: 7 days to accept, then 24 hours. At most 20 duels made a day. Signed in, "Challenge a friend" sits under the start screen.

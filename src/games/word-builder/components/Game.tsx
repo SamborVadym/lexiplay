@@ -11,6 +11,9 @@ import { useNewWords } from '../hooks/useNewWords';
 import { useOnlineCheck } from '../hooks/useOnlineCheck';
 import { useRoundSource } from '../hooks/useRoundSource';
 import { useStats } from '../hooks/useStats';
+import { useDuelId } from '../hooks/useDuel';
+import { ChallengeFriend } from './ChallengeFriend';
+import { DuelLobby } from './DuelLobby';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
 import { StartScreen } from './StartScreen';
@@ -28,6 +31,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
   const feedback = useFeedback({ sound, animations });
   const rounds = useRoundSource();
   const lookup = useOnlineCheck();
+  const duelId = useDuelId();
   const checked = useCheckedSource();
   const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play, rounds, lookup, checked });
   const stored = useMemo(
@@ -109,7 +113,9 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
       />
     );
   }
+  if (duelId) return <DuelLobby id={duelId} onPlay={game.startDuel} starting={game.starting} startFailed={game.startFailed} />;
   return (
+    <>
     <StartScreen
       minutes={durationSeconds / 60}
       minLength={minLength}
@@ -120,5 +126,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
       startFailed={game.startFailed}
       stats={stats}
     />
+    <ChallengeFriend />
+    </>
   );
 };

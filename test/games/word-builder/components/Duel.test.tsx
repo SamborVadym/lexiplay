@@ -1,0 +1,156 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { WordBuilder } from '../../../../src/games/word-builder/WordBuilder';
+import { SupabaseContext } from '../../../../src/hooks/useSupabase';
+import { useAppStore } from '../../../../src/store/appStore';
+
+const ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const DUEL = {
+  id: ID,
+  status: 'ready',
+  me: 'opponent',
+  deadline: '2026-12-17T10:00:00Z',
+  creator: { name: 'Ann_A', avatar: 'u1/a.webp' },
+  opponent: { name: null, avatar: null },
+  mine: { turn: 'ready' },
+  theirs: { turn: 'done' },
+};
+const START = { session: 's-1', big_word: 'trouble', possible: 3, minutes: 3, min_length: 3, seconds_left: 180, found: [], day: null, number: null, counted: false };
+const RESULT = { session: 's-1', found: ['rot'], answers: [{ word: 'rot', uk: null }], day: null, number: null, counted: false };
+
+type Replies = Record<string, () => unknown>;
+
+const clientWith = (replies: Replies) => {
+  const rpc = jest.fn(async (name: string) => {
+    const reply = replies[name];
+    const data = reply ? reply() : new Error('none');
+    return data instanceof Error ? { data: null, error: { message: data.message } } : { data, error: null };
+  });
+  const storage = { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${path}` } }) }) };
+  return { rpc, client: { rpc, storage } as unknown as SupabaseClient };
+};
+
+const Where = () => <output data-testid="where">{useLocation().pathname}</output>;
+
+const renderAt = (path: string, client: SupabaseClient | null) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <SupabaseContext value={client}>
+        <Routes>
+          <Route path="/word-builder/*" element={<WordBuilder />} />
+        </Routes>
+        <Where />
+      </SupabaseContext>
+    </MemoryRouter>,
+  );
+
+const signIn = () => act(() => useAppStore.getState().setAuth('signedIn', { id: 'u2', email: 'me@example.com' }));
+
+describe('duels in Word Builder', () => {
+  it('plays your turn on the hidden word, then waits for the other player', async () => {
+    signIn();
+    const user = userEvent.setup();
+    let duel: unknown = DUEL;
+    const { rpc, client } = clientWith({
+      join_duel: () => duel,
+      start_duel_turn: () => START,
+      submit_word: () => 'ok',
+      finish_session: () => RESULT,
+    });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    expect(await screen.findByText('Ann_A challenges you!')).toBeInTheDocument();
+    expect(screen.queryByText(/trouble/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start your turn' }));
+    const input = await screen.findByRole('textbox', { name: 'Your word' });
+    expect(rpc).toHaveBeenCalledWith('start_duel_turn', { p_duel: ID });
+    await user.type(input, 'rot{Enter}');
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('submit_word', { p_session: 's-1', p_word: 'rot' }));
+    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('finish_session', { p_session: 's-1' }));
+    expect(screen.queryByTestId('challenge')).not.toBeInTheDocument();
+
+    duel = { ...DUEL, mine: { turn: 'done', score: 1, words: ['rot'], longest: 3 }, theirs: { turn: 'ready' } };
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(await screen.findByTestId('duel-waiting')).toHaveTextContent('You found 1 word. Waiting for Ann_A to play.');
+    duel = { ...DUEL, status: 'done', mine: { turn: 'done', score: 1 }, theirs: { turn: 'done', score: 3 }, winner: 'them', big_word: 'trouble' };
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByText('You lost this one.')).toBeInTheDocument();
+    expect(screen.getByText('You 1 : 3 Ann_A')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Back to Word Builder' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
+  });
+
+  it('shows the creator the link to send, and the outcomes', async () => {
+    signIn();
+    const user = userEvent.setup();
+    let duel: unknown = { ...DUEL, me: 'creator', status: 'open', opponent: null, mine: { turn: 'done', score: 2 }, theirs: { turn: 'none' } };
+    const { client } = clientWith({ join_duel: () => duel });
+    const { unmount } = renderAt(`/word-builder/duel/${ID}`, client);
+    expect(await screen.findByText('Your duel')).toBeInTheDocument();
+    expect(screen.getByTestId('duel-waiting')).toHaveTextContent(/first person to open it/);
+    expect(screen.getByLabelText('Duel link')).toHaveValue(`https://samborvadym.github.io/lexiplay/word-builder/duel/${ID}`);
+    expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', expect.stringContaining('Ann_A%20challenges%20you'));
+    await user.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect(await screen.findByText('Link copied. Paste it in a chat.')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toContain(`/duel/${ID}`);
+    unmount();
+
+    for (const [winner, text] of [['me', 'You won!'], ['draw', 'It’s a draw!'], ['creator', 'This duel is over.']] as const) {
+      duel = { ...DUEL, status: 'done', winner, mine: { turn: 'done', score: 2 }, theirs: { turn: 'done', score: 2 } };
+      const view = renderAt(`/word-builder/duel/${ID}`, client);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it('asks a visitor to sign in, and says when a duel is taken, expired, missing or unreadable', async () => {
+    const user = userEvent.setup();
+    const { rpc, client } = clientWith({ get_duel: () => ({ ...DUEL, me: null, mine: null, theirs: null }) });
+    const visitor = renderAt(`/word-builder/duel/${ID}`, client);
+    await user.click(await screen.findByRole('button', { name: 'Sign in to play' }));
+    expect(useAppStore.getState().dialog).toBe('signIn');
+    expect(rpc).toHaveBeenCalledWith('get_duel', { p_duel: ID });
+    visitor.unmount();
+
+    signIn();
+    const cases: [unknown, string][] = [
+      [{ ...DUEL, me: null, mine: null, theirs: null }, 'This duel already has two players.'],
+      [{ ...DUEL, status: 'expired' }, 'This duel has expired.'],
+      [null, 'This duel doesn’t exist. Check the link.'],
+      [new Error('offline'), 'Could not load the duel. Try again later.'],
+    ];
+    for (const [reply, text] of cases) {
+      const view = renderAt(`/word-builder/duel/${ID}`, clientWith({ join_duel: () => reply }).client);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      view.unmount();
+    }
+    renderAt(`/word-builder/duel/${ID}`, null);
+    expect(await screen.findByText('Duels are not available right now.')).toBeInTheDocument();
+  });
+
+  it('says when a turn can’t start, and resumes a running one', async () => {
+    signIn();
+    const user = userEvent.setup();
+    const { client } = clientWith({ join_duel: () => ({ ...DUEL, mine: { turn: 'playing' } }), start_duel_turn: () => new Error('no') });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    await user.click(await screen.findByRole('button', { name: 'Continue your turn' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not start your turn.');
+  });
+
+  it('challenges a friend from the start screen', async () => {
+    signIn();
+    const user = userEvent.setup();
+    let created: unknown = new Error('too many');
+    const { client } = clientWith({ create_duel: () => created, join_duel: () => ({ ...DUEL, me: 'creator', status: 'open', opponent: null, mine: { turn: 'ready' } }) });
+    renderAt('/word-builder', client);
+    await user.click(await screen.findByRole('button', { name: 'Challenge a friend' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/up to 20 a day/);
+    created = ID;
+    await user.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${ID}`));
+    expect(await screen.findByRole('button', { name: 'Start your turn' })).toBeInTheDocument();
+  });
+});

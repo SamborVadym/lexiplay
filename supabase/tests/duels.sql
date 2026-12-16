@@ -1,0 +1,79 @@
+-- Cases for duels, run by `npm run test:sql` (see scripts/test-sql.mjs).
+
+-- case: a duel hides the word and the other side until both have played, and the longer word breaks a tie
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false), ('tub', true, false), ('blue', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+create temporary table seen (n int, view jsonb) on commit drop;
+insert into seen select 1, public.get_duel((select id from duel));
+create temporary table turn on commit drop as select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid as id;
+select public.submit_word((select id from turn), 'rot');
+select public.finish_session((select id from turn));
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+insert into seen select 2, public.join_duel((select id from duel));
+truncate turn;
+insert into turn select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid;
+select public.submit_word((select id from turn), 'blue');
+select public.finish_session((select id from turn));
+insert into seen select 3, public.get_duel((select id from duel));
+select n, view ->> 'status' as status, view ->> 'me' as me, view ? 'big_word' and view ->> 'big_word' is not null as word_shown,
+  view -> 'creator' ->> 'name' as creator, view -> 'theirs' as theirs, view ->> 'winner' as winner
+from seen order by n
+-- case: a duel's rounds count for the players but never on the public leaderboard
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table turn on commit drop as select (public.start_duel_turn(public.create_duel()) ->> 'session')::uuid as id;
+select public.submit_word((select id from turn), 'rot');
+select public.finish_session((select id from turn));
+select (select string_agg(mode, ',') from public.word_builder_rounds) as rounds, public.leaderboard('word-builder', 'all', 3, 3) ->> 'total' as on_board
+-- case: the first other player to open the link becomes the opponent; a third player only sees it
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.join_duel((select id from duel)) ->> 'me' as creator_opens;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
+select v ->> 'me' as third, v ->> 'status' as status, v -> 'mine' as mine from public.join_duel((select id from duel)) v
+-- case: a signed-out visitor sees who sent the duel, and an unanswered duel expires after 7 days
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+insert into public.duels (id, creator, big_word, created_at) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'trouble', now() - interval '8 days'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '11111111-1111-1111-1111-111111111111', 'trouble', now());
+set local role anon;
+select public.get_duel('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') ->> 'status' as old, public.get_duel('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') -> 'creator' ->> 'name' as sender,
+  public.get_duel('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') ->> 'big_word' as word, public.get_duel('cccccccc-cccc-cccc-cccc-cccccccccccc') is null as missing
+-- case: FAIL a turn is played only once
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.finish_session((public.start_duel_turn((select id from duel)) ->> 'session')::uuid);
+select public.start_duel_turn((select id from duel))
+-- case: FAIL someone else's duel can't be played
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
+select public.start_duel_turn((select id from duel))
+-- case: FAIL a player reads a duel's word from the table
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.create_duel();
+select big_word from public.duels
+-- case: FAIL more than 20 duels a day
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.create_duel() from generate_series(1, 21)

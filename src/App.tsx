@@ -39,7 +39,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
           >
             <Route index element={<HomePage />} />
             {GAMES.map((game) => (
-              <Route key={game.id} path={game.path} element={<GamePage game={game} />} />
+              <Route key={game.id} path={`${game.path}/*`} element={<GamePage game={game} />} />
             ))}
             <Route path="profile" element={<ProfilePage />} />
             <Route path="privacy" element={<PrivacyPage />} />

@@ -54,7 +54,7 @@ longer in the game.
 
 ## Extra words and the round check
 
-`seed/extra_words.sql` loads the "extra words" (real words that fit inside a big word but are not in the game's list;
+`seed/extra_words_1.sql` to `seed/extra_words_4.sql` (four parts, run each on its own) load the "extra words" (real words that fit inside a big word but are not in the game's list;
 the online dictionary may confirm only these). Run it after the `extra_words_and_round_check` migration and the words
 seed. The migration also adds a check on saved Word Builder rounds: every found word must be an answer of the round's
 big word, or an extra word that fits its letters.

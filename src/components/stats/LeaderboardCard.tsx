@@ -3,7 +3,7 @@ import { useI18n } from '../../hooks/useI18n';
 import { useLeaderboard } from '../../hooks/useLeaderboard';
 import type { BoardGame } from '../../types/leaderboard';
 import { BOARD_PERIODS } from '../../utils/leaderboard';
-import { Avatar } from '../Avatar';
+import { BoardRows } from './BoardRows';
 
 type Props = { game: BoardGame };
 
@@ -69,22 +69,7 @@ export const LeaderboardCard = ({ game }: Props) => {
       )}
       {board.board && board.board.top.length === 0 && <p className="text-slate-400">{t('stats.empty')}</p>}
       {board.board && board.board.top.length > 0 && (
-        <ol className="flex flex-col gap-1">
-          {board.board.top.map((entry) => (
-            <li
-              key={entry.place}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 ${entry.me ? 'bg-amber-400/15 ring-1 ring-amber-400/40' : ''}`}
-            >
-              <span className="w-8 text-right font-extrabold text-slate-400">#{entry.place}</span>
-              <Avatar url={board.avatarOf(entry.avatar)} name={entry.name ?? ''} className="h-8 w-8 text-xs" />
-              <span className="flex-1 truncate text-slate-100">
-                {entry.name ?? t('stats.player')}
-                {entry.me && <span className="text-amber-400"> ({t('stats.you')})</span>}
-              </span>
-              <span className="font-bold text-slate-200">{t(`stats.score.${game}`, { score: entry.score })}</span>
-            </li>
-          ))}
-        </ol>
+        <BoardRows entries={board.board.top} avatarOf={board.avatarOf} scoreLabel={(score) => t(`stats.score.${game}`, { score })} />
       )}
 
       {board.board && (

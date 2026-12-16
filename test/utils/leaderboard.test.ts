@@ -1,4 +1,4 @@
-import { parseBoard, scoreToPass } from '../../src/utils/leaderboard';
+import { parseBoard, parseDailyBoard, scoreToPass } from '../../src/utils/leaderboard';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchBoard } from '../../src/lib/leaderboard';
 
@@ -36,5 +36,15 @@ describe('fetchBoard', () => {
     expect(await fetchBoard(refusing as unknown as SupabaseClient, QUERY)).toBeNull();
     const throwing = { rpc: () => Promise.reject(new Error('offline')) };
     expect(await fetchBoard(throwing as unknown as SupabaseClient, QUERY)).toBeNull();
+  });
+});
+
+describe('parseDailyBoard', () => {
+  it('reads the day and the challenge number, and nothing broken', () => {
+    const board = { total: 0, top: [], me: null };
+    expect(parseDailyBoard({ ...board, day: '2026-12-16', number: 1 })).toEqual({ ...board, day: '2026-12-16', number: 1 });
+    expect(parseDailyBoard({ ...board, day: '2026-12-16' })).toBeNull();
+    expect(parseDailyBoard(board)).toBeNull();
+    expect(parseDailyBoard(null)).toBeNull();
   });
 });

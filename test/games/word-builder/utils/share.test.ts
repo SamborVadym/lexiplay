@@ -1,4 +1,4 @@
-import { copyText, copyThenOpen, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../../../src/games/word-builder/utils/share';
+import { challengeShare, copyText, copyThenOpen, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../../../src/games/word-builder/utils/share';
 import { translator } from '../../../../src/games/word-builder/utils/i18n';
 
 describe('shareText', () => {
@@ -12,6 +12,13 @@ describe('shareText', () => {
     expect(shareText({ bigWord: 'trouble', found: 9, total: 38, dailyStreak: 3 })).toContain(
       'Word: TROUBLE\nDaily word, 3 day streak 🔥\nI found 9 of 38 words!',
     );
+  });
+
+  it('numbers a daily challenge and adds the place when it counts', () => {
+    expect(shareText({ bigWord: 'trouble', found: 9, total: 38, challenge: { number: 12, place: 3, total: 41 } })).toBe(
+      `Word Builder Daily #12 🧩\nWord: TROUBLE\n#3 of 41 today 🏆\nI found 9 of 38 words!\nTry it: ${SHARE_URL}`,
+    );
+    expect(shareText({ bigWord: 'trouble', found: 9, total: 38, challenge: { number: 12, place: null, total: null } })).not.toContain('today');
   });
 
   it('never lists any word the player found or missed, only the big word', () => {
@@ -194,5 +201,15 @@ describe('the shared result in Ukrainian', () => {
     expect(shareMessage(content, t)).not.toContain('Спробуй');
     const reddit = shareLinks(content, t).find((link) => link.id === 'reddit');
     expect(decodeURIComponent(reddit?.href ?? '')).toContain('Я знайшов 12 з 40 слів у Word Builder');
+  });
+});
+
+describe('challengeShare', () => {
+  it('numbers a challenge, with the place once known', () => {
+    const challenge = { number: 3, counted: true, day: '2026-12-18' };
+    expect(challengeShare(challenge, { place: 1, total: 9 })).toEqual({ number: 3, place: 1, total: 9 });
+    expect(challengeShare(challenge, null)).toEqual({ number: 3, place: null, total: null });
+    expect(challengeShare({ ...challenge, number: null }, null)).toBeNull();
+    expect(challengeShare(null, null)).toBeNull();
   });
 });

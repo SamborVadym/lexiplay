@@ -1,5 +1,6 @@
 import type { Translate } from '../types/i18n';
 import { defaultTranslate } from './i18n';
+import type { ChallengeOutcome, ChallengePlace } from '../types/checked';
 import type { ShareContent, ShareLink, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
 
 export const SHARE_URL = 'https://samborvadym.github.io/lexiplay/word-builder';
@@ -13,13 +14,16 @@ export const SHARE_URL_DISPLAY = 'samborvadym.github.io/lexiplay/word-builder';
  * link. The text and the story picture are both made from this list. Missed words are never part of it.
  */
 export const shareSections = (
-  { bigWord, found, total, dailyStreak = null }: ShareContent,
+  { bigWord, found, total, dailyStreak = null, challenge = null }: ShareContent,
   url = SHARE_URL,
   t: Translate = defaultTranslate,
 ): ShareSection[] => [
-  { kind: 'title', text: t('share.lineTitle') },
+  { kind: 'title', text: challenge ? t('share.lineChallenge', { number: challenge.number }) : t('share.lineTitle') },
   { kind: 'word', text: t('share.lineWord', { word: bigWord.toUpperCase() }) },
   ...(dailyStreak === null ? [] : [{ kind: 'streak' as const, text: t('share.lineStreak', { count: dailyStreak }) }]),
+  ...(!challenge || challenge.place === null || challenge.total === null
+    ? []
+    : [{ kind: 'place' as const, text: t('share.linePlace', { place: challenge.place, total: challenge.total }) }]),
   { kind: 'found', text: t('share.lineFound', { found, total }) },
   { kind: 'link', text: t('share.lineLink', { url }) },
 ];
@@ -134,3 +138,9 @@ export const shareResult = async (
   }
   return copyText(text, target);
 };
+
+/** What a shared daily challenge says: its number and, once known, the place that day. Null for any other round. */
+export const challengeShare = (challenge: ChallengeOutcome | null, place: ChallengePlace | null): NonNullable<ShareContent['challenge']> | null =>
+  challenge && challenge.number !== null
+    ? { number: challenge.number, place: place ? place.place : null, total: place ? place.total : null }
+    : null;

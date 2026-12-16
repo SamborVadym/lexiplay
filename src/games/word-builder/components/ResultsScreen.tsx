@@ -2,12 +2,14 @@ import { useFocusOnMount } from '../hooks/useFocusOnMount';
 import { longestWord, sortForResults } from '../utils/game';
 import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
+import type { ChallengeOutcome, ChallengePlace } from '../types/checked';
 import type { DailyStatus } from '../types/daily';
 import type { ScoreUpdate } from '../types/scores';
 import type { Stats } from '../types/stats';
 import { missedWords } from '../utils/missed';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
+import { challengeShare } from '../utils/share';
 import { ShareControls } from './ShareControls';
 import { StatsPanel } from './StatsPanel';
 import { MissedWords } from './MissedWords';
@@ -22,7 +24,9 @@ type Props = {
   /** Set when this round was the daily word. */
   daily?: DailyStatus | null;
   /** The daily challenge: its number and whether this attempt counts on the daily board. */
-  challenge?: { number: number | null; counted: boolean } | null;
+  challenge?: ChallengeOutcome | null;
+  /** Where a counted challenge attempt landed on the day's board. */
+  place?: ChallengePlace | null;
   /** The player pressed "End game" before the time ran out. */
   endedEarly?: boolean;
   stats?: Stats | undefined;
@@ -40,6 +44,7 @@ export const ResultsScreen = ({
   best = null,
   daily = null,
   challenge = null,
+  place = null,
   endedEarly = false,
   stats,
   showAll,
@@ -62,6 +67,11 @@ export const ResultsScreen = ({
           {challenge.counted
             ? t('results.challengeCounted', { number: challenge.number ?? '' })
             : t('results.challengePractice', { number: challenge.number ?? '' })}
+        </p>
+      )}
+      {place !== null && (
+        <p className="text-xl font-extrabold text-amber-400" data-testid="challenge-place">
+          {t('results.challengePlace', { place: place.place, total: place.total })}
         </p>
       )}
       {daily !== null && (
@@ -111,7 +121,9 @@ export const ResultsScreen = ({
         )}
         {canShare && (
           <ShareControls
-            content={{ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null }}
+            content={{ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null,
+              challenge: challengeShare(challenge, place),
+            }}
             buttonClass={buttonClass}
           />
         )}

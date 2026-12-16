@@ -24,7 +24,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.16",
+    "@electric-sql/pglite": "^0.6.3",
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/vite": "^4.3.5",

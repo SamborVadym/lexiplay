@@ -1,4 +1,5 @@
 import type { LookupResult } from '../types/network';
+import { noExtraWords, type ExtraWordLookup } from '../utils/extraWords';
 import { checkWordOnline } from '../utils/onlineDictionary';
 import bigWordsJson from './big-words.json';
 
@@ -19,23 +20,10 @@ export const loadDictionary = (): Promise<ReadonlySet<string>> => {
   return dictionary;
 };
 
-let extraWords: Promise<ReadonlySet<string>> | null = null;
-
-const loadExtraWords = (): Promise<ReadonlySet<string>> => {
-  extraWords ??= import('./extra-words.json').then(({ default: words }): ReadonlySet<string> => new Set<string>(words));
-  extraWords.catch(() => {
-    extraWords = null;
-  });
-  return extraWords;
-};
-
-/** Downloads the chunk that is otherwise loaded on demand (extra words), so the service worker can cache it for offline play. */
-export const warmLazyChunks = (): Promise<unknown> => Promise.all([import('./extra-words.json')]);
-
 /**
- * Online fallback for a word that follows every rule but is missing from the offline list. Only words of the Scrabble list
- * (bundled, loaded on demand) may be confirmed online, so acronyms and names like "nato" can't get in via the web service.
+ * Online fallback for a word that follows every rule but is missing from the offline list. Only extra words (real words
+ * that fit inside some big word, stored in the database) may be confirmed online, so acronyms and names like "nato"
+ * can't get in via the web service.
  */
-export const checkWordOnlineIfKnown = async (word: string): Promise<LookupResult> => {
-  return (await loadExtraWords()).has(word) ? checkWordOnline(word) : 'missing';
-};
+export const checkWordOnlineIfKnown = async (word: string, isExtraWord: ExtraWordLookup = noExtraWords): Promise<LookupResult> =>
+  (await isExtraWord(word)) ? checkWordOnline(word) : 'missing';

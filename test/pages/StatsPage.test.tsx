@@ -1,0 +1,99 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { App } from '../../src/App';
+import { useAppStore } from '../../src/store/appStore';
+import { fakeSupabase } from '../mocks/fakeSupabase';
+
+type Args = { p_game: string; p_period: string; p_a: number; p_b: number };
+
+const BOARD = {
+  total: 3,
+  top: [
+    { place: 1, name: 'Olena_K', avatar: 'u1/a.webp', score: 12, me: false },
+    { place: 2, name: null, avatar: null, score: 9, me: false },
+  ],
+  me: null,
+};
+
+const withRpc = (reply: (args: Args) => unknown, signedIn = false) => {
+  const fake = fakeSupabase(signedIn ? { session: { user: { id: 'u1', email: 'me@example.com' } } } : {});
+  const rpc = jest.fn(async (_name: string, args: Args) => {
+    const data = reply(args);
+    return data instanceof Error ? { data: null, error: { message: data.message } } : { data, error: null };
+  });
+  return { fake, rpc, client: { ...fake.client, rpc } as unknown as SupabaseClient };
+};
+
+const renderStats = (client: SupabaseClient | null) =>
+  render(
+    <MemoryRouter initialEntries={['/stats']}>
+      <App client={client} />
+    </MemoryRouter>,
+  );
+
+beforeEach(() => useAppStore.getState().adoptSettings({ language: 'en' }));
+
+describe('the Statistics page', () => {
+  it('is linked from every page, and says when there are no leaderboards', async () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Statistics' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Statistics' })).toBeInTheDocument();
+    expect(screen.getByText('Leaderboards are not available right now.')).toBeInTheDocument();
+  });
+
+  it('shows each game’s board, with tabs and filters, and asks a visitor to sign in', async () => {
+    const { rpc, client } = withRpc((args) => (args.p_game === 'typing-test' && args.p_a === 30 ? { total: 0, top: [], me: null } : BOARD));
+    renderStats(client);
+    const words = screen.getByRole('region', { name: 'Word Builder: most words in a round' });
+    expect(within(words).getByText('Loading the board…')).toBeInTheDocument();
+    expect(await within(words).findByText('Olena_K')).toBeInTheDocument();
+    expect(within(words).getByText('Player')).toBeInTheDocument();
+    expect(within(words).getByText('12 words')).toBeInTheDocument();
+    expect(within(words).getByText('Sign in to see your place.')).toBeInTheDocument();
+    expect(within(words).getByRole('link', { name: 'Play to get on the board' })).toHaveAttribute('href', '/word-builder');
+    expect(words.querySelector('img')).toHaveAttribute('src', 'https://cdn.test/avatars/u1/a.webp');
+    expect(rpc).toHaveBeenCalledWith('leaderboard', { p_game: 'word-builder', p_period: 'all', p_a: 3, p_b: 3, p_limit: 10 });
+
+    await userEvent.click(within(words).getByRole('button', { name: 'Today' }));
+    expect(within(words).getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.selectOptions(within(words).getByLabelText('Round'), '5 min');
+    await userEvent.selectOptions(within(words).getByLabelText('Shortest word'), 'from 4 letters');
+    await waitFor(() => expect(rpc).toHaveBeenLastCalledWith('leaderboard', { p_game: 'word-builder', p_period: 'today', p_a: 5, p_b: 4, p_limit: 10 }));
+
+    const typing = screen.getByRole('region', { name: 'Typing Speed Test: fastest speed' });
+    expect(within(typing).queryByLabelText('Shortest word')).not.toBeInTheDocument();
+    await userEvent.selectOptions(within(typing).getByLabelText('Test'), '30 s');
+    expect(await within(typing).findByText('No results here yet. Be the first!')).toBeInTheDocument();
+  });
+
+  it('shows your place, how it changed, and how much more passes the next player', async () => {
+    const { client } = withRpc((args) =>
+      args.p_game === 'typing-test'
+        ? { total: 5, top: [{ place: 1, name: 'Me', avatar: null, score: 70, me: true }], me: { place: 1, score: 70, above: null, change: -1 } }
+        : { ...BOARD, me: { place: 3, score: 8, above: 9, change: 2 } },
+      true,
+    );
+    renderStats(client);
+    const words = screen.getByRole('region', { name: 'Word Builder: most words in a round' });
+    expect(await within(words).findByText('You are #3 of 3')).toBeInTheDocument();
+    expect(within(words).getByText(/up 2 this week/)).toBeInTheDocument();
+    expect(within(words).getByRole('link', { name: 'Climb the ranking: 2 more to pass #2' })).toBeInTheDocument();
+    const typing = screen.getByRole('region', { name: 'Typing Speed Test: fastest speed' });
+    expect(await within(typing).findByText('(you)')).toBeInTheDocument();
+    expect(within(typing).getByText(/down 1 this week/)).toBeInTheDocument();
+    expect(within(typing).getByRole('link', { name: 'Keep your first place: play again' })).toHaveAttribute('href', '/typing-speed-test');
+  });
+
+  it('says when a signed-in player has no result, and when a board fails', async () => {
+    const { client } = withRpc((args) => (args.p_game === 'typing-test' ? new Error('offline') : { total: 0, top: [], me: null }), true);
+    renderStats(client);
+    expect(await screen.findByText('You have no result on this board yet.')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the board.');
+  });
+});

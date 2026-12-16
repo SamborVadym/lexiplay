@@ -1,0 +1,53 @@
+import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod } from '../types/leaderboard';
+
+export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
+
+/** Each game's boards: the choices of its filters (the first is the default) and the route of the game. */
+export const BOARD_GAMES: Readonly<Record<BoardGame, { path: string; a: readonly number[]; b: readonly number[] }>> = {
+  'word-builder': { path: '/word-builder', a: [3, 1, 5], b: [3, 4, 5] },
+  'typing-test': { path: '/typing-speed-test', a: [60, 30, 45], b: [3] },
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const num = (value: unknown): number | null => {
+  const parsed = typeof value === 'string' ? Number(value) : value;
+  return typeof parsed === 'number' && Number.isFinite(parsed) ? parsed : null;
+};
+const text = (value: unknown): string | null => (typeof value === 'string' && value.length > 0 ? value : null);
+
+const parseEntry = (raw: unknown): BoardEntry | null => {
+  if (!isRecord(raw)) return null;
+  const place = num(raw['place']);
+  const score = num(raw['score']);
+  if (place === null || score === null) return null;
+  return { place, score, name: text(raw['name']), avatar: text(raw['avatar']), me: raw['me'] === true };
+};
+
+const parseMe = (raw: unknown): BoardMe | null => {
+  if (!isRecord(raw)) return null;
+  const place = num(raw['place']);
+  const score = num(raw['score']);
+  if (place === null || score === null) return null;
+  return { place, score, above: num(raw['above']), change: num(raw['change']) };
+};
+
+/** The database's reply as a board; null when it isn't one. */
+export const parseBoard = (raw: unknown): Board | null => {
+  if (!isRecord(raw) || !Array.isArray(raw['top'])) return null;
+  const total = num(raw['total']);
+  if (total === null) return null;
+  return {
+    total,
+    top: raw['top'].map(parseEntry).filter((entry): entry is BoardEntry => entry !== null),
+    me: parseMe(raw['me']),
+  };
+};
+
+/**
+ * How much more the player needs to pass the next one (a tie keeps the earlier result ahead, so it takes more):
+ * one more word, or 0.1 wpm more. Null at the top.
+ */
+export const scoreToPass = (game: BoardGame, me: BoardMe): number | null => {
+  if (me.above === null) return null;
+  return game === 'word-builder' ? me.above - me.score + 1 : Math.round((me.above - me.score) * 10 + 1) / 10;
+};

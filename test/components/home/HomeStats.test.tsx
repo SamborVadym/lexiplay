@@ -1,0 +1,93 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { App } from '../../../src/App';
+import { DailyGoal } from '../../../src/components/home/DailyGoal';
+import { StatsSection } from '../../../src/components/profile/StatsSection';
+import { useAppStore } from '../../../src/store/appStore';
+import { toRoundRow, toTestRow } from '../../../src/utils/resultRows';
+import { fakeSupabase } from '../../mocks/fakeSupabase';
+import { ROUND, TEST } from '../../mocks/results';
+
+const SUMMARY = { players: 1234, rounds: 50, tests: 20, words_found: 900, active_today: 7 };
+const today = (hour: number) => {
+  const date = new Date();
+  date.setHours(hour, 0, 0, 0);
+  return date.toISOString();
+};
+
+const renderApp = (path: string, { signedIn = false, summary = SUMMARY as unknown } = {}) => {
+  const fake = fakeSupabase({
+    ...(signedIn ? { session: { user: { id: 'u1', email: 'olena@example.com' } } } : {}),
+    tables: {
+      word_builder_rounds: [{ ...toRoundRow({ ...ROUND, playedAt: today(0) }, false), user_id: 'u1' }],
+      typing_tests: [
+        { ...toTestRow({ ...TEST, playedAt: today(0) }, false), user_id: 'u1' },
+        { ...toTestRow({ ...TEST, clientId: 't-2', playedAt: '2026-01-01T10:00:00Z', wpm: 30 }, false), user_id: 'u1' },
+      ],
+    },
+  });
+  const rpc = jest.fn(async () => ({ data: summary, error: null }));
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App client={{ ...fake.client, rpc } as unknown as SupabaseClient} />
+    </MemoryRouter>,
+  );
+};
+
+beforeEach(() => useAppStore.getState().adoptSettings({ language: 'en' }));
+
+describe('statistics on the home page', () => {
+  it('shows the platform’s numbers to everyone, with a link to Statistics', async () => {
+    renderApp('/');
+    const block = await screen.findByRole('region', { name: 'Lexiplay in numbers' });
+    expect(within(block).getByText('Players')).toBeInTheDocument();
+    expect(within(block).getByText('1,234')).toBeInTheDocument();
+    expect(within(block).queryByText(/Days in a row/)).not.toBeInTheDocument();
+    await userEvent.click(within(block).getByRole('link', { name: 'All statistics and leaderboards →' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Statistics' })).toBeInTheDocument();
+    expect(await screen.findByText('Played in the last 24 hours')).toBeInTheDocument();
+  });
+
+  it('shows a signed-in player’s streak and daily goal', async () => {
+    renderApp('/', { signedIn: true });
+    expect(await screen.findByText('Days in a row: 1')).toBeInTheDocument();
+    expect(screen.getByText('Today’s goal: 2 of 3 games')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('value', '2');
+  });
+
+  it('shows nothing when there are no numbers', async () => {
+    renderApp('/', { summary: null });
+    expect(await screen.findByRole('heading', { name: 'Games' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Lexiplay in numbers' })).not.toBeInTheDocument();
+  });
+});
+
+describe('statistics on the profile', () => {
+  it('shows totals, records, the speed chart and the last 12 weeks', async () => {
+    renderApp('/profile', { signedIn: true });
+    const section = await screen.findByRole('region', { name: 'Your statistics' });
+    expect(within(section).getByText('Word Builder, 3 min: 2 words')).toBeInTheDocument();
+    expect(within(section).getByText('Typing test, 60 s: 52.5 wpm')).toBeInTheDocument();
+    expect(within(section).getByRole('img', { name: 'Typing speed went from 30 to 52.5 wpm' })).toBeInTheDocument();
+    expect(within(section).getByText('Days played in the last 12 weeks: 1')).toBeInTheDocument();
+  });
+});
+
+describe('the daily goal and empty records', () => {
+  it('says when the goal is done, and asks to keep a streak alive', () => {
+    const { rerender } = render(<DailyGoal progress={{ streak: 4, today: 5, goal: 3, playedToday: true }} />);
+    expect(screen.getByText('Today’s goal is done. Well played!')).toBeInTheDocument();
+    rerender(<DailyGoal progress={{ streak: 4, today: 0, goal: 3, playedToday: false }} />);
+    expect(screen.getByText('Play today to keep your streak.')).toBeInTheDocument();
+  });
+
+  it('invites a first game when there are no records', () => {
+    useAppStore.getState().setRounds([]);
+    useAppStore.getState().setTests([]);
+    render(<StatsSection />);
+    expect(screen.getByText('Play a game to set your first record.')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});

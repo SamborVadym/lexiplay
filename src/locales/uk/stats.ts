@@ -1,3 +1,5 @@
+import type { stats as english } from '../en/stats';
+
 /** Сторінка статистики та рейтинги. */
 export const stats = {
   'stats.link': 'Статистика',
@@ -31,4 +33,9 @@ export const stats = {
   'stats.climb': 'Піднімись у рейтингу: ще {count}, щоб обійти #{place}',
   'stats.climbTop': 'Втримай перше місце: зіграй ще',
   'stats.climbStart': 'Зіграй, щоб потрапити в рейтинг',
-} as const;
+  'platform.players': 'Гравців',
+  'platform.activeToday': 'Грали за останню добу',
+  'platform.rounds': 'Раундів Word Builder',
+  'platform.tests': 'Тестів друку',
+  'platform.wordsFound': 'Знайдено слів',
+} as const satisfies Record<keyof typeof english, string>;

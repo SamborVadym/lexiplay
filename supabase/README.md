@@ -58,3 +58,7 @@ longer in the game.
 the online dictionary may confirm only these). Run it after the `extra_words_and_round_check` migration and the words
 seed. The migration also adds a check on saved Word Builder rounds: every found word must be an answer of the round's
 big word, or an extra word that fits its letters.
+
+## Scheduled jobs
+
+`20261216120000_platform_stats.sql` schedules `refresh-platform-stats` with pg_cron (every 10 minutes). If the migration prints "pg_cron is not available", enable pg_cron under Database → Extensions and run the migration's last block again. Check the job under Integrations → Cron.

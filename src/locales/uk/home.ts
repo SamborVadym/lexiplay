@@ -24,4 +24,11 @@ export const home = {
   'game.grammar-quiz.title': 'English Grammar Quiz',
   'game.grammar-quiz.description':
     'Десять запитань з англійської граматики для твого рівня. Обирай правильну відповідь і дізнавайся правило.',
+  'homeStats.title': 'Lexiplay у цифрах',
+  'homeStats.more': 'Уся статистика й рейтинги →',
+  'daily.streak': 'Днів поспіль: {count}',
+  'daily.goal': 'Мета на сьогодні: {done} з {goal} ігор',
+  'daily.goalDone': 'Мету на сьогодні виконано. Чудова гра!',
+  'daily.goalLabel': 'Мета на сьогодні',
+  'daily.keep': 'Зіграй сьогодні, щоб не перервати серію.',
 } as const satisfies Record<keyof typeof english, string>;

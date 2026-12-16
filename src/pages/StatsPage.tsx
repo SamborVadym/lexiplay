@@ -1,4 +1,6 @@
 import { LeaderboardCard } from '../components/stats/LeaderboardCard';
+import { PlatformNumbers } from '../components/stats/PlatformNumbers';
+import { usePlatformSummary } from '../hooks/usePlatformSummary';
 import { useI18n } from '../hooks/useI18n';
 import { useSupabase } from '../hooks/useSupabase';
 import type { BoardGame } from '../types/leaderboard';
@@ -9,10 +11,12 @@ const GAMES: readonly BoardGame[] = ['word-builder', 'typing-test'];
 export const StatsPage = () => {
   const { t } = useI18n();
   const available = useSupabase() !== null;
+  const summary = usePlatformSummary();
   return (
     <article className="flex flex-col gap-6 py-8">
       <h1 className="text-3xl font-extrabold text-slate-100">{t('stats.title')}</h1>
       <p className="max-w-2xl text-slate-300">{t('stats.intro')}</p>
+      {summary && <PlatformNumbers summary={summary} />}
       {available ? (
         <div className="grid gap-6 lg:grid-cols-2">
           {GAMES.map((game) => (

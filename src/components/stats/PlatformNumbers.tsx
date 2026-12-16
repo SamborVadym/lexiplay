@@ -1,0 +1,28 @@
+import { useI18n } from '../../hooks/useI18n';
+import type { PlatformSummary } from '../../types/stats';
+import type { MessageKey } from '../../types/i18n';
+
+type Props = { summary: PlatformSummary };
+
+const NUMBERS: ReadonlyArray<{ key: keyof PlatformSummary; label: MessageKey }> = [
+  { key: 'players', label: 'platform.players' },
+  { key: 'activeToday', label: 'platform.activeToday' },
+  { key: 'rounds', label: 'platform.rounds' },
+  { key: 'tests', label: 'platform.tests' },
+  { key: 'wordsFound', label: 'platform.wordsFound' },
+];
+
+/** The platform's totals as a row of number tiles. */
+export const PlatformNumbers = ({ summary }: Props) => {
+  const { t, language } = useI18n();
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      {NUMBERS.map(({ key, label }) => (
+        <div key={key} className="flex flex-col-reverse gap-1 rounded-2xl bg-slate-900/60 p-4 ring-1 ring-slate-800">
+          <dt className="text-sm text-slate-400">{t(label)}</dt>
+          <dd className="text-2xl font-extrabold text-slate-100">{summary[key].toLocaleString(language)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+};

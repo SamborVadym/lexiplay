@@ -1,7 +1,7 @@
 /** The games that have leaderboards (the ids the database's `leaderboard` function takes). */
 export type BoardGame = 'word-builder' | 'typing-test' | 'english-traps';
 
-/** Today (since midnight UTC), the last 7 days, or all time. */
+/** Today (since midnight in Kyiv), the last 7 days, or all time. */
 export type BoardPeriod = 'today' | 'week' | 'all';
 
 /** One board: Word Builder by round minutes (a) and shortest word (b); Typing Test by seconds (a). */

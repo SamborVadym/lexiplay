@@ -71,7 +71,7 @@ describe('the "Your data" section', () => {
     expect(within(section).getByRole('alertdialog')).toHaveTextContent('Delete all your rounds');
     await userEvent.click(within(section).getByRole('button', { name: 'Cancel' }));
     expect(within(section).queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('delete_my_results');
 
     await userEvent.click(within(section).getByRole('button', { name: 'Delete my results' }));
     await userEvent.click(within(section).getByRole('button', { name: 'Yes, delete' }));

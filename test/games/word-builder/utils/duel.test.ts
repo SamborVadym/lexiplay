@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createDuel, openDuel, startDuelTurn } from '../../../../src/games/word-builder/lib/duels';
-import { duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel } from '../../../../src/games/word-builder/utils/duel';
+import { createDuel, openDuel, rematchDuel, startDuelTurn } from '../../../../src/games/word-builder/lib/duels';
+import { canRematch, duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel } from '../../../../src/games/word-builder/utils/duel';
 import type { DuelView } from '../../../../src/games/word-builder/types/duel';
 
 const ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -42,6 +42,7 @@ describe('duels', () => {
       theirs: { turn: 'done', score: null, words: [], longest: null },
       bigWord: null,
       winner: null,
+      rematch: null,
     });
     expect(parseDuel({ ...RAW, me: null, opponent: null, mine: null, theirs: { turn: 'x' }, winner: 'draw', big_word: 'trouble' })).toMatchObject({
       me: null,
@@ -98,5 +99,26 @@ describe('duels', () => {
     const failing = { rpc: () => Promise.reject(new Error('offline')) } as unknown as SupabaseClient;
     expect(await openDuel(failing, ID, true)).toBeNull();
     expect(await startDuelTurn(failing, ID)).toBeNull();
+  });
+
+  it('puts the viewer first in a result, whichever side they are', () => {
+    const [mine, theirs] = duelColumns(view({ winner: 'them' }));
+    expect(mine).toMatchObject({ who: 'me', person: { name: null, avatar: 'u2/a.webp' }, won: false });
+    expect(theirs).toMatchObject({ who: 'them', person: { name: 'Ann_A' }, won: true });
+    expect(duelColumns(view({ me: 'creator', winner: 'me' }))[0]).toMatchObject({ person: { name: 'Ann_A' }, won: true });
+  });
+
+  it('offers a rematch only to the players of a finished duel', () => {
+    expect(canRematch(view({ status: 'done' }))).toBe(true);
+    expect(canRematch(view({ status: 'expired' }))).toBe(true);
+    expect(canRematch(view({ status: 'ready' }))).toBe(false);
+    expect(canRematch(view({ status: 'done', me: null }))).toBe(false);
+    expect(canRematch(view({ status: 'expired', opponent: null }))).toBe(false);
+  });
+
+  it('makes a rematch, or says it can’t', async () => {
+    const reply = (data: unknown, error: unknown = null) => ({ rpc: async () => ({ data, error }) }) as unknown as SupabaseClient;
+    expect(await rematchDuel(reply(ID), ID)).toBe(ID);
+    expect(await rematchDuel(reply(null, { message: 'no' }), ID)).toBeNull();
   });
 });

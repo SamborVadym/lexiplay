@@ -6,7 +6,7 @@ export const privacy = {
   'privacy.title': 'Privacy',
   'privacy.intro': 'Lexiplay keeps only what it needs to show your progress and the leaderboards. Here is all of it, in plain words.',
   'privacy.saved.title': 'What your account keeps',
-  'privacy.saved.text': 'Your email (to sign in), your name, nickname, photo, English level, interface language and role, your settings, your saved words, and every finished round and typing test: when you played, the words you found, your speed and accuracy. Your word collection (every word you have found, when first and how often) is made from these rounds.',
+  'privacy.saved.text': 'Your email (to sign in), your name, nickname, photo, English level, interface language and role, your settings, your saved words, and every finished round and typing test: when you played, the words you found, your speed and accuracy. Your word collection (every word you have found, when first and how often) is made from these rounds. For duels: who challenged whom and when, and your turn; the other player sees your name, photo, score and words once you have both played.',
   'privacy.public.title': 'What other players see',
   'privacy.public.text': 'On leaderboards and public pages: your nickname (or first name if you have no nickname), your photo and your scores. You can hide yourself from leaderboards on your profile page.',
   'privacy.never.title': 'What is never shown',

@@ -1,0 +1,40 @@
+import type { DuelRecord, DuelRecordItem } from '../types/duelRecord';
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const count = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null);
+const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+
+const STATUSES: readonly DuelRecordItem['status'][] = ['open', 'ready', 'done', 'expired'];
+const OUTCOMES: readonly NonNullable<DuelRecordItem['outcome']>[] = ['won', 'lost', 'draw'];
+
+const parseItem = (raw: unknown): DuelRecordItem | null => {
+  if (!isRecord(raw)) return null;
+  const id = text(raw['id']);
+  const at = text(raw['at']);
+  const status = STATUSES.find((value) => value === raw['status']);
+  if (!id || !at || !status) return null;
+  const opponent = raw['opponent'];
+  return {
+    id,
+    at,
+    opponent: isRecord(opponent) ? { name: text(opponent['name']), avatar: text(opponent['avatar']) } : null,
+    status,
+    outcome: OUTCOMES.find((value) => value === raw['outcome']) ?? null,
+    mine: count(raw['mine']),
+    theirs: count(raw['theirs']),
+  };
+};
+
+/** `my_duel_record()`'s answer; null when it isn't one. Unreadable duels are left out. */
+export const parseDuelRecord = (raw: unknown): DuelRecord | null => {
+  if (!isRecord(raw)) return null;
+  const won = count(raw['won']);
+  const lost = count(raw['lost']);
+  const drawn = count(raw['drawn']);
+  if (won === null || lost === null || drawn === null || !Array.isArray(raw['recent'])) return null;
+  const recent = raw['recent'].map(parseItem).filter((item): item is DuelRecordItem => item !== null);
+  return { won, lost, drawn, recent };
+};
+
+/** Where a duel of the record opens (Word Builder's duel page). */
+export const duelRecordPath = (id: string): string => `/word-builder/duel/${id}`;

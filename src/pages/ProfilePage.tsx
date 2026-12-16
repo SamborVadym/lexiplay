@@ -2,6 +2,7 @@ import { Navigate } from 'react-router';
 import { BackButton } from '../components/BackButton';
 import { AccountSection } from '../components/profile/AccountSection';
 import { DataSection } from '../components/profile/DataSection';
+import { DuelsSection } from '../components/profile/DuelsSection';
 import { IdentitySection } from '../components/profile/IdentitySection';
 import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection } from '../components/profile/PhotoSection';
@@ -46,6 +47,7 @@ export const ProfilePage = () => {
       {/* The form starts from the saved values, so it waits until the profile has been read. */}
       {profileLoaded && <IdentitySection />}
       <StatsSection />
+      <DuelsSection />
       <LearningSection />
       {profileLoaded && <RoleSection />}
       <AccountSection client={client} account={account} />

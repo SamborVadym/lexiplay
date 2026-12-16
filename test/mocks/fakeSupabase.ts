@@ -52,7 +52,8 @@ export const fakeSupabase = ({
   /** A read of a table: awaitable as it is, or after `order` and `limit`, like the real query builder. */
   const read = (table: string) => {
     const result = async (): Promise<Result> => ({ data: [...rowsOf(table)], error: null });
-    const query = { order: () => query, limit: result, then: (resolve: (value: Result) => void) => void result().then(resolve) };
+    const range = async (from: number, to: number): Promise<Result> => ({ data: rowsOf(table).slice(from, to + 1), error: null });
+    const query = { order: () => query, limit: result, range, then: (resolve: (value: Result) => void) => void result().then(resolve) };
     return query;
   };
 
@@ -87,6 +88,7 @@ export const fakeSupabase = ({
     getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/avatars/${path}` } }),
     upload: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     remove: jest.fn(async (): Promise<Result> => ({ data: [], error: null })),
+    list: jest.fn(async (): Promise<Result> => ({ data: [], error: null })),
   };
   const storage = { from: jest.fn(() => bucket) };
 

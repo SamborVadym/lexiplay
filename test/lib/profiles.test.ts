@@ -12,6 +12,7 @@ describe('profiles', () => {
       avatarPath: null,
       identity: { firstName: null, lastName: null, nickname: null },
       preferences: null,
+      showOnLeaderboards: true,
       // No role column in this row (its migration not run): counted as a student, never asked.
       role: 'student',
     });

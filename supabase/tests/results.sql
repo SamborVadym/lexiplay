@@ -71,3 +71,18 @@ insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 insert into public.typing_tests (played_at, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred) values (now() - interval '2 days', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97, true), (now() - interval '30 days', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97, true), (now() + interval '3 days', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97, true);
 select round(extract(epoch from now() - played_at) / 86400) as days_ago from public.typing_tests order by 1
+-- case: the profile's totals and records count every result
+alter table public.word_builder_rounds disable trigger user;
+alter table public.typing_tests disable trigger user;
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+insert into public.word_builder_rounds (user_id, client_id, duration_minutes, min_word_length, big_word, found_words, played_at)
+values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 3, 3, 'trouble', array['rot','tub','blue'], now() - interval '3 hours'),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 3, 3, 'trouble', array['rot'], now() - interval '2 hours'),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 1, 3, 'trouble', array['rot','tub'], now() - interval '1 hours'),
+       ('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 3, 3, 'trouble', array['rot','tub','blue','tube'], now());
+insert into public.typing_tests (user_id, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy)
+values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragraphs', false, 70, 72, 98),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragraphs', false, 85, 86, 99),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 30, 'paragraphs', false, 60, 61, 97);
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.my_totals() as totals

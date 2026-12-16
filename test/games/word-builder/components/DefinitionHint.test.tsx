@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { useRoundsStore } from '../../../../src/games/word-builder/store/roundsStore';
 import userEvent from '@testing-library/user-event';
 import { LearnerContext } from '../../../../src/games/word-builder/hooks/useLearner';
 import { AllWordsList } from '../../../../src/games/word-builder/components/AllWordsList';
@@ -137,6 +138,7 @@ describe('where the definition hint appears', () => {
 
 describe('DefinitionHint for a low level', () => {
   it('shows the Ukrainian translation and says so', async () => {
+    useRoundsStore.getState().keep({ bigWord: 'seeded', answers: [], translations: { kitchen: 'кухня' } });
     const user = userEvent.setup();
     render(
       <LearnerContext value="beginner">

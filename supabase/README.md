@@ -44,9 +44,17 @@ blank in the prompt) and run it; the table's checks reject a bad row. A question
 `update public.grammar_questions set active = false where id = '…'`.
 
 `seed/words.sql` loads Word Builder's words (dictionary, big words, Ukrainian translations) and works out every big
-word's answers. It is **generated**: after `npm run build:words` run `npm run build:words-sql`, then run the file in the
-SQL Editor (after the `words` migration). Running it again updates the words and removes ones no longer in the game.
+word's answers. It is now the **only copy** of the Ukrainian translations (the game reads them from the database), so edit the file
+itself and run it in the SQL Editor (after the `words` migration). Running it again updates the words and removes ones no
+longer in the game.
 
 ## Auth settings to keep in step with the app
 
 - Authentication → Providers → Email → **Minimum password length: 8**, and **Password requirements: letters and digits**. The app asks for the same (`src/utils/credentials.ts`), but only this setting stops a client that skips the app.
+
+## Extra words and the round check
+
+`seed/extra_words.sql` loads the "extra words" (real words that fit inside a big word but are not in the game's list;
+the online dictionary may confirm only these). Run it after the `extra_words_and_round_check` migration and the words
+seed. The migration also adds a check on saved Word Builder rounds: every found word must be an answer of the round's
+big word, or an extra word that fits its letters.

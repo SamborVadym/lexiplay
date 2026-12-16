@@ -1,4 +1,4 @@
-import { BIG_WORDS, checkWordOnlineIfKnown, loadDictionary, warmLazyChunks } from '../../../../src/games/word-builder/data/words';
+import { BIG_WORDS, checkWordOnlineIfKnown, loadDictionary } from '../../../../src/games/word-builder/data/words';
 import { isPlainInflection } from '../../../../src/games/word-builder/utils/inflections';
 import { canBuild } from '../../../../src/games/word-builder/utils/letters';
 
@@ -70,14 +70,15 @@ describe('checkWordOnlineIfKnown', () => {
   it('never accepts acronyms or names via the web service, even if it answers 200', async () => {
     const fetchMock = jest.fn(() => Promise.resolve({ status: 200 } as Response));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
+    expect(await checkWordOnlineIfKnown('nato', () => Promise.resolve(false))).toBe('missing');
     expect(await checkWordOnlineIfKnown('nato')).toBe('missing');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('asks the web service about a real word missing from the common list', async () => {
+  it('asks the web service about an extra word', async () => {
     const fetchMock = jest.fn(() => Promise.resolve({ status: 200 } as Response));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
-    expect(await checkWordOnlineIfKnown('potion')).toBe('found');
+    expect(await checkWordOnlineIfKnown('potion', (word) => Promise.resolve(word === 'potion'))).toBe('found');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -85,15 +86,10 @@ describe('checkWordOnlineIfKnown', () => {
 describe('loading the lazy chunks', () => {
   afterEach(() => {
     jest.dontMock('../../../../src/games/word-builder/data/valid-words.json');
-    jest.dontMock('../../../../src/games/word-builder/data/extra-words.json');
   });
 
   it('shares one download between callers', async () => {
     expect(loadDictionary()).toBe(loadDictionary());
-  });
-
-  it('warms the chunks that are otherwise loaded on demand', async () => {
-    await expect(warmLazyChunks()).resolves.toHaveLength(3);
   });
 
   it('tries the dictionary again after a failed download', async () => {
@@ -107,21 +103,6 @@ describe('loading the lazy chunks', () => {
       await expect(load()).rejects.toThrow('chunk failed');
       broken = false;
       expect((await load()).has('tea')).toBe(true);
-    });
-  });
-
-  it('tries the extra words again after a failed download', async () => {
-    await jest.isolateModulesAsync(async () => {
-      let broken = true;
-      jest.doMock('../../../../src/games/word-builder/data/extra-words.json', () => {
-        if (broken) throw new Error('chunk failed');
-        return { __esModule: true, default: ['potion'] };
-      });
-      const { checkWordOnlineIfKnown: check } = await import('../../../../src/games/word-builder/data/words');
-      globalThis.fetch = jest.fn(() => Promise.resolve({ status: 200 } as Response)) as unknown as typeof fetch;
-      await expect(check('potion')).rejects.toThrow('chunk failed');
-      broken = false;
-      expect(await check('potion')).toBe('found');
     });
   });
 });

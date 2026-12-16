@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { useRoundsStore } from '../../../src/games/word-builder/store/roundsStore';
 import userEvent from '@testing-library/user-event';
 import { WordBuilder } from '../../../src/games/word-builder/WordBuilder';
 import { LanguageContext } from '../../../src/hooks/useI18n';
@@ -259,6 +260,7 @@ describe('WordBuilder translation note', () => {
   it('shows the translation of an accepted word at a low level only', async () => {
     jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
     useAppStore.getState().setLevel('beginner');
+    useRoundsStore.getState().keep({ bigWord: 'seeded', answers: [], translations: { rare: 'рідкісний' } });
     const user = userEvent.setup();
     render(<WordBuilder />);
     await user.click(await screen.findByRole('button', { name: 'Start' }));

@@ -15,12 +15,15 @@ const titleKey = (disabled: boolean, open: boolean) => {
 
 export const MyWordsButton = ({ count, disabled, open = false, onClick }: Props) => {
   const { t } = useI18n();
+  // Nothing saved yet: there is nothing to open, so the button stays hidden until the first word is saved.
+  if (count === 0 && !open) return null;
+  const title = t(titleKey(disabled, open));
   return (
     <button
       type="button"
-      aria-label={t('myWords.button')}
+      aria-label={title}
       aria-pressed={open}
-      title={t(titleKey(disabled, open))}
+      title={title}
       disabled={disabled}
       onClick={onClick}
       className={`btn btn-icon absolute top-[max(1rem,env(safe-area-inset-top))] left-[max(1rem,env(safe-area-inset-left))] flex items-center gap-1.5 p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}

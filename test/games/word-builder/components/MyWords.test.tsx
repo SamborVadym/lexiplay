@@ -15,25 +15,34 @@ const store = (words: string[], overrides: Partial<SavedWords> = {}): SavedWords
 });
 
 describe('MyWordsButton', () => {
-  it('shows how many words are saved and opens the page', async () => {
+  const OPEN = 'Open the words you saved, to revise them';
+
+  it('shows how many words are saved, says what it does and opens the page', async () => {
     const onClick = jest.fn();
     render(<MyWordsButton count={3} disabled={false} onClick={onClick} />);
     expect(screen.getByTestId('saved-count')).toHaveTextContent('3');
-    await userEvent.click(screen.getByRole('button', { name: 'My words' }));
+    expect(screen.getByRole('button', { name: OPEN })).toHaveAttribute('title', OPEN);
+    await userEvent.click(screen.getByRole('button', { name: OPEN }));
     expect(onClick).toHaveBeenCalled();
   });
 
-  it('has no badge for an empty list, says when it is open and when it is disabled', () => {
-    const { rerender } = render(<MyWordsButton count={0} disabled={false} open onClick={jest.fn()} />);
-    const button = screen.getByRole('button', { name: 'My words' });
-    expect(screen.queryByTestId('saved-count')).not.toBeInTheDocument();
+  it('is hidden while nothing is saved, unless the page is open', () => {
+    const { rerender } = render(<MyWordsButton count={0} disabled={false} onClick={jest.fn()} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    rerender(<MyWordsButton count={0} disabled={false} open onClick={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'Close your saved words' })).toBeInTheDocument();
+  });
+
+  it('says when it is open and when it is disabled', () => {
+    const { rerender } = render(<MyWordsButton count={2} disabled={false} open onClick={jest.fn()} />);
+    const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-pressed', 'true');
-    expect(button).toHaveAttribute('title', 'Close my words');
-    rerender(<MyWordsButton count={0} disabled onClick={jest.fn()} />);
+    expect(button).toHaveAttribute('title', 'Close your saved words');
+    rerender(<MyWordsButton count={2} disabled onClick={jest.fn()} />);
     expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('title', 'Finish the round to open your words');
-    rerender(<MyWordsButton count={0} disabled={false} onClick={jest.fn()} />);
-    expect(button).toHaveAttribute('title', 'My words');
+    expect(button).toHaveAttribute('title', 'Finish the round to open your saved words');
+    rerender(<MyWordsButton count={2} disabled={false} onClick={jest.fn()} />);
+    expect(button).toHaveAttribute('title', OPEN);
   });
 });
 

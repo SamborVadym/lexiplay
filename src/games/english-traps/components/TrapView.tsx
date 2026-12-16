@@ -1,0 +1,69 @@
+import { useI18n } from '../hooks/useI18n';
+import type { PresentedTrap } from '../types/traps';
+
+type Props = {
+  presented: PresentedTrap;
+  step: number;
+  total: number;
+  picked: number | null;
+  isLast: boolean;
+  onPick: (index: number) => void;
+  onNext: () => void;
+};
+
+const optionClass = (index: number, picked: number | null, correct: number): string => {
+  const base = 'w-full rounded-xl border px-4 py-3 text-left transition-colors ';
+  if (picked === null) return `${base}border-slate-600 bg-slate-800 text-slate-100 hover:border-rose-400`;
+  if (index === correct) return `${base}border-emerald-400 bg-emerald-400/15 text-emerald-300`;
+  if (index === picked) return `${base}border-rose-400 bg-rose-400/15 text-rose-300`;
+  return `${base}border-slate-700 bg-slate-800 text-slate-500`;
+};
+
+/** One trap: the sentence, four options, then the explanation and an example. */
+export const TrapView = ({ presented, step, total, picked, isLast, onPick, onNext }: Props) => {
+  const { t } = useI18n();
+  const { options, correct, trap } = presented;
+  const answered = picked !== null;
+  return (
+    <section className="flex flex-col gap-5">
+      <p className="text-sm uppercase tracking-wide text-slate-500">
+        {t('trap.progress', { current: step + 1, total })} · {t(`topic.${trap.topic}`)}
+      </p>
+      <h2 lang="en" className="text-2xl font-bold text-slate-100">
+        {trap.prompt}
+      </h2>
+      <fieldset lang="en" className="flex flex-col gap-3">
+        <legend className="sr-only">{t('trap.options')}</legend>
+        {options.map((option, index) => (
+          <button
+            key={option}
+            type="button"
+            disabled={answered}
+            aria-pressed={picked === index}
+            onClick={() => onPick(index)}
+            className={optionClass(index, picked, correct)}
+          >
+            {option}
+          </button>
+        ))}
+      </fieldset>
+      {answered && (
+        <output className="flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800 p-4">
+          <p className={picked === correct ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400'}>
+            {picked === correct ? t('trap.correct') : t('trap.wrong', { answer: options[correct] ?? '' })}
+          </p>
+          <p lang="uk" className="text-slate-300">
+            {trap.explanationUk}
+          </p>
+          <p className="text-slate-400">
+            <span className="font-semibold text-slate-200">{t('trap.example')}: </span>
+            <q lang="en">{trap.example}</q>
+          </p>
+          <button type="button" onClick={onNext} className="btn btn-primary self-start rounded-xl px-5 py-2.5 font-semibold">
+            {isLast ? t('trap.finish') : t('trap.next')}
+          </button>
+        </output>
+      )}
+    </section>
+  );
+};

@@ -1,0 +1,61 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { EnglishTraps } from '../../../src/games/english-traps/EnglishTraps';
+import { FALLBACK_TRAPS } from '../../../src/games/english-traps/data/fallbackTraps';
+import type { Trap } from '../../../src/games/english-traps/types/traps';
+import { LanguageContext } from '../../../src/hooks/useI18n';
+
+const renderGame = (language: 'en' | 'uk' = 'en') =>
+  render(
+    <LanguageContext value={language}>
+      <EnglishTraps />
+    </LanguageContext>,
+  );
+
+const current = () => FALLBACK_TRAPS.find((item) => item.prompt === screen.getByRole('heading', { level: 2 }).textContent) as Trap;
+const answer = (right: boolean) => {
+  const trap = current();
+  fireEvent.click(screen.getByRole('button', { name: trap.options[right ? trap.correctIndex : (trap.correctIndex + 1) % 4] as string }));
+};
+
+describe('English Traps', () => {
+  it('plays ten traps with an explanation and example after each, then the results', async () => {
+    renderGame();
+    expect(screen.getByRole('heading', { name: 'English Traps' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await screen.findByRole('heading', { level: 2 });
+    expect(screen.getByText(/^Trap 1 of 10 · /)).toBeInTheDocument();
+
+    const first = current();
+    answer(false);
+    expect(screen.getByText(`Caught! The right answer is: ${first.options[first.correctIndex]}`)).toBeInTheDocument();
+    expect(screen.getByText(first.explanationUk)).toBeInTheDocument();
+    expect(screen.getByText(first.example)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next trap' }));
+
+    for (let step = 2; step <= 10; step += 1) {
+      answer(true);
+      expect(screen.getByText('Correct!')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: step === 10 ? 'See the results' : 'Next trap' }));
+    }
+
+    expect(screen.getByTestId('traps-score')).toHaveTextContent('9 of 10 right');
+    const review = screen.getByRole('heading', { name: 'Review these' }).parentElement as HTMLElement;
+    expect(within(review).getByText(first.prompt)).toBeInTheDocument();
+    expect(within(review).getByText(`Right answer: ${first.options[first.correctIndex]}`)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'By kind of trap' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(await screen.findByText(/^Trap 1 of 10 · /)).toBeInTheDocument();
+  });
+
+  it('speaks Ukrainian, and praises a perfect round', async () => {
+    renderGame('uk');
+    fireEvent.click(screen.getByRole('button', { name: 'Почати' }));
+    await screen.findByRole('heading', { level: 2 });
+    for (let step = 1; step <= 10; step += 1) {
+      answer(true);
+      fireEvent.click(screen.getByRole('button', { name: step === 10 ? 'Подивитися результати' : 'Наступна пастка' }));
+    }
+    expect(screen.getByText('Жодна пастка тебе не впіймала. Чудово!')).toBeInTheDocument();
+  });
+});

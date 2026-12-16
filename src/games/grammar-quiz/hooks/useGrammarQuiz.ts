@@ -4,7 +4,7 @@ import { useAppStore } from '../../../store/appStore';
 import { loadQuestions } from '../lib/questions';
 import { explanationLanguage, quizLevelFor } from '../utils/levels';
 import { initialQuizState, isFinished, makeAttempt, presentQuestion, QUESTION_COUNT, reduceQuiz, summarize } from '../utils/quiz';
-import { toSeed } from '../utils/random';
+import { toSeed } from '../../../utils/seededRandom';
 
 /** The quiz's state and actions: questions for the profile's level (from the database, or the bundled set), one answer per question, a summary at the end. */
 export const useGrammarQuiz = () => {

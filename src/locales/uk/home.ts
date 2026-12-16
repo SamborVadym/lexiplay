@@ -24,6 +24,9 @@ export const home = {
   'game.grammar-quiz.title': 'English Grammar Quiz',
   'game.grammar-quiz.description':
     'Десять запитань з англійської граматики для твого рівня. Обирай правильну відповідь і дізнавайся правило.',
+  'game.english-traps.title': 'English Traps',
+  'game.english-traps.description':
+    'Хибні друзі перекладача, дослівний переклад та інші пастки англійської. Десять коротких запитань, кожне з поясненням.',
   'homeStats.title': 'Lexiplay у цифрах',
   'homeStats.more': 'Уся статистика й рейтинги →',
   'daily.streak': 'Днів поспіль: {count}',

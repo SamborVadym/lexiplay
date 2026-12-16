@@ -1,4 +1,4 @@
-import { createRandom, MAX_SEED, shuffle, toSeed } from '../../../../src/games/grammar-quiz/utils/random';
+import { createRandom, MAX_SEED, shuffle, toSeed } from '../../src/utils/seededRandom';
 
 describe('random', () => {
   it('gives the same sequence for the same seed and stays in [0, 1)', () => {

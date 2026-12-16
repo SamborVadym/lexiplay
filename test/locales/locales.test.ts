@@ -1,10 +1,12 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { en as shellEn } from '../../src/locales/en/app';
+import { englishTraps as englishTrapsEn } from '../../src/locales/en/english-traps';
 import { grammarQuiz as grammarQuizEn } from '../../src/locales/en/grammar-quiz';
 import { typingSpeedTest as typingSpeedTestEn } from '../../src/locales/en/typing-speed-test';
 import { wordBuilder as wordBuilderEn } from '../../src/locales/en/word-builder';
 import { uk as shellUk } from '../../src/locales/uk/app';
+import { englishTraps as englishTrapsUk } from '../../src/locales/uk/english-traps';
 import { grammarQuiz as grammarQuizUk } from '../../src/locales/uk/grammar-quiz';
 import { typingSpeedTest as typingSpeedTestUk } from '../../src/locales/uk/typing-speed-test';
 import { wordBuilder as wordBuilderUk } from '../../src/locales/uk/word-builder';
@@ -18,6 +20,7 @@ const CATALOGS: readonly (readonly [string, Catalog, Catalog])[] = [
   ['word-builder', wordBuilderEn, wordBuilderUk],
   ['typing-speed-test', typingSpeedTestEn, typingSpeedTestUk],
   ['grammar-quiz', grammarQuizEn, grammarQuizUk],
+  ['english-traps', englishTrapsEn, englishTrapsUk],
 ];
 
 const texts = (message: Message): string[] => (typeof message === 'string' ? [message] : Object.values(message));

@@ -79,7 +79,7 @@ describe('useGame: the daily challenge, checked by the database', () => {
     const { result } = setup(source(null));
     act(() => result.current.startDaily());
     await waitFor(() => expect(result.current.phase).toBe('playing'));
-    expect(result.current).toMatchObject({ bigWord: 'teacher', checked: false, minLength: 5, dailyDate: '2026-12-16' });
+    expect(result.current).toMatchObject({ bigWord: 'teacher', checked: false, minLength: 3, minutes: 3, dailyDate: '2026-12-16' });
   });
 
   it('keeps normal rounds as they are', () => {

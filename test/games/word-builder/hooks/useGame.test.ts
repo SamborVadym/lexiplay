@@ -142,6 +142,15 @@ describe('useGame', () => {
     expect(result.current.daily).toBe(false);
   });
 
+  it('plays the daily word by the same rules for everyone, whatever the player’s settings', () => {
+    const { result } = renderHook(() => useGame({ ...options, durationSeconds: 60, minLength: 5 }));
+    act(() => result.current.startDaily());
+    expect(result.current).toMatchObject({ minLength: 3, minutes: 3, remaining: 180 });
+    act(() => result.current.reset());
+    act(() => result.current.start());
+    expect(result.current).toMatchObject({ minLength: 5, minutes: 1, remaining: 60 });
+  });
+
   it('keeps the day the daily round was started on', () => {
     let current = new Date(2026, 11, 14, 23, 59);
     const { result } = renderHook(() => useGame({ ...options, now: () => current }));

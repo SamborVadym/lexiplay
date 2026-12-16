@@ -71,7 +71,9 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 
 - Signed in with Supabase, "Daily word" is the daily challenge: a checked round (`start_daily`, `submit_word`, `finish_session` in `supabase/migrations/20261216130000_checked_rounds.sql`). The database keeps the clock (3 minutes, words from 3 letters, whatever the player's settings), checks every word, and writes the round itself (`mode = 'daily'`); the browser never sends it. The answers come only with `finish_session`.
 - The day is Kyiv's. Only the first attempt of the day counts (for the board and the daily streak); later ones are practice. A reload resumes the running attempt.
-- Signed out, offline, or when the challenge can't start, "Daily word" is the plain daily round as before (uncounted on the daily board). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
+- Signed out, offline, or when the challenge can't start, "Daily word" is the plain daily round as before (uncounted on the daily board).
+- The daily word always uses the fixed rules (`DAILY_DURATION_SECONDS`, `DAILY_MIN_LENGTH`: 3 minutes, from 3 letters), signed in or not; the player's round length and shortest-word settings apply only to other rounds. The English level only changes the hints (translations), never the scoring.
+- "Play today's challenge" buttons link to `/word-builder?play=daily`, which starts the daily word at once (`useAutoStartDaily`, then the `play` parameter is dropped from the address). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
 
 ## Word collection
 

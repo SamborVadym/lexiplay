@@ -3,6 +3,11 @@ import { useTranslationFirst } from '../hooks/useLearner';
 import { useMissedDefinitions } from '../hooks/useMissedDefinitions';
 import { definitionLine } from '../utils/missed';
 import { useI18n } from '../hooks/useI18n';
+import { useMyWordsTab } from '../hooks/useMyWordsTab';
+import type { MyWordsTab } from '../hooks/useMyWordsTab';
+import { CollectionView } from './CollectionView';
+
+const TABS: readonly MyWordsTab[] = ['saved', 'collection'];
 
 type Props = { onBack: () => void };
 
@@ -10,10 +15,29 @@ export const MyWordsScreen = ({ onBack }: Props) => {
   const { t } = useI18n();
   const { words, remove } = useSavedWords();
   const translations = useMissedDefinitions(words, useTranslationFirst());
+  const { tabs, tab, setTab } = useMyWordsTab();
   return (
     <section className="flex w-full max-w-md flex-col gap-4 text-left">
       <h2 className="text-2xl font-semibold text-slate-100">{t('myWords.title')}</h2>
-      {words.length === 0 ? (
+      {tabs && (
+        <fieldset className="flex gap-2">
+          <legend className="sr-only">{t('collection.tabs')}</legend>
+          {TABS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={tab === name}
+              onClick={() => setTab(name)}
+              className={`rounded-full px-4 py-1 text-sm font-bold ${tab === name ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              {t(`collection.tab.${name}`)}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {tab === 'collection' ? (
+        <CollectionView />
+      ) : words.length === 0 ? (
         <p className="text-slate-400">
           {t('myWords.empty')}
         </p>
@@ -37,7 +61,7 @@ export const MyWordsScreen = ({ onBack }: Props) => {
           ))}
         </ul>
       )}
-      <p className="text-sm text-slate-400">{t('myWords.note')}</p>
+      {tab === 'saved' && <p className="text-sm text-slate-400">{t('myWords.note')}</p>}
       <button type="button" onClick={onBack} className="btn btn-primary self-start rounded-xl px-6 py-2">
         {t('settings.back')}
       </button>

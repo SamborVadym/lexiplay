@@ -8,6 +8,8 @@ export type DataExport = {
   savedWords: unknown[];
   /** Daily challenge attempts: the words typed in each and when. */
   challengeSessions: unknown[];
+  /** Every word found in Word Builder: when first, and how often. */
+  collectedWords: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

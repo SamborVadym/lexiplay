@@ -25,6 +25,8 @@ type Props = {
   daily?: DailyStatus | null;
   /** The daily challenge: its number and whether this attempt counts on the daily board. */
   challenge?: ChallengeOutcome | null;
+  /** How many of the round's words are new to the collection (signed in). */
+  newWords?: number | null;
   /** Where a counted challenge attempt landed on the day's board. */
   place?: ChallengePlace | null;
   /** The player pressed "End game" before the time ran out. */
@@ -45,6 +47,7 @@ export const ResultsScreen = ({
   daily = null,
   challenge = null,
   place = null,
+  newWords = null,
   endedEarly = false,
   stats,
   showAll,
@@ -86,6 +89,11 @@ export const ResultsScreen = ({
       <p className="text-5xl font-bold text-emerald-400" data-testid="score">
         {words.length}
       </p>
+      {newWords !== null && newWords > 0 && (
+        <p className="font-bold text-fuchsia-300" data-testid="new-words">
+          {t('results.newWords', { count: newWords })}
+        </p>
+      )}
       <p className="text-slate-300">
         {t('results.foundOf', { count: words.length, total: totalWords(possible, words) })}
       </p>

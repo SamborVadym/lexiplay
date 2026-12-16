@@ -31,14 +31,15 @@ const ownProfile = async (client: SupabaseClient, userId: string): Promise<Recor
 
 /** All of the person's data in one object, for "Download my data"; null when any part can't be read. */
 export const exportData = async (client: SupabaseClient, account: Account, now = new Date()): Promise<DataExport | null> => {
-  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions] = await Promise.all([
+  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords] = await Promise.all([
     ownProfile(client, account.id),
     ownRows(client, 'word_builder_rounds', 'played_at'),
     ownRows(client, 'typing_tests', 'played_at'),
     ownRows(client, 'saved_words', 'saved_at'),
     ownRows(client, 'challenge_sessions', 'started_at'),
+    ownRows(client, 'collected_words', 'first_found_at'),
   ]);
-  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions) return null;
+  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords) return null;
   return {
     exportedAt: now.toISOString(),
     email: account.email,
@@ -47,6 +48,7 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     typingTests,
     savedWords,
     challengeSessions,
+    collectedWords,
   };
 };
 

@@ -145,6 +145,8 @@ describe('ResultsScreen', () => {
       <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: 4, counted: true, day: '2026-12-19' }} place={{ place: 2, total: 7 }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
     );
     expect(screen.getByTestId('challenge-place')).toHaveTextContent('You are #2 of 7 today!');
+    rerender(<ResultsScreen bigWord="teacher" words={['tea']} possible={possible} newWords={3} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.getByTestId('new-words')).toHaveTextContent('+3 new words in your collection');
   });
 
   describe('Share', () => {

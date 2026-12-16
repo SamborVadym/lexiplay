@@ -135,3 +135,30 @@ select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222'
 select public.join_duel((select id from duel));
 insert into seen select 3, public.my_duel_record() -> 'recent' -> 0;
 select n, item ->> 'status' as status, item ->> 'my_turn' as my_turn from seen order by n
+-- case: all duels a page at a time, filtered, with the totals and the duels waiting for your move
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Bob_B' where id = '22222222-2222-2222-2222-222222222222';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table made on commit drop as select n, public.create_duel() as id from generate_series(1, 3) n;
+-- The first one is decided: both played, nobody found a word (a draw); the second waits for Bob, the third for anyone.
+select public.finish_session((public.start_duel_turn((select id from made where n = 1)) ->> 'session')::uuid);
+select public.finish_session((public.start_duel_turn((select id from made where n = 2)) ->> 'session')::uuid);
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from made where n = 1));
+select public.finish_session((public.start_duel_turn((select id from made where n = 1)) ->> 'session')::uuid);
+select public.join_duel((select id from made where n = 2));
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.my_duels('all', 2, 0) - 'items' as totals,
+  jsonb_array_length(public.my_duels('all', 2, 0) -> 'items') as first_page,
+  jsonb_array_length(public.my_duels('all', 2, 2) -> 'items') as second_page,
+  public.my_duels('waiting') ->> 'total' as waiting,
+  public.my_duels('finished') -> 'items' -> 0 ->> 'outcome' as finished,
+  public.my_duels('finished') -> 'items' -> 0 -> 'opponent' ->> 'name' as opponent
+-- case: FAIL an unknown filter
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.my_duels('mine')
+-- case: FAIL a signed-out visitor lists duels
+set local role anon;
+select public.my_duels()

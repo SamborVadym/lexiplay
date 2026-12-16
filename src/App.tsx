@@ -14,6 +14,7 @@ import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { StatsPage } from './pages/StatsPage';
+import { DuelsPage } from './pages/DuelsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import type { AuthLanding } from './types/auth';
 
@@ -44,6 +45,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
             <Route path="profile" element={<ProfilePage />} />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="stats" element={<StatsPage />} />
+            <Route path="duels" element={<DuelsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

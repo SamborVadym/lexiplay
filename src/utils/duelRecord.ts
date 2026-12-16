@@ -1,4 +1,10 @@
-import type { DuelItemState, DuelRecord, DuelRecordItem } from '../types/duelRecord';
+import type { DuelFilter, DuelItemState, DuelRecord, DuelRecordItem } from '../types/duelRecord';
+
+/** Duels on the "Your duels" card, and on a page of "All duels". */
+export const CARD_DUELS = 5;
+export const DUELS_PER_PAGE = 20;
+
+export const DUEL_FILTERS: readonly DuelFilter[] = ['all', 'waiting', 'finished'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const count = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null);
@@ -27,16 +33,21 @@ const parseItem = (raw: unknown): DuelRecordItem | null => {
   };
 };
 
-/** `my_duel_record()`'s answer; null when it isn't one. Unreadable duels are left out. */
+/** `my_duels()`'s answer; null when it isn't one. Unreadable duels are left out. */
 export const parseDuelRecord = (raw: unknown): DuelRecord | null => {
   if (!isRecord(raw)) return null;
   const won = count(raw['won']);
   const lost = count(raw['lost']);
   const drawn = count(raw['drawn']);
-  if (won === null || lost === null || drawn === null || !Array.isArray(raw['recent'])) return null;
-  const recent = raw['recent'].map(parseItem).filter((item): item is DuelRecordItem => item !== null);
-  return { won, lost, drawn, recent };
+  const yourMove = count(raw['your_move']);
+  const total = count(raw['total']);
+  if (won === null || lost === null || drawn === null || yourMove === null || total === null || !Array.isArray(raw['items'])) return null;
+  const items = raw['items'].map(parseItem).filter((item): item is DuelRecordItem => item !== null);
+  return { won, lost, drawn, yourMove, total, items };
 };
+
+/** How many pages a list of `total` duels takes (at least 1). */
+export const pageCount = (total: number, perPage: number = DUELS_PER_PAGE): number => Math.max(1, Math.ceil(total / perPage));
 
 /**
  * A duel's result, or what happens next: play first (your own new duel), your turn (the other player is waiting),
@@ -48,15 +59,6 @@ export const duelItemState = (item: DuelRecordItem): DuelItemState => {
   if (item.myTurn === null) return 'inProgress';
   if (item.myTurn !== 'done') return item.status === 'open' ? 'playFirst' : 'yourTurn';
   return item.status === 'open' ? 'waitingJoin' : 'waitingTurn';
-};
-
-const needsYou = (item: DuelRecordItem): boolean => ['playFirst', 'yourTurn'].includes(duelItemState(item));
-
-/** The duels worth a look now: the ones waiting for you first, then the latest others. */
-export const duelsToShow = (items: readonly DuelRecordItem[], limit: number): DuelRecordItem[] => {
-  // A duel that expired before anyone joined has nothing left to see.
-  const worth = items.filter((item) => item.status !== 'expired' || item.opponent !== null);
-  return [...worth.filter(needsYou), ...worth.filter((item) => !needsYou(item))].slice(0, limit);
 };
 
 /** Where a duel of the record opens (Word Builder's duel page). */

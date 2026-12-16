@@ -1,34 +1,23 @@
+import { Link } from 'react-router';
 import { useDuelRecord } from '../../hooks/useDuelRecord';
 import { useI18n } from '../../hooks/useI18n';
-import { DuelList } from '../DuelList';
+import { DuelTotals } from '../DuelTotals';
 import { ProfileSection } from './ProfileSection';
 
-/** Word Builder duels: won, lost and drawn, and the latest duels with their result. Hidden until it is read. */
+const QUERY = { filter: 'finished', limit: 1, offset: 0 } as const;
+
+/** Word Builder duels: won, lost and drawn, and a link to all of them. Hidden until it is read. */
 export const DuelsSection = () => {
-  const { t, language } = useI18n();
-  const { record, avatarOf } = useDuelRecord();
+  const { t } = useI18n();
+  const { record } = useDuelRecord(QUERY);
   if (!record) return null;
-  const totals = [
-    { label: t('duels.won'), value: record.won },
-    { label: t('duels.lost'), value: record.lost },
-    { label: t('duels.drawn'), value: record.drawn },
-  ];
   return (
     <ProfileSection title={t('duels.title')}>
       <div className="flex flex-col gap-4">
-        <dl className="grid grid-cols-3 gap-3">
-          {totals.map(({ label, value }) => (
-            <div key={label} className="flex flex-col-reverse rounded-2xl bg-slate-900 p-3">
-              <dt className="text-sm text-slate-400">{label}</dt>
-              <dd className="text-xl font-extrabold">{value.toLocaleString(language)}</dd>
-            </div>
-          ))}
-        </dl>
-        {record.recent.length === 0 ? (
-          <p className="text-slate-400">{t('duels.none')}</p>
-        ) : (
-          <DuelList items={record.recent} avatarOf={avatarOf} />
-        )}
+        <DuelTotals record={record} />
+        <Link to="/duels" className="font-bold text-amber-300 hover:underline">
+          {t('duels.all')}
+        </Link>
       </div>
     </ProfileSection>
   );

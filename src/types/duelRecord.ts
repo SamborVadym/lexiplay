@@ -15,5 +15,10 @@ export type DuelRecordItem = {
 /** What a duel in the list says: its result, or what happens next. */
 export type DuelItemState = 'won' | 'lost' | 'draw' | 'playFirst' | 'yourTurn' | 'waitingJoin' | 'waitingTurn' | 'inProgress' | 'expired';
 
-/** The player's duel record: decided duels counted, and the 10 most recent duels. */
-export type DuelRecord = { won: number; lost: number; drawn: number; recent: DuelRecordItem[] };
+/** Which duels a list shows: all, the undecided ones still running, or the decided ones. */
+export type DuelFilter = 'all' | 'waiting' | 'finished';
+
+/** One page of the player's duels (`my_duels`): the totals, how many wait for their move, and the page's duels. */
+export type DuelRecord = { won: number; lost: number; drawn: number; yourMove: number; total: number; items: DuelRecordItem[] };
+
+export type DuelQuery = { filter: DuelFilter; limit: number; offset: number };

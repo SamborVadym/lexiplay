@@ -156,6 +156,14 @@ describe('duels in Word Builder', () => {
     expect(await screen.findByRole('button', { name: 'Start your turn' })).toBeInTheDocument();
   });
 
+  it('makes a new duel at once when opened from a “Start a new duel” button', async () => {
+    signIn();
+    const { client, rpc } = clientWith({ create_duel: () => ID, join_duel: () => ({ ...DUEL, me: 'creator', status: 'open', opponent: null, mine: { turn: 'ready' } }) });
+    renderAt('/word-builder?play=duel', client);
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${ID}`));
+    expect(rpc.mock.calls.filter(([name]) => name === 'create_duel')).toHaveLength(1);
+  });
+
   it('starts today’s daily word at once when opened from a “Play today’s challenge” button', async () => {
     renderAt('/word-builder?play=daily', null);
     expect(await screen.findByRole('textbox', { name: 'Your word' })).toBeInTheDocument();

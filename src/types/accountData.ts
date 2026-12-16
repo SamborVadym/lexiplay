@@ -12,6 +12,10 @@ export type DataExport = {
   collectedWords: unknown[];
   /** Duels the person made or joined (their turns are in challengeSessions). */
   duels: unknown[];
+  /** Which league group the person was in each week. */
+  leagueWeeks: unknown[];
+  /** How each finished week ended: tier, place, points, moved up or down. */
+  leagueResults: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

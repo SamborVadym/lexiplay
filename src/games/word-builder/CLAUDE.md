@@ -73,7 +73,7 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - The day is Kyiv's. Only the first attempt of the day counts (for the board and the daily streak); later ones are practice. A reload resumes the running attempt.
 - Signed out, offline, or when the challenge can't start, "Daily word" is the plain daily round as before (uncounted on the daily board).
 - The daily word always uses the fixed rules (`DAILY_DURATION_SECONDS`, `DAILY_MIN_LENGTH`: 3 minutes, from 3 letters), signed in or not; the player's round length and shortest-word settings apply only to other rounds. The English level only changes the hints (translations), never the scoring.
-- "Play today's challenge" buttons link to `/word-builder?play=daily`, which starts the daily word at once (`useAutoStartDaily`, then the `play` parameter is dropped from the address). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
+- "Play today's challenge" buttons link to `/word-builder?play=daily`, which starts the daily word at once; a Word Builder leaderboard's button links to `/word-builder?play=round&minutes=3&min=3`, which starts one round by that board's rules without changing the player's saved settings (`parseLaunch`, `useLaunch`; the parameters are then dropped from the address). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
 
 ## Word collection
 

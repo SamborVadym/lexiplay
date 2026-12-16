@@ -160,4 +160,16 @@ describe('duels in Word Builder', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('3:00');
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
   });
+
+  it('starts one round by a leaderboard’s rules, keeping the player’s own settings', async () => {
+    const user = userEvent.setup();
+    renderAt('/word-builder?play=round&minutes=1&min=5', null);
+    expect(await screen.findByRole('timer')).toHaveTextContent('1:00');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
+    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+  });
 });

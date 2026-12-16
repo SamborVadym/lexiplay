@@ -72,7 +72,7 @@ describe('the Statistics page', () => {
     expect(within(words).getByText('Player')).toBeInTheDocument();
     expect(within(words).getByText('12 words')).toBeInTheDocument();
     expect(within(words).getByText('Sign in to see your place.')).toBeInTheDocument();
-    expect(within(words).getByRole('link', { name: 'Play to get on the board' })).toHaveAttribute('href', '/word-builder');
+    expect(within(words).getByRole('link', { name: 'Play to get on the board' })).toHaveAttribute('href', '/word-builder?play=round&minutes=3&min=3');
     expect(words.querySelector('img')).toHaveAttribute('src', 'https://cdn.test/avatars/u1/a.webp');
     expect(rpc).toHaveBeenCalledWith('leaderboard', { p_game: 'word-builder', p_period: 'all', p_a: 3, p_b: 3, p_limit: 10 });
 
@@ -103,7 +103,7 @@ describe('the Statistics page', () => {
     const typing = screen.getByRole('region', { name: 'Typing Speed Test: fastest speed' });
     expect(await within(typing).findByText('(you)')).toBeInTheDocument();
     expect(within(typing).getByText(/down 1 this week/)).toBeInTheDocument();
-    expect(within(typing).getByRole('link', { name: 'Keep your first place: play again' })).toHaveAttribute('href', '/typing-speed-test');
+    expect(within(typing).getByRole('link', { name: 'Keep your first place: play again' })).toHaveAttribute('href', '/typing-speed-test?seconds=60');
   });
 
   it('says when a signed-in player has no result, and when a board fails', async () => {

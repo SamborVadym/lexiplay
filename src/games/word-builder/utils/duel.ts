@@ -1,5 +1,5 @@
 import type { Translate } from '../types/i18n';
-import type { DuelPerson, DuelSide, DuelStatus, DuelView } from '../types/duel';
+import type { DuelColumn, DuelPerson, DuelSide, DuelStatus, DuelView } from '../types/duel';
 import type { ShareLink } from '../types/share';
 import { defaultTranslate } from './i18n';
 import { SHARE_URL } from './share';
@@ -58,8 +58,22 @@ export const parseDuel = (raw: unknown): DuelView | null => {
     theirs: parseSide(raw['theirs']),
     bigWord: text(raw['big_word']),
     winner: WINNERS.find((value) => value === raw['winner']) ?? null,
+    rematch: text(raw['rematch']),
   };
 };
+
+/** The viewer's column and the other player's, side by side, for a duel's result. */
+export const duelColumns = (duel: DuelView): [DuelColumn, DuelColumn] => {
+  const meCreator = duel.me !== 'opponent';
+  return [
+    { who: 'me', person: meCreator ? duel.creator : duel.opponent, side: duel.mine, won: duel.winner === 'me' },
+    { who: 'them', person: otherPlayer(duel), side: duel.theirs, won: duel.winner === 'them' },
+  ];
+};
+
+/** Whether the viewer can ask for a rematch: one of its two players, and the duel is over. */
+export const canRematch = (duel: DuelView): boolean =>
+  duel.me !== null && duel.opponent !== null && (duel.status === 'done' || duel.status === 'expired');
 
 /** The other player, as the viewer sees the duel. */
 export const otherPlayer = (duel: DuelView): DuelPerson | null => (duel.me === 'opponent' ? duel.creator : duel.opponent);

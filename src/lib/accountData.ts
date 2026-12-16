@@ -39,7 +39,7 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     ownRows(client, 'challenge_sessions', 'started_at'),
     ownRows(client, 'collected_words', 'first_found_at'),
     // A duel's word is readable only through its functions.
-    ownRows(client, 'duels', 'created_at', 'id, creator, opponent, created_at, joined_at'),
+    ownRows(client, 'duels', 'created_at', 'id, creator, opponent, created_at, joined_at, rematch_of'),
   ]);
   if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels) return null;
   return {

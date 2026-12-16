@@ -69,6 +69,54 @@ describe('useGame: the daily challenge, checked by the database', () => {
     expect(result.current.challenge).toBeNull();
   });
 
+  it('asks again when the round could not be finished (no connection), and stops after leaving', async () => {
+    jest.useFakeTimers();
+    try {
+      const checked = source();
+      checked.finish.mockResolvedValueOnce(null as unknown as CheckedResult).mockResolvedValueOnce(RESULT);
+      const { result, unmount } = setup(checked);
+      act(() => result.current.startDaily());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(result.current.phase).toBe('playing'));
+      act(() => result.current.endNow());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(checked.finish).toHaveBeenCalledTimes(1);
+      expect(result.current.checkedRound).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+        await Promise.resolve();
+      });
+      expect(checked.finish).toHaveBeenCalledTimes(2);
+      expect(result.current.checkedRound).toEqual(RESULT);
+
+      const quiet = source();
+      quiet.finish.mockResolvedValue(null as unknown as CheckedResult);
+      const second = setup(quiet);
+      act(() => second.result.current.startDaily());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(second.result.current.phase).toBe('playing'));
+      act(() => second.result.current.endNow());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      second.unmount();
+      await act(async () => {
+        jest.advanceTimersByTime(10000);
+        await Promise.resolve();
+      });
+      expect(quiet.finish).toHaveBeenCalledTimes(1);
+      unmount();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('picks up an attempt that was already running, with its words', async () => {
     const { result } = setup(source({ ...START, found: ['rot', 'tub'] }));
     act(() => result.current.startDaily());

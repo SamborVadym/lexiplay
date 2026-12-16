@@ -22,6 +22,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # A change that fails the checks is not published.
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
       # The Supabase values are optional repository variables (Settings > Secrets and variables > Actions > Variables).
       # The publishable key is public by design, so a plain variable is fine. Never put a secret key here.
       - run: npm run build

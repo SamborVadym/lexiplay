@@ -1,0 +1,40 @@
+import { parseBoard, scoreToPass } from '../../src/utils/leaderboard';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { fetchBoard } from '../../src/lib/leaderboard';
+
+const QUERY = { game: 'typing-test', period: 'all', a: 60, b: 3 } as const;
+
+describe('leaderboard replies', () => {
+  it('reads a board, leaving out broken rows', () => {
+    expect(
+      parseBoard({
+        total: '2',
+        top: [{ place: 1, name: '', avatar: 'a.webp', score: '61.5', me: true }, { place: 'x' }, null],
+        me: { place: 1, score: 61.5, above: null, change: null },
+      }),
+    ).toEqual({
+      total: 2,
+      top: [{ place: 1, name: null, avatar: 'a.webp', score: 61.5, me: true }],
+      me: { place: 1, score: 61.5, above: null, change: null },
+    });
+    expect(parseBoard({ total: 1, top: [], me: { place: null } })?.me).toBeNull();
+    expect(parseBoard({ total: null, top: [] })).toBeNull();
+    expect(parseBoard({ total: 1 })).toBeNull();
+    expect(parseBoard('x')).toBeNull();
+  });
+
+  it('says how much more passes the next player (a tie keeps the earlier one ahead)', () => {
+    expect(scoreToPass('word-builder', { place: 3, score: 8, above: 9, change: null })).toBe(2);
+    expect(scoreToPass('typing-test', { place: 3, score: 60.2, above: 61.5, change: null })).toBe(1.4);
+    expect(scoreToPass('typing-test', { place: 1, score: 70, above: null, change: null })).toBeNull();
+  });
+});
+
+describe('fetchBoard', () => {
+  it('is null when the database refuses or the call throws', async () => {
+    const refusing = { rpc: async () => ({ data: null, error: { message: 'no' } }) };
+    expect(await fetchBoard(refusing as unknown as SupabaseClient, QUERY)).toBeNull();
+    const throwing = { rpc: () => Promise.reject(new Error('offline')) };
+    expect(await fetchBoard(throwing as unknown as SupabaseClient, QUERY)).toBeNull();
+  });
+});

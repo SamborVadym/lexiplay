@@ -33,8 +33,3 @@ export const openDuel = async (client: SupabaseClient, id: string, signedIn: boo
 export const startDuelTurn = async (client: SupabaseClient, id: string): Promise<CheckedStart | null> =>
   parseCheckedStart((await call(client, 'start_duel_turn', { p_duel: id })).data);
 
-/** A rematch of a finished duel (the same one if the other player asked first); its id, or null when it can't. */
-export const rematchDuel = async (client: SupabaseClient, id: string): Promise<string | null> => {
-  const { data } = await call(client, 'rematch_duel', { p_duel: id });
-  return typeof data === 'string' ? data : null;
-};

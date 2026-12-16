@@ -2,9 +2,8 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
-import { canRematch, otherPlayer, winnerName } from '../utils/duel';
+import { otherPlayer, winnerName } from '../utils/duel';
 import { DuelResult } from './DuelResult';
-import { RematchButton } from './RematchButton';
 import { DuelInvite } from './DuelInvite';
 
 type Props = {
@@ -112,9 +111,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
         </div>
       )}
 
-      {duel && canRematch(duel) && <RematchButton duel={duel} />}
-
-      {duel && stage !== 'play' && stage !== 'resume' && (
+      {(stage === 'waitingJoin' || stage === 'waitingTurn') && (
         <button type="button" onClick={lobby.reload} className="btn btn-secondary rounded-lg px-4 py-2">
           {t('duel.refresh')}
         </button>

@@ -90,3 +90,53 @@ update public.challenge_sessions set ends_at = now() + interval '1 hour'
 -- case: FAIL a signed-out visitor starts the daily challenge
 set local role anon;
 select public.start_daily()
+-- case: the pace depends on the word's length
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false), ('tub', true, false), ('blue', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table s on commit drop as select (public.start_daily() ->> 'session')::uuid as id;
+create temporary table replies (n int, reply text) on commit drop;
+insert into replies select 1, public.submit_word((select id from s), 'rot');
+reset role;
+update public.challenge_sessions set last_word_at = now() - interval '0.5 seconds';
+set local role authenticated;
+insert into replies select 2, public.submit_word((select id from s), 'tub');
+reset role;
+update public.challenge_sessions set last_word_at = now() - interval '0.8 seconds';
+set local role authenticated;
+insert into replies select 3, public.submit_word((select id from s), 'tub');
+reset role;
+update public.challenge_sessions set last_word_at = now() - interval '0.9 seconds';
+set local role authenticated;
+insert into replies select 4, public.submit_word((select id from s), 'blue');
+select string_agg(reply, ',' order by n) as replies from replies
+-- case: a long run of words faster than a person finds them is refused
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table s on commit drop as select (public.start_daily() ->> 'session')::uuid as id;
+reset role;
+update public.challenge_sessions set found_words = (select array_agg('w' || g) from generate_series(1, 20) g), last_word_at = now() - interval '5 seconds', started_at = now() - interval '20 seconds';
+set local role authenticated;
+select public.submit_word((select id from s), 'rot') as reply
+-- case: FAIL starting a duel turn while the daily challenge is running
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.start_daily();
+select public.start_duel_turn(public.create_duel())
+-- case: FAIL starting the daily challenge while a duel turn is running
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.start_duel_turn(public.create_duel());
+select public.start_daily()
+-- case: the day's word stays the same when big words are added later
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('kitchen', false, true), ('rot', true, false);
+create temporary table before_word on commit drop as select public.daily_word(public.kyiv_today()) as word;
+insert into public.words (word, is_answer, is_big) select 'big' || chr(97 + g), false, true from generate_series(1, 12) g;
+select (select word from before_word) = public.daily_word(public.kyiv_today()) as same, (select count(*) from public.daily_words) as stored

@@ -8,7 +8,7 @@ import { keepPicked, sanitizeInput, tapTile } from '../utils/letters';
 import type { FeedbackKind } from '../types/feedback';
 import type { LookupResult } from '../types/network';
 import type { CheckedResult, CheckedSource, CheckedStart } from '../types/checked';
-import type { RoundSource } from '../types/round';
+import type { RoundRules, RoundSource } from '../types/round';
 import { checkedError } from '../utils/checked';
 import { roundDictionary } from '../utils/round';
 import { possibleWords, totalWords } from '../utils/possible';
@@ -114,8 +114,13 @@ export const useGame = ({
       return { input: next, picked: keepPicked(state.bigWord, next, current.picked) };
     });
 
-  const begin = (bigWord: string, date: string | null, ownWords: ReadonlySet<string> | null = null, rules = { minLength }) => {
-    setFixedSeconds(date === null ? null : DAILY_DURATION_SECONDS);
+  const begin = (
+    bigWord: string,
+    date: string | null,
+    ownWords: ReadonlySet<string> | null = null,
+    rules: RoundRules = { minLength, seconds: null },
+  ) => {
+    setFixedSeconds(date === null ? rules.seconds : DAILY_DURATION_SECONDS);
     setRoundWords(ownWords);
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
@@ -134,7 +139,7 @@ export const useGame = ({
     if (!started) return false;
     setSession(started);
     setCheckedResult(null);
-    begin(started.bigWord, started.day, new Set(), { minLength: started.minLength });
+    begin(started.bigWord, started.day, new Set(), { minLength: started.minLength, seconds: null });
     // A reload picks up a running attempt with what was already found.
     started.found.forEach((word) => dispatch({ type: 'acceptVerified', word, bigWord: started.bigWord }));
     return true;
@@ -144,14 +149,18 @@ export const useGame = ({
    * With the database: one round from it (or from the rounds already loaded), else the bundled words. The bundled
    * dictionary is loaded only then, so normally the browser never downloads the whole word list.
    */
-  const startFromDatabase = async (source: RoundSource, date: string | null) => {
+  // The daily word has fixed rules; another round follows `custom` rules when given, else the player's settings.
+  const rulesFor = (date: string | null, custom: RoundRules | null): RoundRules =>
+    date === null ? (custom ?? { minLength, seconds: null }) : { minLength: DAILY_MIN_LENGTH, seconds: null };
+
+  const startFromDatabase = async (source: RoundSource, date: string | null, custom: RoundRules | null = null) => {
     if (starting) return;
     setStarting(true);
     setStartFailed(false);
     const round = await source.load(date ?? undefined);
     if (round) {
       setStarting(false);
-      const rules = { minLength: date === null ? minLength : DAILY_MIN_LENGTH };
+      const rules = rulesFor(date, custom);
       begin(round.bigWord, date, roundDictionary(round, rules.minLength), rules);
       return;
     }
@@ -161,13 +170,15 @@ export const useGame = ({
       setStartFailed(true);
       return;
     }
-    begin(date ? dailyWord(date, bigWords) : pickRandom(bigWords, random), date, fallback, { minLength: date === null ? minLength : DAILY_MIN_LENGTH });
+    const rules = rulesFor(date, custom);
+    begin(date ? dailyWord(date, bigWords) : pickRandom(bigWords, random), date, fallback, rules);
   };
 
-  const start = () => {
+  /** A normal round, by the player's settings or, for this round only, by `custom` rules (a leaderboard's button). */
+  const start = (custom: RoundRules | null = null) => {
     setSession(null);
-    if (rounds) void startFromDatabase(rounds, null);
-    else begin(pickRandom(bigWords, random), null);
+    if (rounds) void startFromDatabase(rounds, null, custom);
+    else begin(pickRandom(bigWords, random), null, null, rulesFor(null, custom));
   };
 
   /**
@@ -180,7 +191,7 @@ export const useGame = ({
     if (checked && (await startChecked(checked.startDaily))) return;
     const date = dateKey(now());
     if (rounds) await startFromDatabase(rounds, date);
-    else begin(dailyWord(date, bigWords), date, null, { minLength: DAILY_MIN_LENGTH });
+    else begin(dailyWord(date, bigWords), date, null, { minLength: DAILY_MIN_LENGTH, seconds: null });
   };
 
   /** Plays the player's turn of a duel (checked by the database); says so on the start screen when it can't. */
@@ -308,7 +319,9 @@ export const useGame = ({
       setEndedEarly(true);
       finish();
     },
-    start,
+    start: () => start(),
+    /** A round by the given rules, this round only. */
+    startWith: (rules: RoundRules) => start(rules),
     startDaily: () => void startDaily(),
     startDuel: (duel: string) => void startDuel(duel),
     starting,

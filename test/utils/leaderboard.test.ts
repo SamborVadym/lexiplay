@@ -1,4 +1,4 @@
-import { parseBoard, parseDailyBoard, scoreToPass } from '../../src/utils/leaderboard';
+import { boardPlayLink, parseBoard, parseDailyBoard, scoreToPass } from '../../src/utils/leaderboard';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchBoard } from '../../src/lib/leaderboard';
 
@@ -46,5 +46,12 @@ describe('parseDailyBoard', () => {
     expect(parseDailyBoard({ ...board, day: '2026-12-16' })).toBeNull();
     expect(parseDailyBoard(board)).toBeNull();
     expect(parseDailyBoard(null)).toBeNull();
+  });
+});
+
+describe('boardPlayLink', () => {
+  it('opens the game set up by the board’s filters', () => {
+    expect(boardPlayLink({ game: 'word-builder', a: 5, b: 4 })).toBe('/word-builder?play=round&minutes=5&min=4');
+    expect(boardPlayLink({ game: 'typing-test', a: 30, b: 3 })).toBe('/typing-speed-test?seconds=30');
   });
 });

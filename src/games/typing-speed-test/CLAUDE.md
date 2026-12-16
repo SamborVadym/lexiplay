@@ -38,3 +38,5 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - Every finished test (not practice) is stored through Lexiplay's `useRecordResult` (`useHistory.record`): signed in it goes to `typing_tests`, signed out it waits in the tab and joins the account on sign-in (as "sent later": in your history, never on leaderboards). `toTestRecord` keeps the values inside the database's limits.
 - Signed in, the history and best come from the account's tests (`useAppStore().tests`), so they follow the player to every device; the best is over every test in the account, the list shows the last 10. Signed out, `typing-speed-test:history` is used as before.
 - A test that ends before its time (text finished) arrives sooner than the database's pace limit allows, so it is kept and sent later instead.
+
+- A leaderboard's button opens the test with its length (`/typing-speed-test?seconds=60`): `useDurationFromAddress` sets it for this visit only (`chooseDurationOnce`), without changing the saved settings; picking a length yourself clears it.

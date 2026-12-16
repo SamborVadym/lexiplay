@@ -8,7 +8,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useSupabase } from '../hooks/useSupabase';
 import type { BoardGame } from '../types/leaderboard';
 
-const GAMES: readonly BoardGame[] = ['word-builder', 'typing-test'];
+const GAMES: readonly BoardGame[] = ['word-builder', 'typing-test', 'english-traps'];
 
 /** The Statistics page: every game's leaderboard. */
 export const StatsPage = () => {

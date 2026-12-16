@@ -109,7 +109,10 @@ describe('the Statistics page', () => {
   it('says when a signed-in player has no result, and when a board fails', async () => {
     const { client } = withRpc((args) => (args.p_game === 'typing-test' ? new Error('offline') : { total: 0, top: [], me: null }), true);
     renderStats(client);
-    expect(await screen.findByText('You have no result on this board yet.')).toBeInTheDocument();
+    expect(await screen.findAllByText('You have no result on this board yet.')).toHaveLength(2);
+    const traps = screen.getByRole('region', { name: 'English Traps: longest streak without mistakes' });
+    expect(within(traps).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(within(traps).getByRole('link', { name: 'Play to get on the board' })).toHaveAttribute('href', '/english-traps');
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the board.');
   });
 
@@ -141,7 +144,7 @@ describe('the Statistics page', () => {
     it('is left out when it can’t be read', async () => {
       const { client } = withRpc((args) => ('p_day' in args ? new Error('offline') : BOARD));
       renderStats(client);
-      expect(await screen.findAllByText('Olena_K')).toHaveLength(2);
+      expect(await screen.findAllByText('Olena_K')).toHaveLength(3);
       expect(screen.queryByRole('region', { name: /Today’s challenge/ })).not.toBeInTheDocument();
     });
   });

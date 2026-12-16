@@ -27,6 +27,8 @@ describe('leaderboard replies', () => {
     expect(scoreToPass('word-builder', { place: 3, score: 8, above: 9, change: null })).toBe(2);
     expect(scoreToPass('typing-test', { place: 3, score: 60.2, above: 61.5, change: null })).toBe(1.4);
     expect(scoreToPass('typing-test', { place: 1, score: 70, above: null, change: null })).toBeNull();
+    expect(scoreToPass('english-traps', { place: 2, score: 12, above: 12, change: null })).toBe(1);
+    expect(boardPlayLink({ game: 'english-traps', a: 0, b: 0 })).toBe('/english-traps');
   });
 });
 

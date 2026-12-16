@@ -1,37 +1,98 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { useSupabase } from '../../../hooks/useSupabase';
 import { toSeed } from '../../../utils/seededRandom';
-import { loadTraps } from '../lib/traps';
-import { initialTrapsState, isFinished, presentTrap, reduceTraps, summarizeTraps, TRAP_COUNT } from '../utils/traps';
+import { answerTrap, endRun, localTraps, nextTraps, startRun } from '../lib/traps';
+import type { Trap, TrapQuestion } from '../types/traps';
+import { initialTrapsState, isChecking, isFinished, presentTrap, reduceTraps, revealLocally, summarizeTraps, TRAP_COUNT } from '../utils/traps';
 
-/** A round of English Traps: 10 traps (from the database, or the bundled set), one answer each, a summary at the end. */
+/** The server takes an answer only a second after the trap was handed out (or the last answer). */
+const MIN_GAP_MS = 1100;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type Source = { kind: 'server'; client: SupabaseClient; run: string } | { kind: 'local'; traps: Map<string, Trap> };
+
+/**
+ * English Traps: rounds of 10, answers checked by the server in a run that lasts while the player stays (the streak
+ * carries from round to round), or by the browser with the bundled traps when the server can't be used. Leaving ends
+ * the run.
+ */
 export const useEnglishTraps = () => {
   const client = useSupabase();
   const [state, dispatch] = useReducer(reduceTraps, initialTrapsState);
+  const source = useRef<Source | null>(null);
+  const touched = useRef(0);
   const request = useRef(0);
 
-  // A load that finishes after the person left must not start a round.
+  // Leaving ends the run (the next visit starts over), and a late reply must not change anything.
   useEffect(
     () => () => {
       request.current += 1;
+      const current = source.current;
+      if (current?.kind === 'server') void endRun(current.client, current.run);
     },
     [],
   );
+
+  const serverRound = useCallback(async (): Promise<TrapQuestion[] | null> => {
+    if (!client) return null;
+    const current = source.current;
+    if (current?.kind === 'server') {
+      const traps = await nextTraps(client, current.run, TRAP_COUNT);
+      if (traps) return traps;
+    }
+    // No run yet, or it went quiet for too long: a new run (and a new streak).
+    const run = await startRun(client);
+    const traps = run ? await nextTraps(client, run, TRAP_COUNT) : null;
+    if (!run || !traps) return null;
+    if (current) dispatch({ type: 'restart' });
+    source.current = { kind: 'server', client, run };
+    return traps;
+  }, [client]);
 
   const start = useCallback(async () => {
     request.current += 1;
     const id = request.current;
     dispatch({ type: 'loading' });
-    const traps = await loadTraps(client, TRAP_COUNT, Math.random);
+    let traps: readonly TrapQuestion[] | null = source.current?.kind === 'local' ? null : await serverRound();
+    if (!traps) {
+      const local = localTraps(TRAP_COUNT, Math.random);
+      source.current = { kind: 'local', traps: new Map(local.map((trap) => [trap.id, trap])) };
+      traps = local;
+    }
+    touched.current = Date.now();
     if (id === request.current) dispatch({ type: 'loaded', traps, seed: toSeed(Math.random()) });
-  }, [client]);
+  }, [serverRound]);
 
   const finished = isFinished(state);
+  const reveal = state.reveals[state.step] ?? null;
   const presented = useMemo(() => {
     const trap = state.traps[state.step];
-    return state.phase === 'playing' && trap ? presentTrap(trap, state.seed, state.step) : null;
-  }, [state.phase, state.traps, state.seed, state.step]);
+    return state.phase === 'playing' && trap ? presentTrap(trap, state.seed, state.step, reveal) : null;
+  }, [state.phase, state.traps, state.seed, state.step, reveal]);
   const summary = useMemo(() => (finished ? summarizeTraps(state) : null), [finished, state]);
+
+  const pick = useCallback(
+    async (index: number) => {
+      const current = source.current;
+      const option = presented?.options[index];
+      if (!current || !presented || option === undefined || isChecking(state)) return;
+      dispatch({ type: 'pick', index });
+      if (current.kind === 'local') {
+        const trap = current.traps.get(presented.trap.id) as Trap;
+        dispatch({ type: 'revealed', reveal: revealLocally(trap, option, state.streak, state.best) });
+        return;
+      }
+      const id = request.current;
+      await wait(Math.max(0, touched.current + MIN_GAP_MS - Date.now()));
+      const result = await answerTrap(current.client, current.run, presented.trap.id, option);
+      touched.current = Date.now();
+      if (id !== request.current) return;
+      dispatch(result ? { type: 'revealed', reveal: result } : { type: 'failed' });
+    },
+    [presented, state],
+  );
 
   return {
     phase: state.phase,
@@ -39,9 +100,13 @@ export const useEnglishTraps = () => {
     total: state.traps.length || TRAP_COUNT,
     presented,
     picked: state.picks[state.step] ?? null,
+    checking: isChecking(state),
+    failed: state.failed,
+    streak: state.streak,
+    best: state.best,
     summary,
     start: () => void start(),
-    pick: (index: number) => dispatch({ type: 'pick', index }),
+    pick: (index: number) => void pick(index),
     next: () => dispatch({ type: 'next' }),
   };
 };

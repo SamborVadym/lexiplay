@@ -7,6 +7,8 @@ export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
 export const BOARD_GAMES: Readonly<Record<BoardGame, { path: string; a: readonly number[]; b: readonly number[] }>> = {
   'word-builder': { path: '/word-builder', a: [3, 1, 5], b: [3, 4, 5] },
   'typing-test': { path: '/typing-speed-test', a: [60, 30, 45], b: [3] },
+  // One board: the best streak of right answers in a row.
+  'english-traps': { path: '/english-traps', a: [0], b: [0] },
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -50,7 +52,7 @@ export const parseBoard = (raw: unknown): Board | null => {
  */
 export const scoreToPass = (game: BoardGame, me: BoardMe): number | null => {
   if (me.above === null) return null;
-  return game === 'word-builder' ? me.above - me.score + 1 : Math.round((me.above - me.score) * 10 + 1) / 10;
+  return game !== 'typing-test' ? me.above - me.score + 1 : Math.round((me.above - me.score) * 10 + 1) / 10;
 };
 
 /** The database's `daily_board` reply; null when it isn't one. */
@@ -66,7 +68,7 @@ export const parseDailyBoard = (raw: unknown): DailyBoard | null => {
  * Where a board's button goes: the game, set up for one round by the board's filters (the player's saved settings stay
  * as they are). Word Builder starts the round at once; the Typing Test opens with that test length chosen.
  */
-export const boardPlayLink = ({ game, a, b }: Pick<BoardQuery, 'game' | 'a' | 'b'>): string =>
-  game === 'word-builder'
-    ? `${BOARD_GAMES[game].path}?play=round&minutes=${a}&min=${b}`
-    : `${BOARD_GAMES[game].path}?seconds=${a}`;
+export const boardPlayLink = ({ game, a, b }: Pick<BoardQuery, 'game' | 'a' | 'b'>): string => {
+  if (game === 'word-builder') return `${BOARD_GAMES[game].path}?play=round&minutes=${a}&min=${b}`;
+  return game === 'typing-test' ? `${BOARD_GAMES[game].path}?seconds=${a}` : BOARD_GAMES[game].path;
+};

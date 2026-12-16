@@ -1,49 +1,55 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FALLBACK_TRAPS } from '../../../../src/games/english-traps/data/fallbackTraps';
-import { fromRow, loadTraps } from '../../../../src/games/english-traps/lib/traps';
+import { answerTrap, endRun, fromRow, localTraps, nextTraps, parseReveal, startRun } from '../../../../src/games/english-traps/lib/traps';
 
-const ROW = {
-  id: 't1',
-  topic: 'preposition',
-  level: 'A2',
-  prompt: 'It depends ___ the weather.',
-  options: ['on', 'from', 'of', 'by'],
-  correct_index: 0,
-  explanation_uk: 'Залежати від — depend on.',
-  example_en: 'The price depends on the size.',
+const ROW = { id: 't1', topic: 'preposition', level: 'A2', prompt: 'It depends ___ the weather.', options: ['on', 'from', 'of', 'by'] };
+const REVEAL = { correct: true, answer: 'on', explanation_uk: 'Залежати від — depend on.', example_en: 'The price depends on the size.', streak: 3, best: 5 };
+
+const client = (reply: (name: string, args: unknown) => Promise<unknown>) => {
+  const rpc = jest.fn(reply);
+  return { client: { rpc } as unknown as SupabaseClient, rpc };
 };
+const ok = (data: unknown) => async () => ({ data, error: null });
 
-const client = (rpc: () => Promise<unknown>) => ({ rpc }) as unknown as SupabaseClient;
-
-describe('loading traps', () => {
-  it('reads a database row, and nothing broken', () => {
-    expect(fromRow(ROW)).toEqual({
-      id: 't1',
-      topic: 'preposition',
-      level: 'A2',
-      prompt: 'It depends ___ the weather.',
-      options: ['on', 'from', 'of', 'by'],
-      correctIndex: 0,
-      explanationUk: 'Залежати від — depend on.',
-      example: 'The price depends on the size.',
-    });
+describe('traps from the server', () => {
+  it('reads a trap without its answer, and nothing broken', () => {
+    expect(fromRow({ ...ROW, correct_index: 0 })).toEqual(ROW);
     expect(fromRow({ ...ROW, topic: 'idiom' })).toBeNull();
     expect(fromRow({ ...ROW, options: ['on', 'on', 'of', 'by'] })).toBeNull();
     expect(fromRow({ ...ROW, options: 'on' })).toBeNull();
-    expect(fromRow({ ...ROW, correct_index: 4 })).toBeNull();
-    expect(fromRow({ ...ROW, example_en: ' ' })).toBeNull();
+    expect(fromRow({ ...ROW, prompt: ' ' })).toBeNull();
     expect(fromRow(null)).toBeNull();
   });
 
-  it('takes ten from the database when it has them, else the bundled set', async () => {
-    const rows = Array.from({ length: 12 }, (_, index) => ({ ...ROW, id: `t${index}` }));
-    expect(await loadTraps(client(async () => ({ data: rows, error: null })), 10, Math.random)).toHaveLength(10);
+  it('reads the reply to an answer', () => {
+    expect(parseReveal(REVEAL)).toEqual({ answer: 'on', explanationUk: 'Залежати від — depend on.', example: 'The price depends on the size.', streak: 3, best: 5 });
+    expect(parseReveal({ ...REVEAL, streak: -1 })).toBeNull();
+    expect(parseReveal({ ...REVEAL, answer: '' })).toBeNull();
+    expect(parseReveal('x')).toBeNull();
+  });
+
+  it('starts a run, takes a full round, checks answers and ends the run', async () => {
+    const rows = Array.from({ length: 10 }, (_, index) => ({ ...ROW, id: `t${index}` }));
+    expect(await startRun(client(ok('run-1')).client)).toBe('run-1');
+    expect(await startRun(client(ok(null)).client)).toBeNull();
+    const round = client(ok(rows));
+    expect(await nextTraps(round.client, 'run-1', 10)).toHaveLength(10);
+    expect(round.rpc).toHaveBeenCalledWith('next_traps', { p_run: 'run-1', p_count: 10 });
+    expect(await nextTraps(client(ok(rows.slice(0, 3))).client, 'run-1', 10)).toBeNull();
+    expect(await nextTraps(client(ok(null)).client, 'run-1', 10)).toBeNull();
+    const answer = client(ok(REVEAL));
+    expect(await answerTrap(answer.client, 'run-1', 't1', 'on')).toMatchObject({ streak: 3 });
+    expect(answer.rpc).toHaveBeenCalledWith('answer_trap', { p_run: 'run-1', p_trap: 't1', p_answer: 'on' });
+    expect(await answerTrap(client(async () => ({ data: null, error: { message: 'too fast' } })).client, 'run-1', 't1', 'on')).toBeNull();
+    const end = client(async () => Promise.reject(new Error('offline')));
+    await expect(endRun(end.client, 'run-1')).resolves.toBeUndefined();
+    expect(end.rpc).toHaveBeenCalledWith('end_traps_run', { p_run: 'run-1' });
+  });
+
+  it('makes a round from the bundled traps', () => {
     const bundled = new Set(FALLBACK_TRAPS.map(({ id }) => id));
-    for (const reply of [async () => ({ data: rows.slice(0, 3), error: null }), async () => ({ data: null, error: { message: 'no' } }), async () => Promise.reject(new Error('offline'))]) {
-      const traps = await loadTraps(client(reply), 10, Math.random);
-      expect(traps).toHaveLength(10);
-      expect(traps.every(({ id }) => bundled.has(id))).toBe(true);
-    }
-    expect(await loadTraps(null, 10, Math.random)).toHaveLength(10);
+    const traps = localTraps(10, Math.random);
+    expect(traps).toHaveLength(10);
+    expect(traps.every(({ id }) => bundled.has(id))).toBe(true);
   });
 });

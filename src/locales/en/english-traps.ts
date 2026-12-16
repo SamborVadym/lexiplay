@@ -11,6 +11,12 @@ export const englishTraps = {
   'trap.correct': 'Correct!',
   'trap.wrong': 'Caught! The right answer is: {answer}',
   'trap.example': 'Example',
+  'trap.checking': 'Checking…',
+  'trap.failed': 'Your answer couldn’t be checked. Pick again.',
+
+  'streak.now': 'Streak: {count}',
+  'streak.best': 'best: {count}',
+  'streak.carry': 'Right answers in a row count across rounds while you keep playing. A mistake starts the streak over; so does leaving the game.',
   'trap.next': 'Next trap',
   'trap.finish': 'See the results',
 

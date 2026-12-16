@@ -31,7 +31,7 @@ const ownProfile = async (client: SupabaseClient, userId: string): Promise<Recor
 
 /** All of the person's data in one object, for "Download my data"; null when any part can't be read. */
 export const exportData = async (client: SupabaseClient, account: Account, now = new Date()): Promise<DataExport | null> => {
-  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords, duels, leagueWeeks, leagueResults] = await Promise.all([
+  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords, duels, leagueWeeks, leagueResults, trapsRuns] = await Promise.all([
     ownProfile(client, account.id),
     ownRows(client, 'word_builder_rounds', 'played_at'),
     ownRows(client, 'typing_tests', 'played_at'),
@@ -42,8 +42,9 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     ownRows(client, 'duels', 'created_at', 'id, creator, opponent, created_at, joined_at, rematch_of'),
     ownRows(client, 'league_members', 'week'),
     ownRows(client, 'league_history', 'week'),
+    ownRows(client, 'traps_runs', 'started_at', 'id, started_at, ended_at, answered, correct, best, best_at'),
   ]);
-  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels || !leagueWeeks || !leagueResults) return null;
+  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels || !leagueWeeks || !leagueResults || !trapsRuns) return null;
   return {
     exportedAt: now.toISOString(),
     email: account.email,
@@ -56,6 +57,7 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     duels,
     leagueWeeks,
     leagueResults,
+    trapsRuns,
   };
 };
 

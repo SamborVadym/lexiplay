@@ -1,37 +1,51 @@
 import { createRandom, shuffle } from '../../../utils/seededRandom';
-import type { PresentedTrap, TopicScore, Trap, TrapsAction, TrapsState, TrapsSummary, TrapTopic } from '../types/traps';
+import type { PresentedTrap, TopicScore, Trap, TrapQuestion, TrapReveal, TrapsAction, TrapsState, TrapsSummary, TrapTopic } from '../types/traps';
 
 export const TRAP_COUNT = 10;
 
 export const TRAP_TOPICS: readonly TrapTopic[] = ['false-friend', 'calque', 'preposition', 'confused-pair', 'grammar'];
 
-export const initialTrapsState: TrapsState = { phase: 'intro', seed: 0, traps: [], step: 0, picks: [] };
+export const initialTrapsState: TrapsState = { phase: 'intro', seed: 0, traps: [], step: 0, picks: [], reveals: [], streak: 0, best: 0, failed: false };
 
 export const isFinished = (state: TrapsState): boolean => state.phase === 'playing' && state.step >= state.traps.length;
+
+/** Picked, and waiting for the answer to be checked. */
+export const isChecking = (state: TrapsState): boolean => state.picks.length > state.step && state.reveals.length <= state.step;
 
 export const reduceTraps = (state: TrapsState, action: TrapsAction): TrapsState => {
   switch (action.type) {
     case 'loading':
-      return { ...initialTrapsState, phase: 'loading' };
+      // The streak carries over into the next round.
+      return { ...state, phase: 'loading', traps: [], step: 0, picks: [], reveals: [], failed: false };
+    case 'restart':
+      return initialTrapsState;
     case 'loaded':
-      return { phase: 'playing', seed: action.seed, traps: action.traps, step: 0, picks: [] };
+      return { ...state, phase: 'playing', seed: action.seed, traps: action.traps, step: 0, picks: [], reveals: [], failed: false };
     case 'pick':
-      // One answer per trap: it can't be changed once the explanation is shown.
+      // One answer per trap: it can't be changed once picked.
       return state.phase !== 'playing' || state.picks.length > state.step || isFinished(state)
         ? state
-        : { ...state, picks: [...state.picks, action.index] };
+        : { ...state, picks: [...state.picks, action.index], failed: false };
+    case 'revealed':
+      return isChecking(state) ? { ...state, reveals: [...state.reveals, action.reveal], streak: action.reveal.streak, best: action.reveal.best } : state;
+    case 'failed':
+      return isChecking(state) ? { ...state, picks: state.picks.slice(0, state.step), failed: true } : state;
     case 'next':
-      return state.picks.length <= state.step || isFinished(state) ? state : { ...state, step: state.step + 1 };
+      return state.reveals.length <= state.step || isFinished(state) ? state : { ...state, step: state.step + 1 };
   }
 };
 
-/** The trap with its options in this round's order (each trap has its own stream of the seed). */
-export const presentTrap = (trap: Trap, seed: number, index: number): PresentedTrap => {
-  const order = shuffle(
-    trap.options.map((_, optionIndex) => optionIndex),
-    createRandom((seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0),
-  );
-  return { trap, options: order.map((optionIndex) => trap.options[optionIndex] as string), correct: order.indexOf(trap.correctIndex) };
+/** The trap with its options in this round's order (each trap has its own stream of the seed), and its reveal if any. */
+export const presentTrap = (trap: TrapQuestion, seed: number, index: number, reveal: TrapReveal | null = null): PresentedTrap => {
+  const options = shuffle([...trap.options], createRandom((seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0));
+  return { trap, options, correct: reveal ? options.indexOf(reveal.answer) : null, reveal };
+};
+
+/** Checks an answer to a bundled trap in the browser (offline play, which counts nowhere). */
+export const revealLocally = (trap: Trap, answer: string, streak: number, best: number): TrapReveal => {
+  const right = trap.options[trap.correctIndex] as string;
+  const next = answer === right ? streak + 1 : 0;
+  return { answer: right, explanationUk: trap.explanationUk, example: trap.example, streak: next, best: Math.max(best, next) };
 };
 
 /** The score, the topics and the traps answered wrongly, for a finished round. */
@@ -40,13 +54,20 @@ export const summarizeTraps = (state: TrapsState): TrapsSummary => {
   const missed: TrapsSummary['missed'][number][] = [];
   let score = 0;
   state.traps.forEach((trap, index) => {
-    const presented = presentTrap(trap, state.seed, index);
+    const presented = presentTrap(trap, state.seed, index, state.reveals[index] ?? null);
     const picked = state.picks[index];
-    const right = picked === presented.correct;
+    const right = picked !== undefined && picked === presented.correct;
     if (right) score += 1;
     else if (picked !== undefined) missed.push({ presented, picked });
     const topic = topics.get(trap.topic) ?? { topic: trap.topic, correct: 0, total: 0 };
     topics.set(trap.topic, { topic: trap.topic, correct: topic.correct + (right ? 1 : 0), total: topic.total + 1 });
   });
-  return { score, total: state.traps.length, topics: TRAP_TOPICS.flatMap((topic) => topics.get(topic) ?? []), missed };
+  return {
+    score,
+    total: state.traps.length,
+    topics: TRAP_TOPICS.flatMap((topic) => topics.get(topic) ?? []),
+    missed,
+    streak: state.streak,
+    best: state.best,
+  };
 };

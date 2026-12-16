@@ -11,6 +11,10 @@ export const TrapsResults = ({ summary, onAgain }: Props) => {
       <p data-testid="traps-score" className="text-4xl font-bold text-rose-300">
         {t('results.score', { score: summary.score, total: summary.total })}
       </p>
+      <p data-testid="traps-run-streak" className="font-semibold text-amber-300">
+        {t('streak.now', { count: summary.streak })} · {t('streak.best', { count: summary.best })}
+      </p>
+      <p className="text-sm text-slate-400">{t('streak.carry')}</p>
       {summary.missed.length === 0 ? (
         <p className="text-lg font-semibold text-emerald-400">{t('results.perfect')}</p>
       ) : (
@@ -26,10 +30,10 @@ export const TrapsResults = ({ summary, onAgain }: Props) => {
                   {t('results.yourAnswer', { answer: presented.options[picked] ?? '' })}
                 </p>
                 <p lang="en" className="text-emerald-300">
-                  {t('results.rightAnswer', { answer: presented.options[presented.correct] ?? '' })}
+                  {t('results.rightAnswer', { answer: presented.options[presented.correct ?? -1] ?? '' })}
                 </p>
                 <p lang="uk" className="text-slate-300">
-                  {presented.trap.explanationUk}
+                  {presented.reveal?.explanationUk}
                 </p>
               </li>
             ))}

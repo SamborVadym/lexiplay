@@ -17,6 +17,10 @@ export const EnglishTraps = () => {
           step={game.step}
           total={game.total}
           picked={game.picked}
+          checking={game.checking}
+          failed={game.failed}
+          streak={game.streak}
+          best={game.best}
           isLast={game.step === game.total - 1}
           onPick={game.pick}
           onNext={game.next}

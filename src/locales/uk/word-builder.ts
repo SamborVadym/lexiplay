@@ -124,8 +124,6 @@ export const wordBuilder: Record<MessageKey, Message> = {
   'settings.title': 'Налаштування',
   'settings.round': 'Тривалість раунду',
   'settings.minLength': 'Мінімальна довжина слова',
-  'settings.level': 'Рівень англійської',
-  'settings.levelHint': 'На рівні Pre-intermediate і нижче «?» показує український переклад замість визначення.',
   'settings.effects': 'Ефекти',
   'settings.animations': 'Анімації',
   'settings.animationsHint': 'Трусити поле вводу, коли слово відхилено',

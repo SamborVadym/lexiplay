@@ -242,17 +242,14 @@ describe('WordBuilder saved words', () => {
 });
 
 describe('WordBuilder level', () => {
-  it('uses the Lexiplay level, and its own settings change that same level', async () => {
+  it('uses the Lexiplay level, and has no level setting of its own', async () => {
     act(() => useAppStore.getState().setLevel('elementary'));
     const user = userEvent.setup();
     render(<WordBuilder />);
     await screen.findByRole('button', { name: 'Start' });
     await user.click(screen.getByRole('button', { name: 'Settings' }));
-    const level = screen.getByRole('combobox', { name: /English level/ });
-    expect(level).toHaveValue('elementary');
-    await user.selectOptions(level, 'advanced');
-    expect(useAppStore.getState().settings.level).toBe('advanced');
-    expect(level).toHaveValue('advanced');
+    expect(screen.queryByRole('combobox', { name: /English level/ })).not.toBeInTheDocument();
+    expect(useAppStore.getState().settings.level).toBe('elementary');
   });
 });
 

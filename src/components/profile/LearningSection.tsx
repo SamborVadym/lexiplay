@@ -16,6 +16,7 @@ export const LearningSection = () => {
   return (
     <ProfileSection title={t('profile.learning')}>
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
         <label className="flex flex-col gap-1 font-bold">
           {t('account.level')}
           <select value={settings.level} onChange={(event) => setLevel(parseLevel(event.target.value))} className={SELECT}>
@@ -26,6 +27,8 @@ export const LearningSection = () => {
             ))}
           </select>
         </label>
+        <span className="text-sm text-slate-400">{t('account.levelHint')}</span>
+        </div>
         <label className="flex flex-col gap-1 font-bold">
           {t('profile.language')}
           <select value={settings.language} onChange={(event) => setLanguage(parseLanguage(event.target.value))} className={SELECT}>

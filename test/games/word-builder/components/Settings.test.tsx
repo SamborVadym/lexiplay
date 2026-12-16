@@ -1,8 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SettingsButton } from '../../../../src/games/word-builder/components/SettingsButton';
-import { defaultTranslate } from '../../../../src/games/word-builder/utils/i18n';
-import { LEVELS } from '../../../../src/games/word-builder/utils/learner';
 import { SettingsScreen } from '../../../../src/games/word-builder/components/SettingsScreen';
 
 describe('SettingsButton', () => {
@@ -44,9 +42,8 @@ describe('SettingsScreen', () => {
       '3 letters',
       '4 letters',
       '5 letters',
-      ...LEVELS.map(({ value }) => defaultTranslate(`level.${value}`)),
     ]);
-    expect(screen.getByRole('combobox', { name: /English level/ })).toHaveValue('intermediate');
+    expect(screen.queryByRole('combobox', { name: /English level/ })).not.toBeInTheDocument();
   });
 
   it('reports a duration change, and going back', async () => {
@@ -58,8 +55,6 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ durationMinutes: 5 });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Minimum word length' }), '4');
     expect(onChange).toHaveBeenCalledWith({ minWordLength: 4 });
-    await user.selectOptions(screen.getByRole('combobox', { name: /English level/ }), 'beginner');
-    expect(onChange).toHaveBeenCalledWith({ level: 'beginner' });
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
     expect(onBack).toHaveBeenCalled();
   });

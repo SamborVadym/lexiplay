@@ -123,8 +123,6 @@ export const wordBuilder = {
   'settings.title': 'Settings',
   'settings.round': 'Round length',
   'settings.minLength': 'Minimum word length',
-  'settings.level': 'English level',
-  'settings.levelHint': 'At pre-intermediate and below, "?" shows a Ukrainian translation instead of a definition.',
   'settings.effects': 'Effects',
   'settings.animations': 'Animations',
   'settings.animationsHint': 'Shake the input when a word is rejected',

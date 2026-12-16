@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Dark theme: Tailwind's slate-500 is about 3.9:1 on the page background, below the 4.5:1 that small text needs, so the
+   shade used for hints and captions is a little lighter. (The light theme sets its own below.) */
+@theme {
+  --color-slate-500: #8494ab;
+}
+
 /* Light theme: the components are written with the dark palette, so the light theme remaps the colours
    (slate scale inverted, brighter accents darkened for contrast on white). */
 html[data-theme='light'] {

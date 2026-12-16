@@ -49,13 +49,13 @@ export const LeaderboardCard = ({ game }: Props) => {
           </select>
         </label>
         )}
-        {game === 'word-builder' && (
+        {(game === 'word-builder' || game === 'typing-test') && (
           <label className="flex items-center gap-2">
-            {t('stats.filter.word-builder.b')}
+            {t(game === 'typing-test' ? 'stats.filter.typing-test.b' : 'stats.filter.word-builder.b')}
             <select value={query.b} onChange={(event) => board.setB(Number(event.target.value))} className="rounded-lg bg-slate-800 px-2 py-1">
               {filters.b.map((value) => (
                 <option key={value} value={value}>
-                  {t('stats.filter.word-builder.bValue', { value })}
+                  {game === 'typing-test' ? t(value === 1 ? 'stats.kind.1' : 'stats.kind.2') : t('stats.filter.word-builder.bValue', { value })}
                 </option>
               ))}
             </select>

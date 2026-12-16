@@ -68,3 +68,13 @@ values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragrap
        ('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 60, 'paragraphs', false, 249, 250, 100),
        ('33333333-3333-3333-3333-333333333333', gen_random_uuid(), 60, 'paragraphs', false, 120, 130, 60);
 select public.leaderboard('typing-test', 'all', 60, 0) -> 'top' as board
+-- case: the Typing board has one list per kind of test
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set nickname = 'Bob_B' where id = '22222222-2222-2222-2222-222222222222';
+insert into public.typing_tests (user_id, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy)
+values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragraphs', false, 90, 92, 98),
+       ('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 60, 'punctuation', false, 70, 72, 97);
+select public.leaderboard('typing-test', 'all', 60, 1) -> 'top' as paragraphs,
+       public.leaderboard('typing-test', 'all', 60, 2) -> 'top' as punctuation,
+       jsonb_array_length(public.leaderboard('typing-test', 'all', 60, 3) -> 'top') as every_kind

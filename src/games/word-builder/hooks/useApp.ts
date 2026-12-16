@@ -18,13 +18,11 @@ export const useApp = () => {
   const { settings: own, update } = useSettings();
   // The English level is Lexiplay's (the profile's when signed in), not the game's own: one level for every game.
   const level = useAppStore((state) => state.settings.level);
-  const setLevel = useAppStore((state) => state.setLevel);
   const settings: Settings = { ...own, level };
   // The game's own settings follow the account (not the level: that one is Lexiplay's).
   const { level: _ignored, ...gameSettings } = own;
   usePreference('wordBuilder', gameSettings, isGameSettings, update);
-  const updateSettings = ({ level: nextLevel, ...rest }: Partial<Settings>) => {
-    if (nextLevel) setLevel(nextLevel);
+  const updateSettings = ({ level: _level, ...rest }: Partial<Settings>) => {
     if (Object.keys(rest).length > 0) update(rest);
   };
   const savedWords = useSavedWordsStore();

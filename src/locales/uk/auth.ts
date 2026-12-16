@@ -5,6 +5,7 @@ export const auth = {
   'account.signIn': 'Увійти',
   'account.open': 'Твій профіль ({email})',
   'account.level': 'Твій рівень англійської',
+  'account.levelHint': 'На рівні Pre-intermediate і нижче «?» у Word Builder показує український переклад замість визначення.',
   'account.synced': 'Рівень і мова інтерфейсу зберігаються в акаунті.',
   'account.signOut': 'Вийти',
   'password.title': 'Змінити пароль',

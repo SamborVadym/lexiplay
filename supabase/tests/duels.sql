@@ -162,3 +162,29 @@ select public.my_duels('mine')
 -- case: FAIL a signed-out visitor lists duels
 set local role anon;
 select public.my_duels()
+-- case: the maker cancels a duel nobody joined; its turn goes, the round stays
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.finish_session((public.start_duel_turn((select id from duel)) ->> 'session')::uuid);
+select public.cancel_duel((select id from duel));
+reset role;
+select (select count(*) from public.duels) as duels, (select count(*) from public.challenge_sessions) as turns,
+  (select count(*) from public.word_builder_rounds) as rounds
+-- case: FAIL cancelling a duel someone joined
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.cancel_duel((select id from duel))
+-- case: FAIL cancelling someone else's duel
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.cancel_duel((select id from duel))

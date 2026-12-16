@@ -23,7 +23,7 @@ const RESULT = { session: 's-1', found: ['rot'], answers: [{ word: 'rot', uk: nu
 type Replies = Record<string, () => unknown>;
 
 const clientWith = (replies: Replies) => {
-  const rpc = jest.fn(async (name: string) => {
+  const rpc = jest.fn(async (name: string, _args?: unknown) => {
     const reply = replies[name];
     const data = reply ? reply() : new Error('none');
     return data instanceof Error ? { data: null, error: { message: data.message } } : { data, error: null };
@@ -106,6 +106,27 @@ describe('duels in Word Builder', () => {
       expect(await screen.findByText(text)).toBeInTheDocument();
       view.unmount();
     }
+  });
+
+  it('lets the maker cancel a duel nobody joined, after asking once more', async () => {
+    signIn();
+    const user = userEvent.setup();
+    let cancelled: unknown = new Error('joined');
+    const { client, rpc } = clientWith({
+      join_duel: () => ({ ...DUEL, me: 'creator', status: 'open', opponent: null, mine: { turn: 'done', score: 2 }, theirs: { turn: 'none' } }),
+      cancel_duel: () => cancelled,
+    });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    await user.click(await screen.findByRole('button', { name: 'Cancel duel' }));
+    await user.click(screen.getByRole('button', { name: 'No, keep it' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel duel' }));
+    expect(screen.getByText(/Cancel this duel\?/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel it' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The duel couldn’t be cancelled.');
+    cancelled = null;
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel it' }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/));
+    expect(rpc).toHaveBeenCalledWith('cancel_duel', { p_duel: ID });
   });
 
   it('asks a visitor to sign in, and says when a duel is taken, expired, missing or unreadable', async () => {

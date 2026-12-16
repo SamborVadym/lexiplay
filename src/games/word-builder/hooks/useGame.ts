@@ -123,10 +123,10 @@ export const useGame = ({
   };
 
   /** The daily challenge on the database: one checked round with fixed rules; null when it can't be started. */
-  const startChecked = async (source: CheckedSource): Promise<boolean> => {
+  const startChecked = async (start: () => Promise<CheckedStart | null>): Promise<boolean> => {
     setStarting(true);
     setStartFailed(false);
-    const started = await source.startDaily();
+    const started = await start();
     setStarting(false);
     if (!started) return false;
     setSession(started);
@@ -173,10 +173,17 @@ export const useGame = ({
   const startDaily = async () => {
     if (starting) return;
     setSession(null);
-    if (checked && (await startChecked(checked))) return;
+    if (checked && (await startChecked(checked.startDaily))) return;
     const date = dateKey(now());
     if (rounds) await startFromDatabase(rounds, date);
     else begin(dailyWord(date, bigWords), date);
+  };
+
+  /** Plays the player's turn of a duel (checked by the database); says so on the start screen when it can't. */
+  const startDuel = async (duel: string) => {
+    if (starting || !checked) return;
+    setSession(null);
+    if (!(await startChecked(() => checked.startDuel(duel)))) setStartFailed(true);
   };
 
   const reset = () => {
@@ -280,7 +287,7 @@ export const useGame = ({
     // A checked round's answers arrive only at the end; until then the database says how many there are.
     total: session && !checkedResult ? Math.max(session.possible, state.words.length) : totalWords(possible, state.words),
     /** The daily challenge: its number and whether this attempt counts, once the round is over. */
-    challenge: checkedResult ? { number: checkedResult.number, counted: checkedResult.counted, day: checkedResult.day } : null,
+    challenge: checkedResult && checkedResult.day !== null ? { number: checkedResult.number, counted: checkedResult.counted, day: checkedResult.day } : null,
     /** The round the database wrote for a checked round (for stats and best scores). */
     checkedRound: checkedResult,
     checked: session !== null,
@@ -299,6 +306,7 @@ export const useGame = ({
     },
     start,
     startDaily: () => void startDaily(),
+    startDuel: (duel: string) => void startDuel(duel),
     starting,
     startFailed,
     reset,

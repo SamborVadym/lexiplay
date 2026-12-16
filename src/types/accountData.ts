@@ -10,6 +10,8 @@ export type DataExport = {
   challengeSessions: unknown[];
   /** Every word found in Word Builder: when first, and how often. */
   collectedWords: unknown[];
+  /** Duels the person made or joined (their turns are in challengeSessions). */
+  duels: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

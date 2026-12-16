@@ -1,0 +1,109 @@
+import { Link } from 'react-router';
+import { Avatar } from '../../../components/Avatar';
+import { useDuel } from '../hooks/useDuel';
+import { useI18n } from '../hooks/useI18n';
+import { otherPlayer } from '../utils/duel';
+import { DuelInvite } from './DuelInvite';
+
+type Props = {
+  id: string;
+  /** Starts (or resumes) the player's turn. */
+  onPlay: (id: string) => void;
+  starting: boolean;
+  startFailed: boolean;
+};
+
+const button = 'btn btn-primary rounded-xl px-8 py-3 text-xl';
+
+/** A duel's page before and between turns: who challenges whom, the player's turn, waiting, and the outcome. */
+export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
+  const { t } = useI18n();
+  const lobby = useDuel(id);
+  const { duel, stage } = lobby;
+  const other = duel ? otherPlayer(duel) : null;
+  const otherName = other?.name ?? t('duel.friend');
+
+  return (
+    <section aria-labelledby="duel-title" className="flex w-full max-w-md flex-col items-center gap-5 text-center">
+      <h2 id="duel-title" className="text-2xl font-bold text-slate-100">
+        {t('duel.title')}
+      </h2>
+      {!lobby.available && <p className="text-slate-400">{t('duel.unavailable')}</p>}
+      {lobby.loading && <output className="text-slate-400">{t('duel.loading')}</output>}
+      {lobby.missing && <p className="text-slate-400">{t('duel.missing')}</p>}
+      {lobby.failed && (
+        <p role="alert" className="text-rose-400">
+          {t('duel.failed')}
+        </p>
+      )}
+
+      {duel && (
+        <div className="flex items-center gap-3">
+          <Avatar url={lobby.avatarOf(duel.creator.avatar)} name={duel.creator.name ?? ''} className="h-10 w-10 text-sm" />
+          <p className="text-slate-200">
+            {duel.me === 'creator' ? t('duel.youChallenge') : t('duel.challengesYou', { name: duel.creator.name ?? t('duel.friend') })}
+          </p>
+        </div>
+      )}
+
+      {stage === 'signIn' && (
+        <>
+          <p className="text-slate-300">{t('duel.signInText')}</p>
+          <button type="button" onClick={lobby.signIn} className={button}>
+            {t('duel.signIn')}
+          </button>
+        </>
+      )}
+      {stage === 'taken' && <p className="text-slate-400">{t('duel.taken')}</p>}
+      {stage === 'expired' && <p className="text-slate-400">{t('duel.expired')}</p>}
+
+      {(stage === 'play' || stage === 'resume') && duel && (
+        <>
+          <p className="text-slate-300">{t('duel.rules')}</p>
+          <button type="button" disabled={starting} onClick={() => onPlay(duel.id)} className={button}>
+            {stage === 'resume' ? t('duel.resume') : t('duel.play')}
+          </button>
+          {startFailed && (
+            <p role="alert" className="text-rose-400">
+              {t('duel.startFailed')}
+            </p>
+          )}
+        </>
+      )}
+
+      {(stage === 'waitingJoin' || stage === 'waitingTurn') && duel?.mine && (
+        <p className="text-slate-200" data-testid="duel-waiting">
+          {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
+          {stage === 'waitingJoin' ? t('duel.waitingJoin') : t('duel.waitingTurn', { name: otherName })}
+        </p>
+      )}
+
+      {duel?.me === 'creator' && duel.status === 'open' && <DuelInvite duel={duel} />}
+
+      {stage === 'done' && duel && (
+        <div className="flex flex-col gap-2" data-testid="duel-outcome">
+          <p className="text-2xl font-extrabold text-amber-400">
+            {duel.winner === 'me' ? t('duel.won') : duel.winner === 'them' ? t('duel.lost') : duel.winner === 'draw' ? t('duel.draw') : t('duel.over')}
+          </p>
+          {duel.mine && duel.theirs && (
+            <p className="text-slate-200">{t('duel.score', { mine: duel.mine.score ?? 0, theirs: duel.theirs.score ?? 0, name: otherName })}</p>
+          )}
+          {duel.bigWord && (
+            <p className="text-slate-300">
+              {t('duel.word')} <strong className="text-amber-400 uppercase">{duel.bigWord}</strong>
+            </p>
+          )}
+        </div>
+      )}
+
+      {duel && stage !== 'play' && stage !== 'resume' && (
+        <button type="button" onClick={lobby.reload} className="btn btn-secondary rounded-lg px-4 py-2">
+          {t('duel.refresh')}
+        </button>
+      )}
+      <Link to="/word-builder" className="text-amber-400 underline-offset-4 hover:underline">
+        {t('duel.back')}
+      </Link>
+    </section>
+  );
+};

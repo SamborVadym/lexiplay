@@ -6,11 +6,11 @@ import { removeAllAvatars } from './avatars';
 const PAGE = 1000;
 
 /** Every row of a table the person may read (only their own, by the tables' rules); null when it can't be read. */
-const ownRows = async (client: SupabaseClient, table: string, order: string): Promise<unknown[] | null> => {
+const ownRows = async (client: SupabaseClient, table: string, order: string, columns = '*'): Promise<unknown[] | null> => {
   const rows: unknown[] = [];
   try {
     for (let from = 0; ; from += PAGE) {
-      const { data, error } = await client.from(table).select('*').order(order).range(from, from + PAGE - 1);
+      const { data, error } = await client.from(table).select(columns).order(order).range(from, from + PAGE - 1);
       if (error || !Array.isArray(data)) return null;
       rows.push(...data);
       if (data.length < PAGE) return rows;
@@ -31,15 +31,17 @@ const ownProfile = async (client: SupabaseClient, userId: string): Promise<Recor
 
 /** All of the person's data in one object, for "Download my data"; null when any part can't be read. */
 export const exportData = async (client: SupabaseClient, account: Account, now = new Date()): Promise<DataExport | null> => {
-  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords] = await Promise.all([
+  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords, duels] = await Promise.all([
     ownProfile(client, account.id),
     ownRows(client, 'word_builder_rounds', 'played_at'),
     ownRows(client, 'typing_tests', 'played_at'),
     ownRows(client, 'saved_words', 'saved_at'),
     ownRows(client, 'challenge_sessions', 'started_at'),
     ownRows(client, 'collected_words', 'first_found_at'),
+    // A duel's word is readable only through its functions.
+    ownRows(client, 'duels', 'created_at', 'id, creator, opponent, created_at, joined_at'),
   ]);
-  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords) return null;
+  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels) return null;
   return {
     exportedAt: now.toISOString(),
     email: account.email,
@@ -49,6 +51,7 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     savedWords,
     challengeSessions,
     collectedWords,
+    duels,
   };
 };
 

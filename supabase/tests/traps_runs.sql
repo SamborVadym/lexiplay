@@ -24,7 +24,7 @@ declare
   run_id uuid := (select id from run);
 begin
   for i in 1..10 loop
-    update public.traps_runs set last_at = last_at - interval '2 seconds' where id = run_id;
+    update public.traps_runs set last_at = last_at - interval '2 seconds', started_at = started_at - interval '5 seconds' where id = run_id;
     perform set_config('role', 'authenticated', true);
     insert into log (reply) select public.answer_trap(run_id, (select trap from queue where n = i), case when i = 4 then 'wrong' else 'right' end);
     perform set_config('role', 'postgres', true);
@@ -33,7 +33,7 @@ end $$;
 set local role authenticated;
 insert into log (reply) select public.next_traps((select id from run), 10);
 reset role;
-update public.traps_runs set last_at = last_at - interval '2 seconds';
+update public.traps_runs set last_at = last_at - interval '2 seconds', started_at = started_at - interval '5 seconds';
 set local role authenticated;
 insert into log (reply) select public.answer_trap((select id from run), ((select reply from log where n = 12) -> 0 ->> 'id')::uuid, 'right');
 reset role;
@@ -97,3 +97,25 @@ insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
 insert into public.traps_runs (user_id, best, correct, answered, served) values ('11111111-1111-1111-1111-111111111111', 1, 1, 1, '{00000000-0000-0000-0000-000000000001}')
+-- case: a streak answered faster than a person reads does not rank
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.traps (topic, level, prompt, options, correct_index, explanation_uk, example_en)
+select 'calque', 'A2', 'Trap ' || n || ' ___.', array['wrong', 'right', 'other', 'more'], 1, 'Пояснення.', 'An example.' from generate_series(1, 12) n;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+create temporary table run on commit drop as select public.start_traps_run() as id;
+create temporary table served on commit drop as select public.next_traps((select id from run), 10) as reply;
+reset role;
+update public.traps_runs set last_at = last_at - interval '2 seconds';
+set local role authenticated;
+select public.answer_trap((select id from run), ((select reply from served) -> 0 ->> 'id')::uuid, 'right') ->> 'streak' as streak,
+  (select best from public.traps_runs where id = (select id from run)) as best
+-- case: FAIL a run longer than 50 traps
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.traps (topic, level, prompt, options, correct_index, explanation_uk, example_en)
+select 'calque', 'A2', 'Trap ' || n || ' ___.', array['wrong', 'right', 'other', 'more'], 1, 'Пояснення.', 'An example.' from generate_series(1, 60) n;
+insert into public.traps_runs (id, user_id, served, answered, correct, streak, best)
+select '00000000-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', array_agg(id), 50, 0, 0, 0 from (select id from public.traps limit 50) t;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+select public.next_traps('00000000-0000-0000-0000-0000000000aa', 10)

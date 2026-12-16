@@ -10,9 +10,11 @@ const COLOUR: Readonly<Record<DuelItemState, string>> = {
   won: 'text-emerald-400',
   lost: 'text-rose-400',
   draw: 'text-slate-300',
+  playFirst: 'text-amber-400',
   yourTurn: 'text-amber-400',
   waitingJoin: 'text-slate-400',
   waitingTurn: 'text-slate-400',
+  inProgress: 'text-slate-400',
   expired: 'text-slate-500',
 };
 

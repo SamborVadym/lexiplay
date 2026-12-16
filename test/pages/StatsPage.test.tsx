@@ -47,6 +47,22 @@ describe('the Statistics page', () => {
     expect(screen.getByText('Leaderboards are not available right now.')).toBeInTheDocument();
   });
 
+  it('has a Back button: the home page when opened directly, the previous page otherwise', async () => {
+    renderStats(null);
+    await userEvent.click(screen.getByRole('button', { name: '← Back' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
+  });
+
+  it('goes back to the previous page', async () => {
+    render(
+      <MemoryRouter initialEntries={['/word-builder', '/stats']} initialIndex={1}>
+        <App />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: '← Back' }));
+    expect(await screen.findByRole('link', { name: '← All games' })).toBeInTheDocument();
+  });
+
   it('shows each game’s board, with tabs and filters, and asks a visitor to sign in', async () => {
     const { rpc, client } = withRpc((args) => (args.p_game === 'typing-test' && args.p_a === 30 ? { total: 0, top: [], me: null } : BOARD));
     renderStats(client);

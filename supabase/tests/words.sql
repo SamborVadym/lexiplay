@@ -74,3 +74,11 @@ select count(*) as answers from public.round_answers
 -- case: FAIL a visitor calls the round check
 set local role anon;
 select public.round_words_ok('trouble', '{rot}')
+-- case: the extra words seed loads, and loading it twice adds nothing
+\i supabase/seed/extra_words.sql
+\i supabase/seed/extra_words.sql
+select count(*) > 9000 as loaded, count(*) = count(distinct word) as unique_words, bool_and(is_extra) as all_extra, bool_and(not is_answer and not is_big) as only_extra from public.words
+-- case: the extra words seed keeps a game word a game word (it only marks it as extra too)
+insert into public.words (word, is_answer, is_big) values ('aah', true, false);
+\i supabase/seed/extra_words.sql
+select is_answer, is_extra from public.words where word = 'aah'

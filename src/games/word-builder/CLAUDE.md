@@ -66,3 +66,9 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - The seed `supabase/seed/words.sql` is now the only copy of the translations; the bundled `valid-words.json` and `big-words.json` stay as the offline fallback.
 - With Supabase set up, the game plays database rounds (`useRoundSource` → `useGame({ rounds })`): "Start" and "Daily word" load a round (Start is disabled meanwhile, "Getting a word…"), and the round's answers are its dictionary. The bundled dictionary is not loaded up front (`useApp` passes an empty one); it is downloaded only when the database gives no round. Without Supabase (and in most tests) the game works exactly as before, synchronously from the bundled words. The database's daily word differs from the bundled FNV pick, so offline the daily word may differ from online.
 - Translations and definitions on the results screen still come from the bundled chunks; the round's own translations are kept in the store for a later switch.
+
+## Daily challenge (server-checked)
+
+- Signed in with Supabase, "Daily word" is the daily challenge: a checked round (`start_daily`, `submit_word`, `finish_session` in `supabase/migrations/20261216130000_checked_rounds.sql`). The database keeps the clock (3 minutes, words from 3 letters, whatever the player's settings), checks every word, and writes the round itself (`mode = 'daily'`); the browser never sends it. The answers come only with `finish_session`.
+- The day is Kyiv's. Only the first attempt of the day counts (for the board and the daily streak); later ones are practice. A reload resumes the running attempt.
+- Signed out, offline, or when the challenge can't start, "Daily word" is the plain daily round as before (uncounted on the daily board). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg

@@ -33,16 +33,15 @@ describe('MyWordsButton', () => {
     expect(screen.getByRole('button', { name: 'Close your saved words' })).toBeInTheDocument();
   });
 
-  it('says when it is open and when it is disabled', () => {
+  it('is hidden during a round, and says when it is open', () => {
     const { rerender } = render(<MyWordsButton count={2} disabled={false} open onClick={jest.fn()} />);
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(button).toHaveAttribute('title', 'Close your saved words');
     rerender(<MyWordsButton count={2} disabled onClick={jest.fn()} />);
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('title', 'Finish the round to open your saved words');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
     rerender(<MyWordsButton count={2} disabled={false} onClick={jest.fn()} />);
-    expect(button).toHaveAttribute('title', OPEN);
+    expect(screen.getByRole('button')).toHaveAttribute('title', OPEN);
   });
 });
 

@@ -111,7 +111,6 @@ export const wordBuilder: Record<MessageKey, Message> = {
 
   'myWords.button': 'Відкрити збережені слова, щоб повторити їх',
   'myWords.close': 'Закрити збережені слова',
-  'myWords.disabled': 'Закінчи раунд, щоб відкрити збережені слова',
   'myWords.title': 'Мої слова',
   'myWords.empty': 'Поки нічого не збережено. Після раунду натисни «Зберегти» біля пропущеного слова, щоб повторити його тут.',
   'myWords.list': 'Збережені слова',

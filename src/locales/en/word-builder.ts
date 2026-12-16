@@ -110,7 +110,6 @@ export const wordBuilder = {
 
   'myWords.button': 'Open the words you saved, to revise them',
   'myWords.close': 'Close your saved words',
-  'myWords.disabled': 'Finish the round to open your saved words',
   'myWords.title': 'My words',
   'myWords.empty': 'Nothing saved yet. After a round, press "Save" next to a word you missed to revise it here.',
   'myWords.list': 'Saved words',

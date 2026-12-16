@@ -85,7 +85,10 @@ describe('fetchHelp', () => {
     expect(await fetchHelp('kitchen', 'beginner', lookup)).toBe(definition);
   });
 
-  it('uses the real definition lookup by default', async () => {
-    expect(await fetchHelp('kitchen', 'advanced')).toMatchObject({ status: 'found' });
+  it('uses the online dictionary by default', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = jest.fn(() => Promise.resolve({ status: 404 } as Response)) as unknown as typeof fetch;
+    expect(await fetchHelp('qqqq', 'advanced')).toEqual({ status: 'missing' });
+    globalThis.fetch = original;
   });
 });

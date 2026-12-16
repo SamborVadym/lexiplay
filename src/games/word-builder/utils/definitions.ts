@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DefinitionEntry, DefinitionResult } from '../types/definitions';
 import type { FetchDeps } from '../types/network';
 import { cacheDefinition, getCachedDefinition } from './definitionCache';
@@ -5,9 +6,38 @@ import { DICTIONARY_API, LOOKUP_TIMEOUT_MS } from './onlineDictionary';
 
 const MAX_ENTRIES = 2;
 
-/** The bundled definitions are a separate chunk (the game itself doesn't need them), loaded on first use. */
-const loadBundled = async (): Promise<Record<string, DefinitionEntry[]>> =>
-  (await import('../data/big-word-definitions.json')).default as Record<string, DefinitionEntry[]>;
+/** The definitions the database keeps for a word (the big words), or null when it has none (or no way to ask). */
+export type StoredDefinitions = (word: string) => Promise<DefinitionEntry[] | null>;
+
+const none: StoredDefinitions = () => Promise.resolve(null);
+
+/** Answers already asked of the database in this tab. */
+const asked = new Map<string, DefinitionEntry[] | null>();
+
+/** Forgets the answers asked so far (for tests). */
+export const clearStoredDefinitions = (): void => asked.clear();
+
+const isEntry = (value: unknown): value is DefinitionEntry =>
+  isRecord(value) && typeof value['partOfSpeech'] === 'string' && typeof value['text'] === 'string' && value['text'] !== '';
+
+/** One small lookup in `words.definitions` per word, remembered for the tab. A failed lookup is not remembered. */
+export const createStoredDefinitions =
+  (client: SupabaseClient | null): StoredDefinitions =>
+  async (word) => {
+    if (asked.has(word)) return asked.get(word) ?? null;
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from('words').select('definitions').eq('word', word).maybeSingle();
+      if (error) return null;
+      const raw: unknown = data?.definitions;
+      const entries = Array.isArray(raw) ? raw.filter(isEntry).slice(0, MAX_ENTRIES) : [];
+      const value = entries.length > 0 ? entries : null;
+      asked.set(word, value);
+      return value;
+    } catch {
+      return null;
+    }
+  };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -35,11 +65,10 @@ const toResult = (entries: DefinitionEntry[] | null): DefinitionResult =>
 /** Cache first, then dictionaryapi.dev. Failures are "unavailable" (not cached), never an exception. */
 export const fetchDefinition = async (
   word: string,
-  { fetchFn = (...args) => fetch(...args), storage, timeoutMs = LOOKUP_TIMEOUT_MS }: FetchDeps = {},
+  { fetchFn = (...args) => fetch(...args), storage, timeoutMs = LOOKUP_TIMEOUT_MS, stored = none }: FetchDeps & { stored?: StoredDefinitions } = {},
 ): Promise<DefinitionResult> => {
-  // Every big word ships with a definition, so the tooltip works offline and never rate-limits.
-  const bundled = await loadBundled().catch((): Record<string, DefinitionEntry[]> => ({}));
-  const own = Object.hasOwn(bundled, word) ? bundled[word] : undefined;
+  // Every big word has a definition in the database, so its tooltip never goes to the free online dictionary.
+  const own = await stored(word);
   if (own) return { status: 'found', entries: own };
 
   const cached = getCachedDefinition(word, storage);

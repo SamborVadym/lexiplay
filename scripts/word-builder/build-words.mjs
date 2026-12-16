@@ -135,20 +135,7 @@ for (const word of [...new Set(candidates)].sort()) {
   subs.forEach((s) => valid.add(s));
 }
 
-// Words the online check may confirm: Scrabble-list words that fit inside some big word (the bundled dictionary above holds the
-// common ones; this holds the rest). Acronyms and names such as "nato" are not in the Scrabble list, so the online dictionary
-// can never get them accepted, even though it happily answers 200 for them.
-const bigProfiles = bigWords.map(countLetters);
-const fitsSomeBigWord = (word) => {
-  const counts = countLetters(word);
-  return bigProfiles.some((big) => Object.entries(counts).every(([letter, n]) => (big[letter] ?? 0) >= n));
-};
-const extra = [...scrabble].filter(
-  (w) => w.length >= MIN_WORD && w.length <= MAX_BIG_LENGTH && !valid.has(w) && !excluded.has(w) && fitsSomeBigWord(w),
-);
-
 const out = (name, data) => fs.writeFileSync(new URL(`../../src/games/word-builder/data/${name}`, import.meta.url), JSON.stringify(data) + '\n');
 out('big-words.json', bigWords);
 out('valid-words.json', [...valid].sort());
-out('extra-words.json', extra.sort());
 process.stdout.write(`${bigWords.length} big words, ${valid.size} valid words\n`);

@@ -1,5 +1,6 @@
 import { cacheDefinition, getCachedDefinition } from '../../../../src/games/word-builder/utils/definitionCache';
-import { fetchDefinition, parseDefinitions } from '../../../../src/games/word-builder/utils/definitions';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { clearStoredDefinitions, createStoredDefinitions, fetchDefinition, parseDefinitions } from '../../../../src/games/word-builder/utils/definitions';
 
 const answer = [
   {
@@ -114,17 +115,60 @@ describe('fetchDefinition', () => {
   });
 });
 
-describe('the bundled definitions chunk', () => {
-  afterEach(() => jest.dontMock('../../../../src/games/word-builder/data/big-word-definitions.json'));
+describe('definitions stored in the database', () => {
+  const entries = [{ partOfSpeech: 'noun', text: 'A difficulty.' }];
 
-  it('falls back to the online dictionary when the chunk cannot be loaded', async () => {
-    await jest.isolateModulesAsync(async () => {
-      jest.doMock('../../../../src/games/word-builder/data/big-word-definitions.json', () => {
-        throw new Error('chunk failed');
-      });
-      const { fetchDefinition: fetchIt } = await import('../../../../src/games/word-builder/utils/definitions');
-      const result = await fetchIt('rare', { fetchFn: respond(200), storage: window.sessionStorage });
-      expect(result.status).toBe('found');
-    });
+  /** A client whose `words` table answers with `definitions` by word, or fails. */
+  const clientWith = (rows: Record<string, unknown>, failure?: 'error' | 'throws') => {
+    const from = jest.fn(() => ({
+      select: () => ({
+        eq: (_column: string, word: string) => {
+          if (failure === 'throws') throw new Error('offline');
+          return {
+            maybeSingle: () =>
+              Promise.resolve(
+                failure === 'error'
+                  ? { data: null, error: { message: 'no' } }
+                  : { data: Object.hasOwn(rows, word) ? { definitions: rows[word] } : null, error: null },
+              ),
+          };
+        },
+      }),
+    }));
+    return { client: { from } as unknown as SupabaseClient, from };
+  };
+
+  beforeEach(() => clearStoredDefinitions());
+
+  it('are asked once per word, also when there are none', async () => {
+    const { client, from } = clientWith({ trouble: entries });
+    const stored = createStoredDefinitions(client);
+    expect(await stored('trouble')).toEqual(entries);
+    expect(await stored('trouble')).toEqual(entries);
+    expect(await stored('zzz')).toBeNull();
+    expect(await stored('zzz')).toBeNull();
+    expect(from).toHaveBeenCalledTimes(2);
+  });
+
+  it('keep only well-formed entries, at most two', async () => {
+    const messy = [{ partOfSpeech: 'noun', text: 'One.' }, 7, { partOfSpeech: 'verb', text: '' }, { partOfSpeech: 'verb', text: 'Two.' }, { partOfSpeech: 'adj', text: 'Three.' }];
+    const stored = createStoredDefinitions(clientWith({ a: messy, b: 'text', c: [] }).client);
+    expect(await stored('a')).toEqual([{ partOfSpeech: 'noun', text: 'One.' }, { partOfSpeech: 'verb', text: 'Two.' }]);
+    expect(await stored('b')).toBeNull();
+    expect(await stored('c')).toBeNull();
+  });
+
+  it('are none without a client, and a failed lookup is not remembered', async () => {
+    expect(await createStoredDefinitions(null)('trouble')).toBeNull();
+    expect(await createStoredDefinitions(clientWith({}, 'error').client)('trouble')).toBeNull();
+    expect(await createStoredDefinitions(clientWith({}, 'throws').client)('trouble')).toBeNull();
+    expect(await createStoredDefinitions(clientWith({ trouble: entries }).client)('trouble')).toEqual(entries);
+  });
+
+  it('come first, so the online dictionary is not asked for them', async () => {
+    const fetchFn = respond(200);
+    const result = await fetchDefinition('trouble', { fetchFn, storage: window.sessionStorage, stored: () => Promise.resolve(entries) });
+    expect(result).toEqual({ status: 'found', entries });
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });

@@ -25,3 +25,11 @@ insert into public.word_builder_rounds (user_id, client_id, duration_minutes, mi
 alter table public.word_builder_rounds enable trigger user;
 set local role authenticated; select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
 select b -> 'me' as me, b -> 'total' as total from public.daily_board(public.kyiv_today(), 1) b
+-- case: deleting your results removes your daily challenge attempts too
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.finish_session((public.start_daily() ->> 'session')::uuid);
+select public.delete_my_results();
+select (select count(*) from public.challenge_sessions) as sessions, (select count(*) from public.word_builder_rounds) as rounds

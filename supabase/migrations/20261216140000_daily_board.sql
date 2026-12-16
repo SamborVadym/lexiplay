@@ -48,3 +48,22 @@ $$;
 
 revoke execute on function public.daily_board(date, int) from public;
 grant execute on function public.daily_board(date, int) to anon, authenticated;
+
+-- "Delete my results" also removes the player's daily challenge attempts (their words are results too).
+create or replace function public.delete_my_results()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not signed in' using errcode = '42501';
+  end if;
+  delete from public.challenge_sessions where user_id = me;
+  delete from public.word_builder_rounds where user_id = me;
+  delete from public.typing_tests where user_id = me;
+end;
+$$;

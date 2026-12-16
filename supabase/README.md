@@ -51,3 +51,10 @@ longer in the game.
 ## Auth settings to keep in step with the app
 
 - Authentication → Providers → Email → **Minimum password length: 8**, and **Password requirements: letters and digits**. The app asks for the same (`src/utils/credentials.ts`), but only this setting stops a client that skips the app.
+
+## Extra words and the round check
+
+`seed/extra_words.sql` loads the "extra words" (real words that fit inside a big word but are not in the game's list;
+the online dictionary may confirm only these). Run it after the `extra_words_and_round_check` migration and the words
+seed. The migration also adds a check on saved Word Builder rounds: every found word must be an answer of the round's
+big word, or an extra word that fits its letters.

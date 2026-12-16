@@ -48,3 +48,29 @@ select definitions -> 0 ->> 'text' as text from public.words where word = 'troub
 insert into public.words (word, is_answer, definitions) values ('zzz', true, '[{"a":1},{"a":2},{"a":3}]')
 -- case: FAIL definitions that are not a list
 insert into public.words (word, is_answer, definitions) values ('zzz', true, '{"a": 1}')
+-- case: a round with answers and an extra word is saved
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.words (word, is_answer, is_big, is_extra) values ('trouble', false, true, false), ('rot', true, false, false), ('tub', true, false, false), ('blue', false, false, true);
+select public.rebuild_round_answers();
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+insert into public.word_builder_rounds (client_id, duration_minutes, min_word_length, big_word, found_words) values (gen_random_uuid(), 3, 3, 'trouble', '{rot,tub,blue}');
+select words_found from public.word_builder_rounds
+-- case: FAIL a round with a word that is not a word of the round
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false);
+select public.rebuild_round_answers();
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+insert into public.word_builder_rounds (client_id, duration_minutes, min_word_length, big_word, found_words) values (gen_random_uuid(), 3, 3, 'trouble', '{rot,toe}')
+-- case: FAIL an extra word that does not fit the big word's letters
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.words (word, is_answer, is_big, is_extra) values ('trouble', false, true, false), ('zebra', false, false, true);
+select public.rebuild_round_answers();
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+insert into public.word_builder_rounds (client_id, duration_minutes, min_word_length, big_word, found_words) values (gen_random_uuid(), 3, 3, 'trouble', '{zebra}')
+-- case: an extra word is not an answer of any round
+insert into public.words (word, is_answer, is_big, is_extra) values ('trouble', false, true, false), ('blue', false, false, true);
+select public.rebuild_round_answers();
+select count(*) as answers from public.round_answers
+-- case: FAIL a visitor calls the round check
+set local role anon;
+select public.round_words_ok('trouble', '{rot}')

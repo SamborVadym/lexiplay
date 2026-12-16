@@ -13,7 +13,9 @@ const RECORD = {
   recent: [
     { id: 'd1', at, opponent: { name: 'Ann_A', avatar: 'u1/a.webp' }, status: 'done', outcome: 'won', mine: 4, theirs: 2 },
     { id: 'd2', at, opponent: { name: null, avatar: null }, status: 'done', outcome: 'draw', mine: 1, theirs: 1 },
-    { id: 'd3', at, opponent: null, status: 'open', outcome: null, mine: null, theirs: null },
+    { id: 'd3', at, opponent: null, status: 'open', outcome: null, my_turn: 'done', mine: null, theirs: null },
+    { id: 'd5', at, opponent: { name: 'Cy_C', avatar: null }, status: 'ready', outcome: null, my_turn: 'ready', mine: null, theirs: null },
+    { id: 'd6', at, opponent: { name: 'Di_D', avatar: null }, status: 'ready', outcome: null, my_turn: 'done', mine: null, theirs: null },
     { id: 'd4', at, opponent: { name: 'Bob_B', avatar: null }, status: 'expired', outcome: null, mine: null, theirs: null },
   ],
 };
@@ -44,7 +46,9 @@ describe('the profile’s duels', () => {
     expect(links.map((link) => link.textContent)).toEqual([
       expect.stringMatching(/vs Ann_A.*Won 4:2/),
       expect.stringMatching(/vs a friend.*Draw 1:1/),
-      expect.stringMatching(/No opponent yet.*Not accepted yet/),
+      expect.stringMatching(/No opponent yet.*Waiting for someone to accept/),
+      expect.stringMatching(/vs Cy_C.*Your turn: play/),
+      expect.stringMatching(/vs Di_D.*Waiting for Di_D/),
       expect.stringMatching(/vs Bob_B.*Expired/),
     ]);
     expect(links[0]).toHaveAttribute('href', '/word-builder/duel/d1');

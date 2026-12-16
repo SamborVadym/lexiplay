@@ -149,6 +149,8 @@ export const wordBuilder: Record<MessageKey, Message> = {
   'duel.score': 'Ти {mine} : {theirs} {name}',
   'duel.word': 'Слово:',
   'duel.you': 'Ти',
+  'duel.winnerIs': 'Перемога в цій дуелі: {name}.',
+  'duel.signInResult': 'Грав у цій дуелі? Увійди, щоб побачити слова обох гравців.',
   'duel.noTurn': 'Не зіграв вчасно',
   'duel.bothFound': {
     one: 'Сірим: {count} слово, яке знайшли ви обоє.',

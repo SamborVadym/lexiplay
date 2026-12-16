@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
-import { canRematch, otherPlayer } from '../utils/duel';
+import { canRematch, otherPlayer, winnerName } from '../utils/duel';
 import { DuelResult } from './DuelResult';
 import { RematchButton } from './RematchButton';
 import { DuelInvite } from './DuelInvite';
@@ -87,7 +87,23 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           <p className="text-2xl font-extrabold text-amber-400">
             {duel.winner === 'me' ? t('duel.won') : duel.winner === 'them' ? t('duel.lost') : duel.winner === 'draw' ? t('duel.draw') : t('duel.over')}
           </p>
-          <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+          {duel.me ? (
+            <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+          ) : (
+            <>
+              {(duel.winner === 'creator' || duel.winner === 'opponent') && (
+                <p className="text-slate-200">{t('duel.winnerIs', { name: winnerName(duel) ?? t('duel.friend') })}</p>
+              )}
+              {!lobby.signedIn && (
+                <>
+                  <p className="text-slate-300">{t('duel.signInResult')}</p>
+                  <button type="button" onClick={lobby.signIn} className={button}>
+                    {t('duel.signIn')}
+                  </button>
+                </>
+              )}
+            </>
+          )}
           {duel.bigWord && (
             <p className="text-slate-300">
               {t('duel.word')} <strong className="text-amber-400 uppercase">{duel.bigWord}</strong>

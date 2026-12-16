@@ -12,6 +12,7 @@ import { useOnlineCheck } from '../hooks/useOnlineCheck';
 import { useRoundSource } from '../hooks/useRoundSource';
 import { useStats } from '../hooks/useStats';
 import { useDuelId } from '../hooks/useDuel';
+import { DuelsCard } from '../../../components/DuelsCard';
 import { ChallengeFriend } from './ChallengeFriend';
 import { DuelLobby } from './DuelLobby';
 import { LaunchFromAddress } from './LaunchFromAddress';
@@ -129,6 +130,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
       stats={stats}
     />
     <ChallengeFriend />
+    <DuelsCard />
     </>
   );
 };

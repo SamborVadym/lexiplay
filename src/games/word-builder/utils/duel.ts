@@ -71,6 +71,13 @@ export const duelColumns = (duel: DuelView): [DuelColumn, DuelColumn] => {
   ];
 };
 
+/** For someone who isn't one of the players: the winner's name (null: a draw or no winner), as `get_duel` names them. */
+export const winnerName = (duel: DuelView): string | null => {
+  if (duel.winner === 'creator') return duel.creator.name;
+  if (duel.winner === 'opponent') return duel.opponent?.name ?? null;
+  return null;
+};
+
 /** Whether the viewer can ask for a rematch: one of its two players, and the duel is over. */
 export const canRematch = (duel: DuelView): boolean =>
   duel.me !== null && duel.opponent !== null && (duel.status === 'done' || duel.status === 'expired');

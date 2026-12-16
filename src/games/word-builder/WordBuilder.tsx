@@ -6,6 +6,7 @@ import { SettingsScreen } from './components/SettingsScreen';
 import { useI18n } from './hooks/useI18n';
 import { LearnerContext } from './hooks/useLearner';
 import { useApp } from './hooks/useApp';
+import { CollectionContext } from './hooks/useCollection';
 import { SavedWordsContext } from './hooks/useSavedWords';
 
 /** Word Builder as a Lexiplay module: the theme and the interface language come from Lexiplay. */
@@ -17,6 +18,7 @@ export const WordBuilder = () => {
   return (
     <LearnerContext value={settings.level}>
     <SavedWordsContext value={app.savedWords}>
+    <CollectionContext value={app.collection}>
     <div data-animations={settings.animations ? 'on' : 'off'} className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-8 pt-2 text-slate-100">
       <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
       <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
@@ -47,6 +49,7 @@ export const WordBuilder = () => {
         </div>
       )}
     </div>
+    </CollectionContext>
     </SavedWordsContext>
     </LearnerContext>
   );

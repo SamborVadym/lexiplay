@@ -7,6 +7,7 @@ import { useDailyStreak } from '../hooks/useDailyStreak';
 import { useFeedback } from '../hooks/useFeedback';
 import { useGame } from '../hooks/useGame';
 import { useRecordRound } from '../hooks/useRecordRound';
+import { useNewWords } from '../hooks/useNewWords';
 import { useOnlineCheck } from '../hooks/useOnlineCheck';
 import { useRoundSource } from '../hooks/useRoundSource';
 import { useStats } from '../hooks/useStats';
@@ -59,6 +60,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
   const daily = useDailyStreak({ finished: counted && game.challenge?.counted !== false, dailyDate: game.dailyDate });
   const stats = useStats({ finished: counted, score: game.words.length });
   const place = useChallengePlace(game.challenge);
+  const newWords = useNewWords(counted, game.words);
   const playing = game.phase === 'playing';
 
   useEffect(() => {
@@ -98,6 +100,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         daily={game.daily && counted && game.challenge?.counted !== false ? daily : null}
         challenge={game.challenge}
         place={place}
+        newWords={newWords}
         endedEarly={game.endedEarly}
         stats={stats}
         showAll={game.showAll}

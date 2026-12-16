@@ -72,3 +72,8 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - Signed in with Supabase, "Daily word" is the daily challenge: a checked round (`start_daily`, `submit_word`, `finish_session` in `supabase/migrations/20261216130000_checked_rounds.sql`). The database keeps the clock (3 minutes, words from 3 letters, whatever the player's settings), checks every word, and writes the round itself (`mode = 'daily'`); the browser never sends it. The answers come only with `finish_session`.
 - The day is Kyiv's. Only the first attempt of the day counts (for the board and the daily streak); later ones are practice. A reload resumes the running attempt.
 - Signed out, offline, or when the challenge can't start, "Daily word" is the plain daily round as before (uncounted on the daily board). Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
+
+## Word collection
+
+- Every word found in a saved round goes into `collected_words` through a database trigger (`20261216150000_word_collection.sql`); the browser never writes it. `my_collection()` returns the player's words with how many players have each, for rarity (`rarityOf`: half or more of collectors common, a fifth uncommon, a twentieth rare, fewer epic).
+- Collector levels at 50, 150, 400, 1,000 and 2,500 words (`COLLECTOR_LEVELS`). The Collection tab sits beside Saved in My words (signed in only); the results screen says "+N new words" (`useNewWords`).

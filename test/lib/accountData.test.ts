@@ -33,6 +33,7 @@ describe('account data', () => {
     expect(data?.wordBuilderRounds).toHaveLength(1001);
     expect(data?.typingTests).toEqual([]);
     expect(data?.challengeSessions).toEqual([]);
+    expect(data?.collectedWords).toEqual([]);
     expect(data?.profile).toEqual({ id: 'u1' });
   });
 

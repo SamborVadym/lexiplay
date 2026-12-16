@@ -3,6 +3,7 @@ import { useSupabase } from '../../../hooks/useSupabase';
 import { useAppStore } from '../../../store/appStore';
 import type { Settings } from '../types/settings';
 import { useDictionary } from './useDictionary';
+import { useCollectionStore } from './useCollection';
 import { useSavedWordsStore } from './useSavedWords';
 import { usePreference } from '../../../hooks/usePreference';
 import { isGameSettings } from '../utils/settings';
@@ -26,6 +27,7 @@ export const useApp = () => {
     if (Object.keys(rest).length > 0) update(rest);
   };
   const savedWords = useSavedWordsStore();
+  const collection = useCollectionStore();
   const [page, setPage] = useState<'game' | 'settings' | 'words'>('game');
   const [playing, setPlaying] = useState(false);
 
@@ -33,6 +35,7 @@ export const useApp = () => {
     dictionary,
     settings,
     savedWords,
+    collection,
     updateSettings,
     page,
     playing,

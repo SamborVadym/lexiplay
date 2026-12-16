@@ -3,14 +3,18 @@ export type TrapTopic = 'false-friend' | 'calque' | 'preposition' | 'confused-pa
 
 export type TrapLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
-/** One trap. The prompt, options and example are English; the explanation is Ukrainian. */
-export type Trap = {
+/** A trap as the server hands it out: no answer until it is answered. The prompt and options are English. */
+export type TrapQuestion = {
   id: string;
   topic: TrapTopic;
   level: TrapLevel;
   /** A sentence with a gap (`___`) or a question. */
   prompt: string;
   options: readonly string[];
+};
+
+/** One trap with its answer (the bundled set). The explanation is Ukrainian. */
+export type Trap = TrapQuestion & {
   /** Index into `options`. */
   correctIndex: number;
   explanationUk: string;
@@ -18,8 +22,11 @@ export type Trap = {
   example: string;
 };
 
-/** A trap as shown: its options in this round's order. */
-export type PresentedTrap = { trap: Trap; options: readonly string[]; correct: number };
+/** What answering a trap shows: the right option, why, an example, and the streak of right answers in a row. */
+export type TrapReveal = { answer: string; explanationUk: string; example: string; streak: number; best: number };
+
+/** A trap as shown: its options in this round's order, and once answered, the right one and the explanation. */
+export type PresentedTrap = { trap: TrapQuestion; options: readonly string[]; correct: number | null; reveal: TrapReveal | null };
 
 export type TrapsPhase = 'intro' | 'loading' | 'playing';
 
@@ -27,18 +34,27 @@ export type TrapsState = {
   phase: TrapsPhase;
   /** Decides the order of each trap's options. */
   seed: number;
-  traps: readonly Trap[];
+  traps: readonly TrapQuestion[];
   /** Equal to the number of traps once the round is finished. */
   step: number;
-  /** The shown option picked, per trap answered so far. */
+  /** The shown option picked, per trap answered so far (the last one may still be waiting for its reveal). */
   picks: readonly number[];
+  reveals: readonly TrapReveal[];
+  /** Right answers in a row in this visit, across rounds, and the best of this visit. */
+  streak: number;
+  best: number;
+  /** The last answer couldn't be checked. */
+  failed: boolean;
 };
 
 export type TrapsAction =
   | { type: 'loading' }
-  | { type: 'loaded'; traps: readonly Trap[]; seed: number }
+  | { type: 'loaded'; traps: readonly TrapQuestion[]; seed: number }
   | { type: 'pick'; index: number }
-  | { type: 'next' };
+  | { type: 'revealed'; reveal: TrapReveal }
+  | { type: 'failed' }
+  | { type: 'next' }
+  | { type: 'restart' };
 
 export type TopicScore = { topic: TrapTopic; correct: number; total: number };
 
@@ -47,4 +63,6 @@ export type TrapsSummary = {
   total: number;
   topics: readonly TopicScore[];
   missed: readonly { presented: PresentedTrap; picked: number }[];
+  streak: number;
+  best: number;
 };

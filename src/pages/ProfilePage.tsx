@@ -9,6 +9,7 @@ import { LearningSection } from '../components/profile/LearningSection';
 import { PhotoSection } from '../components/profile/PhotoSection';
 import { RoleSection } from '../components/profile/RoleSection';
 import { StatsSection } from '../components/profile/StatsSection';
+import { TrapsSection } from '../components/profile/TrapsSection';
 import { useAccount } from '../hooks/useAuth';
 import { useI18n } from '../hooks/useI18n';
 import { useSupabase } from '../hooks/useSupabase';
@@ -49,6 +50,7 @@ export const ProfilePage = () => {
       {profileLoaded && <IdentitySection />}
       <StatsSection />
       <DuelsSection />
+      <TrapsSection />
       <LeagueSection />
       <LearningSection />
       {profileLoaded && <RoleSection />}

@@ -16,6 +16,8 @@ export type DataExport = {
   leagueWeeks: unknown[];
   /** How each finished week ended: tier, place, points, moved up or down. */
   leagueResults: unknown[];
+  /** English Traps visits: traps answered, right, and the longest streak. */
+  trapsRuns: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

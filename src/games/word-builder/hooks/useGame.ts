@@ -38,6 +38,10 @@ type Entry = { input: string; picked: number[] };
 
 const EMPTY_ENTRY: Entry = { input: '', picked: [] };
 
+/** When a checked round can't be finished (no connection), it is asked again this many times, this far apart. */
+const FINISH_RETRIES = 4;
+const FINISH_RETRY_MS = 2000;
+
 /** Solo game state. A multiplayer mode can reuse the reducer and swap where the big word and timer come from. */
 export const useGame = ({
   dictionary,
@@ -98,13 +102,23 @@ export const useGame = ({
   useEffect(() => {
     if (state.phase !== 'finished' || !session || !checked || checkedResult?.session === session.session) return undefined;
     let current = true;
-    void checked.finish(session.session).then((result) => {
-      if (!current || !result) return;
-      setCheckedResult(result);
-      setRoundWords(new Set(result.answers));
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A dropped connection at the very end must not lose the answers: ask again a few times.
+    const attempt = (left: number) => {
+      void checked.finish(session.session).then((result) => {
+        if (!current) return;
+        if (result) {
+          setCheckedResult(result);
+          setRoundWords(new Set(result.answers));
+        } else if (left > 0) {
+          timer = setTimeout(() => attempt(left - 1), FINISH_RETRY_MS);
+        }
+      });
+    };
+    attempt(FINISH_RETRIES);
     return () => {
       current = false;
+      clearTimeout(timer);
     };
   }, [state.phase, session, checked, checkedResult]);
 

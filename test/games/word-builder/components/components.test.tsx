@@ -133,13 +133,18 @@ describe('ResultsScreen', () => {
 
   it('says whether a daily challenge attempt counts', () => {
     const { rerender } = render(
-      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: 4, counted: true }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: 4, counted: true, day: "2026-12-19" }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
     );
     expect(screen.getByTestId('challenge')).toHaveTextContent('Daily challenge #4: this attempt counts.');
     rerender(
-      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: null, counted: false }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: null, counted: false, day: null }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
     );
     expect(screen.getByTestId('challenge')).toHaveTextContent('practice');
+    expect(screen.queryByTestId('challenge-place')).not.toBeInTheDocument();
+    rerender(
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: 4, counted: true, day: '2026-12-19' }} place={{ place: 2, total: 7 }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+    );
+    expect(screen.getByTestId('challenge-place')).toHaveTextContent('You are #2 of 7 today!');
   });
 
   describe('Share', () => {

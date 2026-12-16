@@ -58,7 +58,7 @@ describe('useGame: the daily challenge, checked by the database', () => {
     expect(result.current.words).toEqual(['rot']);
 
     act(() => result.current.endNow());
-    await waitFor(() => expect(result.current.challenge).toEqual({ number: 1, counted: true }));
+    await waitFor(() => expect(result.current.challenge).toEqual({ number: 1, counted: true, day: '2026-12-16' }));
     expect(checked.finish).toHaveBeenCalledWith('s-1');
     expect(result.current.possible).toEqual(['blue', 'rot', 'tub']);
     expect(result.current.checkedRound).toEqual(RESULT);

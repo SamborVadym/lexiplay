@@ -1,3 +1,4 @@
+import type { DailyBoard } from '../types/dailyBoard';
 import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod } from '../types/leaderboard';
 
 export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
@@ -50,4 +51,13 @@ export const parseBoard = (raw: unknown): Board | null => {
 export const scoreToPass = (game: BoardGame, me: BoardMe): number | null => {
   if (me.above === null) return null;
   return game === 'word-builder' ? me.above - me.score + 1 : Math.round((me.above - me.score) * 10 + 1) / 10;
+};
+
+/** The database's `daily_board` reply; null when it isn't one. */
+export const parseDailyBoard = (raw: unknown): DailyBoard | null => {
+  const board = parseBoard(raw);
+  if (!board || !isRecord(raw)) return null;
+  const day = text(raw['day']);
+  const number = num(raw['number']);
+  return day && number !== null ? { ...board, day, number } : null;
 };

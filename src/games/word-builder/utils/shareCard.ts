@@ -22,6 +22,7 @@ const STYLES: Record<ShareSection['kind'], { size: number; fill: string }> = {
   title: { size: 112, fill: AMBER },
   word: { size: 96, fill: SLATE_100 },
   streak: { size: 68, fill: AMBER },
+  place: { size: 68, fill: AMBER },
   found: { size: 80, fill: EMERALD },
   link: { size: 52, fill: SLATE_100 },
 };

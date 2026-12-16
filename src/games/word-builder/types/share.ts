@@ -11,6 +11,8 @@ export type ShareContent = {
   total: number;
   /** Set for a daily round: the streak after it. */
   dailyStreak?: number | null;
+  /** Set for a daily challenge attempt: Daily #number and, when it counts, the place that day. */
+  challenge?: { number: number; place: number | null; total: number | null } | null;
 };
 
 /** The parts of `navigator` that sharing uses (for tests). */
@@ -38,4 +40,4 @@ export type CardOp =
 export type CardLayout = { width: number; height: number; background: string; ops: CardOp[] };
 
 /** One line of a shared result. The text and the picture are both built from the same list, so they can't drift apart. */
-export type ShareSection = { kind: 'title' | 'word' | 'streak' | 'found' | 'link'; text: string };
+export type ShareSection = { kind: 'title' | 'word' | 'streak' | 'place' | 'found' | 'link'; text: string };

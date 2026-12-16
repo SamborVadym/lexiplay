@@ -1,3 +1,4 @@
+import { DailyBoardCard } from '../components/stats/DailyBoardCard';
 import { LeaderboardCard } from '../components/stats/LeaderboardCard';
 import { PlatformNumbers } from '../components/stats/PlatformNumbers';
 import { usePlatformSummary } from '../hooks/usePlatformSummary';
@@ -17,6 +18,7 @@ export const StatsPage = () => {
       <h1 className="text-3xl font-extrabold text-slate-100">{t('stats.title')}</h1>
       <p className="max-w-2xl text-slate-300">{t('stats.intro')}</p>
       {summary && <PlatformNumbers summary={summary} />}
+      {available && <DailyBoardCard limit={10} id="stats" />}
       {available ? (
         <div className="grid gap-6 lg:grid-cols-2">
           {GAMES.map((game) => (

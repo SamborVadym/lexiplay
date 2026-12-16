@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useBestScores } from '../hooks/useBestScores';
+import { useChallengePlace } from '../hooks/useChallengePlace';
 import { useCheckedSource } from '../hooks/useCheckedSource';
 import { roundFromChecked } from '../utils/checked';
 import { useDailyStreak } from '../hooks/useDailyStreak';
@@ -57,6 +58,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
   });
   const daily = useDailyStreak({ finished: counted && game.challenge?.counted !== false, dailyDate: game.dailyDate });
   const stats = useStats({ finished: counted, score: game.words.length });
+  const place = useChallengePlace(game.challenge);
   const playing = game.phase === 'playing';
 
   useEffect(() => {
@@ -95,6 +97,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         best={best}
         daily={game.daily && counted && game.challenge?.counted !== false ? daily : null}
         challenge={game.challenge}
+        place={place}
         endedEarly={game.endedEarly}
         stats={stats}
         showAll={game.showAll}

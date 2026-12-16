@@ -6,7 +6,7 @@ import { App } from '../../src/App';
 import { useAppStore } from '../../src/store/appStore';
 import { fakeSupabase } from '../mocks/fakeSupabase';
 
-type Args = { p_game: string; p_period: string; p_a: number; p_b: number };
+type Args = { p_game?: string; p_period?: string; p_a?: number; p_b?: number; p_day?: string | null; p_limit?: number };
 
 const BOARD = {
   total: 3,
@@ -95,5 +95,38 @@ describe('the Statistics page', () => {
     renderStats(client);
     expect(await screen.findByText('You have no result on this board yet.')).toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the board.');
+  });
+
+  describe('today’s challenge', () => {
+    const DAILY = { ...BOARD, day: '2026-12-16', number: 4 };
+
+    it('shows the day’s best players and asks a visitor to sign in and play', async () => {
+      const { rpc, client } = withRpc((args) => ('p_day' in args ? DAILY : BOARD));
+      renderStats(client);
+      const daily = await screen.findByRole('region', { name: 'Today’s challenge: Daily #4' });
+      expect(within(daily).getByText('Olena_K')).toBeInTheDocument();
+      expect(within(daily).getByText('Sign in to get on today’s board.')).toBeInTheDocument();
+      expect(within(daily).getByRole('link', { name: 'Play today’s challenge' })).toHaveAttribute('href', '/word-builder');
+      expect(rpc).toHaveBeenCalledWith('daily_board', { p_day: null, p_limit: 10 });
+    });
+
+    it('shows your place once you played, and says when you haven’t', async () => {
+      const played = withRpc((args) => ('p_day' in args ? { ...DAILY, me: { place: 2, score: 9, above: 12, change: null } } : BOARD), true);
+      const { unmount } = renderStats(played.client);
+      expect(await screen.findByText('You are #2 of 3 today')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Play today’s challenge' })).not.toBeInTheDocument();
+      unmount();
+      const notYet = withRpc((args) => ('p_day' in args ? { ...DAILY, total: 0, top: [] } : BOARD), true);
+      renderStats(notYet.client);
+      expect(await screen.findByText('You haven’t played today’s challenge yet.')).toBeInTheDocument();
+      expect(screen.getByText('Nobody has played today’s challenge yet. Be the first!')).toBeInTheDocument();
+    });
+
+    it('is left out when it can’t be read', async () => {
+      const { client } = withRpc((args) => ('p_day' in args ? new Error('offline') : BOARD));
+      renderStats(client);
+      expect(await screen.findAllByText('Olena_K')).toHaveLength(2);
+      expect(screen.queryByRole('region', { name: /Today’s challenge/ })).not.toBeInTheDocument();
+    });
   });
 });

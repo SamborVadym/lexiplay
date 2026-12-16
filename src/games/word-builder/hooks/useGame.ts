@@ -280,7 +280,7 @@ export const useGame = ({
     // A checked round's answers arrive only at the end; until then the database says how many there are.
     total: session && !checkedResult ? Math.max(session.possible, state.words.length) : totalWords(possible, state.words),
     /** The daily challenge: its number and whether this attempt counts, once the round is over. */
-    challenge: checkedResult ? { number: checkedResult.number, counted: checkedResult.counted } : null,
+    challenge: checkedResult ? { number: checkedResult.number, counted: checkedResult.counted, day: checkedResult.day } : null,
     /** The round the database wrote for a checked round (for stats and best scores). */
     checkedRound: checkedResult,
     checked: session !== null,

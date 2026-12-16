@@ -6,6 +6,8 @@ export type DataExport = {
   wordBuilderRounds: unknown[];
   typingTests: unknown[];
   savedWords: unknown[];
+  /** Daily challenge attempts: the words typed in each and when. */
+  challengeSessions: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

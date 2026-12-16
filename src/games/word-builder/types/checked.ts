@@ -30,6 +30,17 @@ export type CheckedResult = {
   counted: boolean;
 };
 
+/** A finished daily challenge attempt, as the results screen shows it. */
+export type ChallengeOutcome = {
+  number: number | null;
+  /** The day's first attempt: on the board. */
+  counted: boolean;
+  day: string | null;
+};
+
+/** Where a counted attempt landed on the day's board. */
+export type ChallengePlace = { place: number; total: number };
+
 /** How a game plays checked rounds (when signed in with Supabase). */
 export type CheckedSource = {
   startDaily: () => Promise<CheckedStart | null>;

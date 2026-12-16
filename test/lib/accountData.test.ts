@@ -32,6 +32,7 @@ describe('account data', () => {
     expect(data?.exportedAt).toBe('2026-12-16T10:00:00.000Z');
     expect(data?.wordBuilderRounds).toHaveLength(1001);
     expect(data?.typingTests).toEqual([]);
+    expect(data?.challengeSessions).toEqual([]);
     expect(data?.profile).toEqual({ id: 'u1' });
   });
 

@@ -42,6 +42,7 @@ export const useDuel = (id: string) => {
   const duel = fresh && fresh !== 'missing' ? fresh : null;
   return {
     available: client !== null,
+    signedIn,
     loading: client !== null && fresh === undefined,
     missing: fresh === 'missing',
     failed: fresh === null,

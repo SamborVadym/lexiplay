@@ -122,3 +122,16 @@ create temporary table duel on commit drop as select public.create_duel() as id;
 select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
 select public.join_duel((select id from duel));
 select public.rematch_duel((select id from duel))
+-- case: the duel list says whose turn it is
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+create temporary table seen (n int, item jsonb) on commit drop;
+insert into seen select 1, public.my_duel_record() -> 'recent' -> 0;
+select public.finish_session((public.start_duel_turn((select id from duel)) ->> 'session')::uuid);
+insert into seen select 2, public.my_duel_record() -> 'recent' -> 0;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+insert into seen select 3, public.my_duel_record() -> 'recent' -> 0;
+select n, item ->> 'status' as status, item ->> 'my_turn' as my_turn from seen order by n

@@ -219,4 +219,20 @@ describe('duels in Word Builder', () => {
     expect(await within(await screen.findByRole('region', { name: 'Ann_A' })).findByText('Didn’t play in time')).toBeInTheDocument();
     expect(screen.queryByText(/both found/)).not.toBeInTheDocument();
   });
+
+  it('tells a visitor who won a finished duel and asks players to sign in for the details', async () => {
+    const duel = { ...DUEL, me: null, status: 'done', winner: 'creator', mine: null, theirs: null, big_word: 'trouble' };
+    const { client } = clientWith({ get_duel: () => duel });
+    const view = renderAt(`/word-builder/duel/${ID}`, client);
+    expect(await screen.findByText('Ann_A won this duel.')).toBeInTheDocument();
+    expect(screen.getByText(/Sign in to see both players/)).toBeInTheDocument();
+    expect(screen.queryByTestId('duel-result')).not.toBeInTheDocument();
+    view.unmount();
+
+    signIn();
+    const { client: other } = clientWith({ join_duel: () => ({ ...duel, winner: 'opponent', opponent: { name: null, avatar: null } }) });
+    renderAt(`/word-builder/duel/${ID}`, other);
+    expect(await screen.findByText('A friend won this duel.')).toBeInTheDocument();
+    expect(screen.queryByText(/Sign in to see both players/)).not.toBeInTheDocument();
+  });
 });

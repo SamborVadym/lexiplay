@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useI18n } from '../../hooks/useI18n';
 import { useLeaderboard } from '../../hooks/useLeaderboard';
 import type { BoardGame } from '../../types/leaderboard';
-import { BOARD_PERIODS } from '../../utils/leaderboard';
+import { BOARD_PERIODS, boardPlayLink } from '../../utils/leaderboard';
 import { BoardRows } from './BoardRows';
 
 type Props = { game: BoardGame };
@@ -83,7 +83,7 @@ export const LeaderboardCard = ({ game }: Props) => {
           ) : (
             <p className="text-slate-400">{board.signedIn ? t('stats.noResult') : t('stats.signIn')}</p>
           )}
-          <Link to={filters.path} className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
+          <Link to={boardPlayLink(query)} className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
             {me && above !== null
               ? t('stats.climb', { count: board.toPass ?? 0, place: above })
               : me

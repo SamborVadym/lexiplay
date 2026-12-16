@@ -31,8 +31,11 @@ export const TICK_MS = 100;
 const BLOCKED_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 export const useTypingTest = () => {
-  const [settings, setSettings] = useSessionState(SETTINGS_KEY, isSettings, defaultSettings);
-  usePreference('typingTest', settings, isSettings, setSettings);
+  const [saved, setSettings] = useSessionState(SETTINGS_KEY, isSettings, defaultSettings);
+  usePreference('typingTest', saved, isSettings, setSettings);
+  // A test length chosen for this visit only (a leaderboard's button); choosing a length clears it.
+  const [durationOverride, setDurationOverride] = useState<Duration | null>(null);
+  const settings = useMemo(() => (durationOverride === null ? saved : { ...saved, duration: durationOverride }), [saved, durationOverride]);
   const [seed, setSeed] = useState(newSeed);
   const [session, setSession] = useState<TestSession>(createSession);
   /** Words to practise after a test; null for a normal text. */
@@ -214,26 +217,36 @@ export const useTypingTest = () => {
 
   const selectDuration = useCallback(
     (duration: Duration) => {
-      setSettings({ ...settings, duration });
+      setDurationOverride(null);
+      setSettings({ ...saved, duration });
       reset();
     },
-    [settings, setSettings, reset],
+    [saved, setSettings, reset],
   );
 
   const selectVariant = useCallback(
     (variant: TextVariant) => {
-      setSettings({ ...settings, variant });
+      setSettings({ ...saved, variant });
       setPracticeWords(null);
       setSeed(newSeed());
       reset();
     },
-    [settings, setSettings, reset],
+    [saved, setSettings, reset],
   );
 
   const toggleStopOnError = useCallback(() => {
-    setSettings({ ...settings, stopOnError: !settings.stopOnError });
+    setSettings({ ...saved, stopOnError: !saved.stopOnError });
     reset();
-  }, [settings, setSettings, reset]);
+  }, [saved, setSettings, reset]);
+
+  /** Uses this test length for now without saving it (opened from a leaderboard's button). */
+  const chooseDurationOnce = useCallback(
+    (duration: Duration) => {
+      setDurationOverride(duration);
+      reset();
+    },
+    [reset],
+  );
 
   /** A new text made of the words you got wrong in this test. */
   const practiceMissedWords = useCallback(() => {
@@ -272,6 +285,7 @@ export const useTypingTest = () => {
     restart,
     newText,
     selectDuration,
+    chooseDurationOnce,
     selectVariant,
     toggleStopOnError,
     practiceMissedWords,

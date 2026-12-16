@@ -1,5 +1,5 @@
 import type { DailyBoard } from '../types/dailyBoard';
-import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod } from '../types/leaderboard';
+import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod, BoardQuery } from '../types/leaderboard';
 
 export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
 
@@ -61,3 +61,12 @@ export const parseDailyBoard = (raw: unknown): DailyBoard | null => {
   const number = num(raw['number']);
   return day && number !== null ? { ...board, day, number } : null;
 };
+
+/**
+ * Where a board's button goes: the game, set up for one round by the board's filters (the player's saved settings stay
+ * as they are). Word Builder starts the round at once; the Typing Test opens with that test length chosen.
+ */
+export const boardPlayLink = ({ game, a, b }: Pick<BoardQuery, 'game' | 'a' | 'b'>): string =>
+  game === 'word-builder'
+    ? `${BOARD_GAMES[game].path}?play=round&minutes=${a}&min=${b}`
+    : `${BOARD_GAMES[game].path}?seconds=${a}`;

@@ -22,6 +22,9 @@ export const home = {
   'game.grammar-quiz.title': 'English Grammar Quiz',
   'game.grammar-quiz.description':
     'Ten questions on English grammar for your level. Pick the right answer and see the rule behind it.',
+  'game.english-traps.title': 'English Traps',
+  'game.english-traps.description':
+    'False friends, word-for-word translations and other traps of English. Ten quick questions, each with a short explanation.',
   'homeStats.title': 'Lexiplay in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',

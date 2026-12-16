@@ -1,6 +1,6 @@
 import type { Attempt, PresentedQuestion, Question, QuizAction, QuizLevel, QuizState, QuizSummary, TopicResult } from '../types/quiz';
 import { levelDistance, levelWindow } from './levels';
-import { createRandom, shuffle } from './random';
+import { createRandom, shuffle } from '../../../utils/seededRandom';
 
 export const QUESTION_COUNT = 10;
 

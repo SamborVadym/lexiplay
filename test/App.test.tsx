@@ -16,13 +16,15 @@ describe('the home page', () => {
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: /Грати/ });
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     expect(links[0]).toHaveAttribute('href', '/word-builder');
     expect(links[0]).toHaveTextContent('Word Builder');
     expect(links[1]).toHaveAttribute('href', '/typing-speed-test');
     expect(links[1]).toHaveTextContent('Typing Speed Test');
     expect(links[2]).toHaveAttribute('href', '/grammar-quiz');
     expect(links[2]).toHaveTextContent('English Grammar Quiz');
+    expect(links[3]).toHaveAttribute('href', '/english-traps');
+    expect(links[3]).toHaveTextContent('English Traps');
     expect(document.documentElement.lang).toBe('uk');
   });
 

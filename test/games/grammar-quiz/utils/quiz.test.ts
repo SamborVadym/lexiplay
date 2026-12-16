@@ -1,6 +1,6 @@
 import { FALLBACK_QUESTIONS } from '../../../../src/games/grammar-quiz/data/fallbackQuestions';
 import type { Question, QuizState } from '../../../../src/games/grammar-quiz/types/quiz';
-import { createRandom } from '../../../../src/games/grammar-quiz/utils/random';
+import { createRandom } from '../../../../src/utils/seededRandom';
 import {
   formatDuration,
   initialQuizState,

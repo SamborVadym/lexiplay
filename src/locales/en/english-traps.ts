@@ -1,0 +1,31 @@
+import type { Message } from '../../games/english-traps/types/i18n';
+
+/** All text of the game's interface. The keys here are the reference: every other language has exactly the same ones. The traps, their options and examples stay English; their explanations are Ukrainian. */
+export const englishTraps = {
+  'intro.text': '{count} quick questions on the traps of English: false friends, word-for-word translations, prepositions and words that are easy to mix up. After each answer you see why.',
+  'intro.start': 'Start',
+  'intro.loading': 'Loading the traps…',
+
+  'trap.progress': 'Trap {current} of {total}',
+  'trap.options': 'Answer options',
+  'trap.correct': 'Correct!',
+  'trap.wrong': 'Caught! The right answer is: {answer}',
+  'trap.example': 'Example',
+  'trap.next': 'Next trap',
+  'trap.finish': 'See the results',
+
+  'topic.false-friend': 'False friends',
+  'topic.calque': 'Word-for-word',
+  'topic.preposition': 'Prepositions',
+  'topic.confused-pair': 'Mixed-up words',
+  'topic.grammar': 'Grammar slips',
+
+  'results.title': 'Results',
+  'results.score': '{score} of {total} right',
+  'results.perfect': 'No trap caught you. Great work!',
+  'results.topics': 'By kind of trap',
+  'results.missed': 'Review these',
+  'results.yourAnswer': 'Your answer: {answer}',
+  'results.rightAnswer': 'Right answer: {answer}',
+  'results.again': 'Play again',
+} as const satisfies Record<string, Message>;

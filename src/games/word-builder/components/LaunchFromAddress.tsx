@@ -1,11 +1,13 @@
 import { useInRouterContext } from 'react-router';
+import { useChallengeFriend } from '../hooks/useChallengeFriend';
 import { useLaunch } from '../hooks/useLaunch';
 import type { RoundRules } from '../types/round';
 
 type Props = { ready: boolean; onStartDaily: () => void; onStartWith: (rules: RoundRules) => void };
 
 const Starter = ({ ready, onStartDaily, onStartWith }: Props) => {
-  useLaunch(ready, { startDaily: onStartDaily, startWith: onStartWith });
+  const { challenge } = useChallengeFriend();
+  useLaunch(ready, { startDaily: onStartDaily, startWith: onStartWith, startDuel: challenge });
   return null;
 };
 

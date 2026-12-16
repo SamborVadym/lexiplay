@@ -2,43 +2,78 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { DuelsCard } from '../../src/components/DuelsCard';
+import { DuelsSection } from '../../src/components/profile/DuelsSection';
 import { SupabaseContext } from '../../src/hooks/useSupabase';
 import { useAppStore } from '../../src/store/appStore';
 
 const at = '2026-12-16T10:00:00Z';
+const RECORD = {
+  won: 3,
+  lost: 1,
+  drawn: 1,
+  your_move: 2,
+  total: 5,
+  items: [
+    { id: 'd1', at, opponent: { name: 'Ann_A', avatar: 'u1/a.webp' }, status: 'done', outcome: 'won', my_turn: 'done', mine: 4, theirs: 2 },
+    { id: 'd2', at, opponent: { name: null, avatar: null }, status: 'done', outcome: 'draw', my_turn: 'done', mine: 1, theirs: 1 },
+  ],
+};
 
-const renderWith = (data: unknown) =>
-  render(
-    <MemoryRouter>
-      <SupabaseContext value={{ rpc: async () => ({ data, error: null }) } as unknown as SupabaseClient}>
-        <DuelsCard limit={2} />
-      </SupabaseContext>
-    </MemoryRouter>,
-  );
+const renderWith = (data: unknown, node = <DuelsCard />) => {
+  const rpc = jest.fn(async () => ({ data, error: null }));
+  const client = { rpc, storage: { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${path}` } }) }) } } as unknown as SupabaseClient;
+  return {
+    rpc,
+    ...render(
+      <MemoryRouter>
+        <SupabaseContext value={client}>{node}</SupabaseContext>
+      </MemoryRouter>,
+    ),
+  };
+};
+
+const signIn = () => act(() => useAppStore.getState().setAuth('signedIn', { id: 'u2', email: 'me@example.com' }));
 
 describe('the "Your duels" card', () => {
-  it('shows the duels waiting for your turn first, then the latest results', async () => {
-    act(() => useAppStore.getState().setAuth('signedIn', { id: 'u2', email: 'me@example.com' }));
-    renderWith({
-      won: 1,
-      lost: 0,
-      drawn: 0,
-      recent: [
-        { id: 'd1', at, opponent: { name: 'Ann_A', avatar: null }, status: 'done', outcome: 'won', my_turn: 'done', mine: 4, theirs: 2 },
-        { id: 'd2', at, opponent: { name: 'Bob_B', avatar: null }, status: 'ready', outcome: null, my_turn: 'ready', mine: null, theirs: null },
-        { id: 'd3', at, opponent: null, status: 'open', outcome: null, my_turn: 'done', mine: null, theirs: null },
-      ],
-    });
+  it('shows the totals, the duels waiting for your move, the latest results, and the buttons', async () => {
+    signIn();
+    const { rpc } = renderWith(RECORD);
     const card = await screen.findByRole('region', { name: 'Your duels' });
-    expect(within(card).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/word-builder/duel/d2', '/word-builder/duel/d1']);
-    expect(within(card).getByText('Your turn: Bob_B is waiting')).toBeInTheDocument();
-    expect(within(card).getByText(/same hidden word/)).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith('my_duels', { p_filter: 'finished', p_limit: 5, p_offset: 0 });
+    expect(within(card).getByText('Won').nextSibling).toHaveTextContent('3');
+    expect(within(card).getByRole('link', { name: 'Duels waiting for your move: 2' })).toHaveAttribute('href', '/duels?filter=waiting');
+    expect(within(card).getByRole('link', { name: /vs Ann_A.*Won 4:2/ })).toHaveAttribute('href', '/word-builder/duel/d1');
+    expect(within(card).getByRole('link', { name: /vs a player.*Draw 1:1/ })).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Start a new duel' })).toHaveAttribute('href', '/word-builder?play=duel');
+    expect(within(card).getByRole('link', { name: 'All duels' })).toHaveAttribute('href', '/duels');
   });
 
-  it('is hidden with no duels', async () => {
-    act(() => useAppStore.getState().setAuth('signedIn', { id: 'u2', email: 'me@example.com' }));
-    renderWith({ won: 0, lost: 0, drawn: 0, recent: [] });
+  it('offers a first duel with none yet, and is hidden signed out or when unreadable', async () => {
+    signIn();
+    const empty = renderWith({ ...RECORD, won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] });
+    const card = await screen.findByRole('region', { name: 'Your duels' });
+    expect(within(card).queryByRole('list')).not.toBeInTheDocument();
+    expect(within(card).queryByText(/waiting for your move/)).not.toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Start a new duel' })).toBeInTheDocument();
+    empty.unmount();
+    const broken = renderWith('nope');
     await act(async () => {});
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    broken.unmount();
+    act(() => useAppStore.getState().setAuth('signedOut', null));
+    renderWith(RECORD);
+    await act(async () => {});
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+});
+
+describe('the profile’s duels', () => {
+  it('shows won, lost and drawn, and links to all duels', async () => {
+    signIn();
+    renderWith(RECORD, <DuelsSection />);
+    const section = await screen.findByRole('region', { name: 'Word Builder duels' });
+    expect(within(section).getByText('Lost').nextSibling).toHaveTextContent('1');
+    expect(within(section).getByRole('link', { name: 'All duels' })).toHaveAttribute('href', '/duels');
+    expect(within(section).queryByRole('list')).not.toBeInTheDocument();
   });
 });

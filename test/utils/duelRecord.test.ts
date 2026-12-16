@@ -1,34 +1,41 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchDuelRecord } from '../../src/lib/duelRecord';
-import { duelItemState, duelRecordPath, duelsToShow, parseDuelRecord } from '../../src/utils/duelRecord';
+import { fetchMyDuels } from '../../src/lib/duelRecord';
+import { duelItemState, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
 const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null }, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
+const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
 
 describe('the duel record', () => {
   it('reads the database’s reply, leaving out broken duels', () => {
-    expect(parseDuelRecord({ won: 1, lost: 0, drawn: 2, recent: [ITEM, { id: 'd2' }, { ...ITEM, my_turn: 'done', id: 'd3', opponent: null, status: 'open', outcome: null, mine: null, theirs: null }] })).toEqual({
+    const open = { ...ITEM, my_turn: 'done', id: 'd3', opponent: null, status: 'open', outcome: null, mine: null, theirs: null };
+    expect(parseDuelRecord({ won: 1, lost: 0, drawn: 2, your_move: 1, total: 3, items: [ITEM, { id: 'd2' }, open] })).toEqual({
       won: 1,
       lost: 0,
       drawn: 2,
-      recent: [
+      yourMove: 1,
+      total: 3,
+      items: [
         { ...ITEM, myTurn: null },
         { id: 'd3', at: ITEM.at, opponent: null, status: 'open', outcome: null, myTurn: 'done', mine: null, theirs: null },
       ],
     });
-    expect(parseDuelRecord({ won: -1, lost: 0, drawn: 0, recent: [] })).toBeNull();
-    expect(parseDuelRecord({ won: 0, lost: 0, drawn: 0 })).toBeNull();
+    expect(parseDuelRecord({ ...EMPTY, won: -1 })).toBeNull();
+    expect(parseDuelRecord({ ...EMPTY, your_move: null })).toBeNull();
+    expect(parseDuelRecord({ ...EMPTY, items: null })).toBeNull();
     expect(parseDuelRecord(null)).toBeNull();
     expect(duelRecordPath('d1')).toBe('/word-builder/duel/d1');
   });
 
-  it('is null when it can’t be read', async () => {
-    const client = (rpc: () => Promise<unknown>) => ({ rpc }) as unknown as SupabaseClient;
-    expect(await fetchDuelRecord(client(async () => ({ data: { won: 0, lost: 0, drawn: 0, recent: [] }, error: null })))).toEqual({ won: 0, lost: 0, drawn: 0, recent: [] });
-    expect(await fetchDuelRecord(client(async () => ({ data: null, error: { message: 'no' } })))).toBeNull();
-    expect(await fetchDuelRecord(client(async () => Promise.reject(new Error('offline'))))).toBeNull();
+  it('asks for one filtered page, and is null when it can’t be read', async () => {
+    const rpc = jest.fn(async () => ({ data: EMPTY, error: null }));
+    expect(await fetchMyDuels({ rpc } as unknown as SupabaseClient, { filter: 'waiting', limit: 20, offset: 40 })).toMatchObject({ total: 0, items: [] });
+    expect(rpc).toHaveBeenCalledWith('my_duels', { p_filter: 'waiting', p_limit: 20, p_offset: 40 });
+    const client = (reply: () => Promise<unknown>) => ({ rpc: reply }) as unknown as SupabaseClient;
+    expect(await fetchMyDuels(client(async () => ({ data: null, error: { message: 'no' } })), { filter: 'all', limit: 5, offset: 0 })).toBeNull();
+    expect(await fetchMyDuels(client(async () => Promise.reject(new Error('offline'))), { filter: 'all', limit: 5, offset: 0 })).toBeNull();
   });
 
-  it('says what each duel needs, puts what needs you first, and drops duels nobody joined before they expired', () => {
+  it('says what each duel needs, and counts the pages', () => {
     const item = (id: string, over: object) => ({ ...ITEM, id, outcome: null, ...over }) as Parameters<typeof duelItemState>[0];
     const items = [
       item('won', { outcome: 'won' }),
@@ -37,10 +44,9 @@ describe('the duel record', () => {
       item('mine', { status: 'ready', myTurn: 'ready' }),
       item('new', { status: 'open', opponent: null, myTurn: 'ready' }),
       item('old', { status: 'expired' }),
-      item('gone', { status: 'expired', opponent: null }),
       item('unknown', { status: 'ready', myTurn: null }),
     ];
-    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'playFirst', 'expired', 'expired', 'inProgress']);
-    expect(duelsToShow(items, 10).map(({ id }) => id)).toEqual(['mine', 'new', 'won', 'join', 'turn', 'old', 'unknown']);
+    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'playFirst', 'expired', 'inProgress']);
+    expect([0, 1, 20, 21, 45].map((total) => pageCount(total))).toEqual([1, 1, 1, 2, 3]);
   });
 });

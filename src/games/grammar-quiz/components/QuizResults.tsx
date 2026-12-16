@@ -5,11 +5,10 @@ import { formatDuration, topicLabel } from '../utils/quiz';
 type Props = {
   summary: QuizSummary;
   explainIn: 'uk' | 'en';
-  onRetrySame: () => void;
   onNewQuestions: () => void;
 };
 
-export const QuizResults = ({ summary, explainIn, onRetrySame, onNewQuestions }: Props) => {
+export const QuizResults = ({ summary, explainIn, onNewQuestions }: Props) => {
   const { t } = useI18n();
   return (
     <section aria-label={t('results.title')} className="flex flex-col gap-6">
@@ -21,6 +20,10 @@ export const QuizResults = ({ summary, explainIn, onRetrySame, onNewQuestions }:
           {t('results.time')}: {formatDuration(summary.elapsedMs)}
         </p>
       </div>
+      <p data-testid="quiz-run-streak" className="font-semibold text-amber-300">
+        {t('streak.now', { count: summary.streak })} · {t('streak.best', { count: summary.best })}
+      </p>
+      <p className="text-sm text-slate-400">{t('streak.carry')}</p>
       {summary.missed.length === 0 ? (
         <p className="text-lg font-semibold text-emerald-400">{t('results.perfect')}</p>
       ) : (
@@ -36,9 +39,9 @@ export const QuizResults = ({ summary, explainIn, onRetrySame, onNewQuestions }:
                   {t('results.yourAnswer', { answer: presented.options[picked] ?? '' })}
                 </p>
                 <p lang="en" className="text-emerald-300">
-                  {t('results.rightAnswer', { answer: presented.options[presented.correct] ?? '' })}
+                  {t('results.rightAnswer', { answer: presented.options[presented.correct ?? -1] ?? '' })}
                 </p>
-                <p className="text-slate-300">{explainIn === 'uk' ? presented.question.explanationUk : presented.question.explanationEn}</p>
+                <p className="text-slate-300">{explainIn === 'uk' ? presented.reveal?.explanationUk : presented.reveal?.explanationEn}</p>
               </li>
             ))}
           </ul>
@@ -55,9 +58,6 @@ export const QuizResults = ({ summary, explainIn, onRetrySame, onNewQuestions }:
         </ul>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onRetrySame} className="rounded-xl border border-slate-600 px-5 py-2.5 font-semibold text-slate-100">
-          {t('results.retrySame')}
-        </button>
         <button type="button" onClick={onNewQuestions} className="rounded-xl bg-violet-500 px-5 py-2.5 font-semibold text-white">
           {t('results.newQuestions')}
         </button>

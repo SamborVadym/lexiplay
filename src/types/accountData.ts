@@ -18,6 +18,8 @@ export type DataExport = {
   leagueResults: unknown[];
   /** English Traps visits: traps answered, right, and the longest streak. */
   trapsRuns: unknown[];
+  /** English Grammar Quiz visits: questions answered, right, and the longest streak. */
+  grammarRuns: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

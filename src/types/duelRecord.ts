@@ -13,7 +13,7 @@ export type DuelRecordItem = {
 };
 
 /** What a duel in the list says: its result, or what happens next. */
-export type DuelItemState = 'won' | 'lost' | 'draw' | 'yourTurn' | 'waitingJoin' | 'waitingTurn' | 'expired';
+export type DuelItemState = 'won' | 'lost' | 'draw' | 'playFirst' | 'yourTurn' | 'waitingJoin' | 'waitingTurn' | 'inProgress' | 'expired';
 
 /** The player's duel record: decided duels counted, and the 10 most recent duels. */
 export type DuelRecord = { won: number; lost: number; drawn: number; recent: DuelRecordItem[] };

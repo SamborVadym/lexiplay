@@ -28,16 +28,19 @@ describe('the duel record', () => {
     expect(await fetchDuelRecord(client(async () => Promise.reject(new Error('offline'))))).toBeNull();
   });
 
-  it('says what each duel needs, and puts your turns first', () => {
+  it('says what each duel needs, puts what needs you first, and drops duels nobody joined before they expired', () => {
     const item = (id: string, over: object) => ({ ...ITEM, id, outcome: null, ...over }) as Parameters<typeof duelItemState>[0];
     const items = [
       item('won', { outcome: 'won' }),
-      item('join', { status: 'open', myTurn: 'done' }),
+      item('join', { status: 'open', opponent: null, myTurn: 'done' }),
       item('turn', { status: 'ready', myTurn: 'done' }),
       item('mine', { status: 'ready', myTurn: 'ready' }),
+      item('new', { status: 'open', opponent: null, myTurn: 'ready' }),
       item('old', { status: 'expired' }),
+      item('gone', { status: 'expired', opponent: null }),
+      item('unknown', { status: 'ready', myTurn: null }),
     ];
-    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'expired']);
-    expect(duelsToShow(items, 3).map(({ id }) => id)).toEqual(['mine', 'won', 'join']);
+    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'playFirst', 'expired', 'expired', 'inProgress']);
+    expect(duelsToShow(items, 10).map(({ id }) => id)).toEqual(['mine', 'new', 'won', 'join', 'turn', 'old', 'unknown']);
   });
 });

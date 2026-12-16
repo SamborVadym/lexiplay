@@ -38,19 +38,26 @@ export const parseDuelRecord = (raw: unknown): DuelRecord | null => {
   return { won, lost, drawn, recent };
 };
 
-/** A duel's result, or what happens next: your turn, waiting for someone to accept, or for the other player. */
+/**
+ * A duel's result, or what happens next: play first (your own new duel), your turn (the other player is waiting),
+ * send the link, or wait for the other player. `inProgress` when the database doesn't say whose turn it is.
+ */
 export const duelItemState = (item: DuelRecordItem): DuelItemState => {
   if (item.outcome) return item.outcome;
-  if (item.status === 'open' || item.status === 'ready') {
-    if (item.myTurn !== 'done') return 'yourTurn';
-    return item.status === 'open' ? 'waitingJoin' : 'waitingTurn';
-  }
-  return 'expired';
+  if (item.status !== 'open' && item.status !== 'ready') return 'expired';
+  if (item.myTurn === null) return 'inProgress';
+  if (item.myTurn !== 'done') return item.status === 'open' ? 'playFirst' : 'yourTurn';
+  return item.status === 'open' ? 'waitingJoin' : 'waitingTurn';
 };
 
+const needsYou = (item: DuelRecordItem): boolean => ['playFirst', 'yourTurn'].includes(duelItemState(item));
+
 /** The duels worth a look now: the ones waiting for you first, then the latest others. */
-export const duelsToShow = (items: readonly DuelRecordItem[], limit: number): DuelRecordItem[] =>
-  [...items.filter((item) => duelItemState(item) === 'yourTurn'), ...items.filter((item) => duelItemState(item) !== 'yourTurn')].slice(0, limit);
+export const duelsToShow = (items: readonly DuelRecordItem[], limit: number): DuelRecordItem[] => {
+  // A duel that expired before anyone joined has nothing left to see.
+  const worth = items.filter((item) => item.status !== 'expired' || item.opponent !== null);
+  return [...worth.filter(needsYou), ...worth.filter((item) => !needsYou(item))].slice(0, limit);
+};
 
 /** Where a duel of the record opens (Word Builder's duel page). */
 export const duelRecordPath = (id: string): string => `/word-builder/duel/${id}`;

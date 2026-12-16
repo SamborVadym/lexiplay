@@ -46,9 +46,9 @@ describe('the profile’s duels', () => {
     expect(links.map((link) => link.textContent)).toEqual([
       expect.stringMatching(/vs Ann_A.*Won 4:2/),
       expect.stringMatching(/vs a friend.*Draw 1:1/),
-      expect.stringMatching(/No opponent yet.*Waiting for someone to accept/),
-      expect.stringMatching(/vs Cy_C.*Your turn: play/),
-      expect.stringMatching(/vs Di_D.*Waiting for Di_D/),
+      expect.stringMatching(/Your duel: nobody has joined yet.*Send the link to a friend/),
+      expect.stringMatching(/vs Cy_C.*Your turn: Cy_C is waiting/),
+      expect.stringMatching(/vs Di_D.*Waiting for Di_D to play/),
       expect.stringMatching(/vs Bob_B.*Expired/),
     ]);
     expect(links[0]).toHaveAttribute('href', '/word-builder/duel/d1');

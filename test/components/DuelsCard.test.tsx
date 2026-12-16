@@ -31,7 +31,8 @@ describe('the "Your duels" card', () => {
     });
     const card = await screen.findByRole('region', { name: 'Your duels' });
     expect(within(card).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/word-builder/duel/d2', '/word-builder/duel/d1']);
-    expect(within(card).getByText('Your turn: play')).toBeInTheDocument();
+    expect(within(card).getByText('Your turn: Bob_B is waiting')).toBeInTheDocument();
+    expect(within(card).getByText(/same hidden word/)).toBeInTheDocument();
   });
 
   it('is hidden with no duels', async () => {

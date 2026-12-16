@@ -33,3 +33,6 @@ export const openDuel = async (client: SupabaseClient, id: string, signedIn: boo
 export const startDuelTurn = async (client: SupabaseClient, id: string): Promise<CheckedStart | null> =>
   parseCheckedStart((await call(client, 'start_duel_turn', { p_duel: id })).data);
 
+
+/** Cancels a duel the viewer made that nobody has joined; whether it worked. */
+export const cancelDuel = async (client: SupabaseClient, id: string): Promise<boolean> => (await call(client, 'cancel_duel', { p_duel: id })).ok;

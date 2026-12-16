@@ -3,6 +3,7 @@ import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
 import { otherPlayer, winnerName } from '../utils/duel';
+import { CancelDuel } from './CancelDuel';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
 
@@ -80,6 +81,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       )}
 
       {duel?.me === 'creator' && duel.status === 'open' && <DuelInvite duel={duel} />}
+      {duel?.me === 'creator' && duel.status === 'open' && <CancelDuel id={duel.id} />}
 
       {stage === 'done' && duel && (
         <div className="flex w-full flex-col items-center gap-3" data-testid="duel-outcome">

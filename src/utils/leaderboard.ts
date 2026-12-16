@@ -6,7 +6,8 @@ export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
 /** Each game's boards: the choices of its filters (the first is the default) and the route of the game. */
 export const BOARD_GAMES: Readonly<Record<BoardGame, { path: string; a: readonly number[]; b: readonly number[] }>> = {
   'word-builder': { path: '/word-builder', a: [3, 1, 5], b: [3, 4, 5] },
-  'typing-test': { path: '/typing-speed-test', a: [60, 30, 45], b: [3] },
+  // b is the kind of test: 1 paragraphs, 2 punctuation.
+  'typing-test': { path: '/typing-speed-test', a: [60, 30, 45], b: [1, 2] },
   // One board: the best streak of right answers in a row.
   'english-traps': { path: '/english-traps', a: [0], b: [0] },
   'grammar-quiz': { path: '/grammar-quiz', a: [0], b: [0] },

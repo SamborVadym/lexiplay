@@ -108,9 +108,8 @@ export const wordBuilder = {
   'definition.unavailable': "Couldn't load the definition",
   'definition.missing': 'No definition found',
 
-  'myWords.button': 'My words',
-  'myWords.close': 'Close my words',
-  'myWords.disabled': 'Finish the round to open your words',
+  'myWords.button': 'Open the words you saved, to revise them',
+  'myWords.close': 'Close your saved words',
   'myWords.title': 'My words',
   'myWords.empty': 'Nothing saved yet. After a round, press "Save" next to a word you missed to revise it here.',
   'myWords.list': 'Saved words',

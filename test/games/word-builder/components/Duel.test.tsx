@@ -175,11 +175,9 @@ describe('duels in Word Builder', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('3:00');
   });
 
-  it('shows both players side by side, and starts or opens a rematch', async () => {
+  it('shows both players side by side, with no rematch or refresh once the duel is over', async () => {
     signIn();
-    const user = userEvent.setup();
-    const REMATCH = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-    let duel: unknown = {
+    const duel = {
       ...DUEL,
       status: 'done',
       winner: 'me',
@@ -187,28 +185,14 @@ describe('duels in Word Builder', () => {
       mine: { turn: 'done', score: 2, words: ['rot', 'tub'], longest: 3 },
       theirs: { turn: 'done', score: 1, words: ['rot'], longest: 3 },
     };
-    let made: unknown = REMATCH;
-    const { rpc, client } = clientWith({ join_duel: () => duel, rematch_duel: () => made });
-    const view = renderAt(`/word-builder/duel/${ID}`, client);
+    const { client } = clientWith({ join_duel: () => duel });
+    renderAt(`/word-builder/duel/${ID}`, client);
     const mine = await screen.findByRole('region', { name: 'You' });
     expect(within(mine).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['rot', 'tub']);
     expect(within(screen.getByRole('region', { name: 'Ann_A' })).getByRole('listitem')).toHaveTextContent('rot');
     expect(screen.getByText('Grey: 1 word you both found.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Rematch' }));
-    expect(rpc).toHaveBeenCalledWith('rematch_duel', { p_duel: ID });
-    expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${REMATCH}`);
-    view.unmount();
-
-    made = new Error('too many');
-    const again = renderAt(`/word-builder/duel/${ID}`, client);
-    await user.click(await screen.findByRole('button', { name: 'Rematch' }));
-    expect(await screen.findByText(/Could not start a rematch/)).toBeInTheDocument();
-    again.unmount();
-
-    duel = { ...DUEL, status: 'expired', winner: null, rematch: REMATCH, mine: { turn: 'done', score: 0 }, theirs: { turn: 'ready' } };
-    renderAt(`/word-builder/duel/${ID}`, client);
-    await user.click(await screen.findByRole('button', { name: 'Open the rematch' }));
-    expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${REMATCH}`);
+    expect(screen.queryByRole('button', { name: /Rematch|Refresh/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Word Builder' })).toBeInTheDocument();
   });
 
   it('says when the other player didn’t play in time', async () => {

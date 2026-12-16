@@ -24,8 +24,6 @@ export type DuelView = {
   /** Shown only once both have played. */
   bigWord: string | null;
   winner: 'me' | 'them' | 'creator' | 'opponent' | 'draw' | null;
-  /** This duel's rematch, once one of the players asked for it (players only). */
-  rematch: string | null;
 };
 
 /** One player's column in a duel's result. */

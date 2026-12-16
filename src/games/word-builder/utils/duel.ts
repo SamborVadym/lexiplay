@@ -58,7 +58,6 @@ export const parseDuel = (raw: unknown): DuelView | null => {
     theirs: parseSide(raw['theirs']),
     bigWord: text(raw['big_word']),
     winner: WINNERS.find((value) => value === raw['winner']) ?? null,
-    rematch: text(raw['rematch']),
   };
 };
 
@@ -78,9 +77,6 @@ export const winnerName = (duel: DuelView): string | null => {
   return null;
 };
 
-/** Whether the viewer can ask for a rematch: one of its two players, and the duel is over. */
-export const canRematch = (duel: DuelView): boolean =>
-  duel.me !== null && duel.opponent !== null && (duel.status === 'done' || duel.status === 'expired');
 
 /** The other player, as the viewer sees the duel. */
 export const otherPlayer = (duel: DuelView): DuelPerson | null => (duel.me === 'opponent' ? duel.creator : duel.opponent);

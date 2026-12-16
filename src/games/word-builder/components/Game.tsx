@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useBestScores } from '../hooks/useBestScores';
+import { useCheckedSource } from '../hooks/useCheckedSource';
+import { roundFromChecked } from '../utils/checked';
 import { useDailyStreak } from '../hooks/useDailyStreak';
 import { useFeedback } from '../hooks/useFeedback';
 import { useGame } from '../hooks/useGame';
@@ -24,27 +26,36 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
   const feedback = useFeedback({ sound, animations });
   const rounds = useRoundSource();
   const lookup = useOnlineCheck();
-  const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play, rounds, lookup });
+  const checked = useCheckedSource();
+  const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play, rounds, lookup, checked });
+  const stored = useMemo(
+    () =>
+      game.checkedRound ? roundFromChecked(game.checkedRound, { bigWord: game.bigWord, minutes: game.minutes, minLength: game.minLength }) : null,
+    [game.checkedRound, game.bigWord, game.minutes, game.minLength],
+  );
   // Leaving at once, with no words, is not a played round: it counts for neither the streak nor the stats.
   const counted = game.phase === 'finished' && !(game.endedEarly && game.words.length === 0);
   const round = useRecordRound({
-    counted,
+    // A checked round is written by the database itself.
+    counted: counted && !game.checked,
     bigWord: game.bigWord,
     words: game.words,
     possible: game.possible,
-    durationMinutes: durationSeconds / 60,
+    durationMinutes: game.minutes,
     minWordLength: game.minLength,
-    dailyDate: game.dailyDate,
+    // A practice attempt at the daily challenge doesn't count for the daily streak.
+    dailyDate: game.challenge && !game.challenge.counted ? null : game.dailyDate,
+    stored,
   });
   const best = useBestScores({
     finished: game.phase === 'finished',
     bigWord: game.bigWord,
     score: game.words.length,
-    durationMinutes: durationSeconds / 60,
+    durationMinutes: game.minutes,
     minWordLength: game.minLength,
     round,
   });
-  const daily = useDailyStreak({ finished: counted, dailyDate: game.dailyDate });
+  const daily = useDailyStreak({ finished: counted && game.challenge?.counted !== false, dailyDate: game.dailyDate });
   const stats = useStats({ finished: counted, score: game.words.length });
   const playing = game.phase === 'playing';
 
@@ -82,7 +93,8 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         words={game.words}
         possible={game.possible}
         best={best}
-        daily={game.daily && counted ? daily : null}
+        daily={game.daily && counted && game.challenge?.counted !== false ? daily : null}
+        challenge={game.challenge}
         endedEarly={game.endedEarly}
         stats={stats}
         showAll={game.showAll}

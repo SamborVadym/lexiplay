@@ -48,6 +48,8 @@ export const wordBuilder = {
 
   'results.roundOver': 'Round over!',
   'results.timesUp': "Time's up!",
+  'results.challengeCounted': "Daily challenge #{number}: this attempt counts.",
+  'results.challengePractice': "Daily challenge #{number}: practice. Only your first attempt today counts.",
   'results.dailyDone': 'Daily word done! Streak: {count} {days}',
   'results.word': 'Word:',
   'results.foundOf': { one: 'word found of {total} possible', other: 'words found of {total} possible' },

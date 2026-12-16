@@ -131,6 +131,17 @@ describe('ResultsScreen', () => {
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
   });
 
+  it('says whether a daily challenge attempt counts', () => {
+    const { rerender } = render(
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: 4, counted: true }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+    );
+    expect(screen.getByTestId('challenge')).toHaveTextContent('Daily challenge #4: this attempt counts.');
+    rerender(
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={possible} challenge={{ number: null, counted: false }} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+    );
+    expect(screen.getByTestId('challenge')).toHaveTextContent('practice');
+  });
+
   describe('Share', () => {
     const renderResults = (extra: Partial<Parameters<typeof ResultsScreen>[0]> = {}) =>
       render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} {...extra} />);

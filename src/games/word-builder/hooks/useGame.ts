@@ -7,7 +7,9 @@ import { gameReducer, initialGameState } from '../utils/game';
 import { keepPicked, sanitizeInput, tapTile } from '../utils/letters';
 import type { FeedbackKind } from '../types/feedback';
 import type { LookupResult } from '../types/network';
+import type { CheckedResult, CheckedSource, CheckedStart } from '../types/checked';
 import type { RoundSource } from '../types/round';
+import { checkedError } from '../utils/checked';
 import { roundDictionary } from '../utils/round';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom } from '../utils/random';
@@ -28,6 +30,8 @@ type Options = {
   onFeedback?: (kind: FeedbackKind) => void;
   /** Rounds from the database (when Supabase is set up); without it, rounds come from `dictionary` and `bigWords`. */
   rounds?: RoundSource | undefined;
+  /** Server-checked rounds (signed in): the daily challenge is played on them. */
+  checked?: CheckedSource | undefined;
 };
 
 type Entry = { input: string; picked: number[] };
@@ -45,6 +49,7 @@ export const useGame = ({
   now = () => new Date(),
   onFeedback,
   rounds,
+  checked,
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const previousState = useRef(state);
@@ -78,8 +83,28 @@ export const useGame = ({
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [endedEarly, setEndedEarly] = useState(false);
 
+  // A server-checked round (the daily challenge): its session, its own length and, once over, its result.
+  const [session, setSession] = useState<CheckedStart | null>(null);
+  const [checkedResult, setCheckedResult] = useState<CheckedResult | null>(null);
+  const seconds = session ? session.secondsLeft : durationSeconds;
+
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
-  const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish, confirmingEnd);
+  // The database keeps a checked round's clock, so "End game" doesn't pause it.
+  const remaining = useCountdown(seconds, state.phase === 'playing', finish, confirmingEnd && !session);
+
+  // When a checked round ends, the database writes it and hands over every answer (shown on the results screen).
+  useEffect(() => {
+    if (state.phase !== 'finished' || !session || !checked || checkedResult?.session === session.session) return undefined;
+    let current = true;
+    void checked.finish(session.session).then((result) => {
+      if (!current || !result) return;
+      setCheckedResult(result);
+      setRoundWords(new Set(result.answers));
+    });
+    return () => {
+      current = false;
+    };
+  }, [state.phase, session, checked, checkedResult]);
 
   const updateInput = (change: (input: string) => string) =>
     setEntry((current) => {
@@ -87,14 +112,29 @@ export const useGame = ({
       return { input: next, picked: keepPicked(state.bigWord, next, current.picked) };
     });
 
-  const begin = (bigWord: string, date: string | null, ownWords: ReadonlySet<string> | null = null) => {
+  const begin = (bigWord: string, date: string | null, ownWords: ReadonlySet<string> | null = null, rules = { minLength }) => {
     setRoundWords(ownWords);
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
     setConfirmingEnd(false);
     setEndedEarly(false);
     setDailyDate(date);
-    dispatch({ type: 'start', bigWord, minLength });
+    dispatch({ type: 'start', bigWord, minLength: rules.minLength });
+  };
+
+  /** The daily challenge on the database: one checked round with fixed rules; null when it can't be started. */
+  const startChecked = async (source: CheckedSource): Promise<boolean> => {
+    setStarting(true);
+    setStartFailed(false);
+    const started = await source.startDaily();
+    setStarting(false);
+    if (!started) return false;
+    setSession(started);
+    setCheckedResult(null);
+    begin(started.bigWord, started.day, new Set(), { minLength: started.minLength });
+    // A reload picks up a running attempt with what was already found.
+    started.found.forEach((word) => dispatch({ type: 'acceptVerified', word, bigWord: started.bigWord }));
+    return true;
   };
 
   /**
@@ -121,18 +161,27 @@ export const useGame = ({
   };
 
   const start = () => {
+    setSession(null);
     if (rounds) void startFromDatabase(rounds, null);
     else begin(pickRandom(bigWords, random), null);
   };
 
-  /** Everyone gets the same big word on the same day (from the database, else picked from the date). */
-  const startDaily = () => {
+  /**
+   * Everyone gets the same big word on the same day. Signed in, it is the daily challenge (checked by the database);
+   * otherwise, or when that can't start, a plain round on the day's word (from the database, else picked from the date).
+   */
+  const startDaily = async () => {
+    if (starting) return;
+    setSession(null);
+    if (checked && (await startChecked(checked))) return;
     const date = dateKey(now());
-    if (rounds) void startFromDatabase(rounds, date);
+    if (rounds) await startFromDatabase(rounds, date);
     else begin(dailyWord(date, bigWords), date);
   };
 
   const reset = () => {
+    setSession(null);
+    setCheckedResult(null);
     setEntry(EMPTY_ENTRY);
     setDailyDate(null);
     setShowAll(false);
@@ -175,11 +224,32 @@ export const useGame = ({
     );
   };
 
+  /** A checked round: the rules are checked here, the word itself by the database. */
+  const submitChecked = async (source: CheckedSource, sessionId: string, word: string, bigWord: string) => {
+    pendingWords.current.add(word);
+    setPending((count) => count + 1);
+    const reply = await source.submit(sessionId, word);
+    pendingWords.current.delete(word);
+    setPending((count) => count - 1);
+    if (reply === 'ok') {
+      dispatch({ type: 'acceptVerified', word, bigWord });
+      return;
+    }
+    const error = checkedError(reply);
+    if (error) dispatch({ type: 'reject', error, bigWord });
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (input === '') return;
     const word = input;
     setEntry(EMPTY_ENTRY);
+    if (session && checked) {
+      const rules = validateWord({ word, bigWord: state.bigWord, found: state.words, dictionary: new Set([word]), minLength: state.minLength });
+      if (!rules.ok) dispatch({ type: 'reject', error: rules.error, bigWord: state.bigWord });
+      else if (!pendingWords.current.has(word)) void submitChecked(checked, session.session, word, state.bigWord);
+      return;
+    }
     const result = validateWord({ word, bigWord: state.bigWord, found: state.words,
       dictionary: words,
       minLength: state.minLength,
@@ -207,7 +277,14 @@ export const useGame = ({
     checking: pending > 0,
     possible,
     possibleCount: possible.length,
-    total: totalWords(possible, state.words),
+    // A checked round's answers arrive only at the end; until then the database says how many there are.
+    total: session && !checkedResult ? Math.max(session.possible, state.words.length) : totalWords(possible, state.words),
+    /** The daily challenge: its number and whether this attempt counts, once the round is over. */
+    challenge: checkedResult ? { number: checkedResult.number, counted: checkedResult.counted } : null,
+    /** The round the database wrote for a checked round (for stats and best scores). */
+    checkedRound: checkedResult,
+    checked: session !== null,
+    minutes: session ? session.minutes : durationSeconds / 60,
     showAll,
     toggleShowAll,
     confirmingEnd,
@@ -221,7 +298,7 @@ export const useGame = ({
       finish();
     },
     start,
-    startDaily,
+    startDaily: () => void startDaily(),
     starting,
     startFailed,
     reset,

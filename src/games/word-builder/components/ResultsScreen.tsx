@@ -21,6 +21,8 @@ type Props = {
   best?: ScoreUpdate | null;
   /** Set when this round was the daily word. */
   daily?: DailyStatus | null;
+  /** The daily challenge: its number and whether this attempt counts on the daily board. */
+  challenge?: { number: number | null; counted: boolean } | null;
   /** The player pressed "End game" before the time ran out. */
   endedEarly?: boolean;
   stats?: Stats | undefined;
@@ -37,6 +39,7 @@ export const ResultsScreen = ({
   possible,
   best = null,
   daily = null,
+  challenge = null,
   endedEarly = false,
   stats,
   showAll,
@@ -54,6 +57,13 @@ export const ResultsScreen = ({
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-100 outline-none">{endedEarly ? t('results.roundOver') : t('results.timesUp')}</h2>
+      {challenge !== null && (
+        <p className="text-slate-300" data-testid="challenge">
+          {challenge.counted
+            ? t('results.challengeCounted', { number: challenge.number ?? '' })
+            : t('results.challengePractice', { number: challenge.number ?? '' })}
+        </p>
+      )}
       {daily !== null && (
         <p className="font-semibold text-amber-400" data-testid="daily-streak">
           {t('results.dailyDone', { count: daily.streak, days: t('unit.days', { count: daily.streak }) })}

@@ -49,6 +49,8 @@ export const wordBuilder: Record<MessageKey, Message> = {
 
   'results.roundOver': 'Раунд завершено!',
   'results.timesUp': 'Час вийшов!',
+  'results.challengeCounted': "Щоденний виклик #{number}: ця спроба зарахована.",
+  'results.challengePractice': "Щоденний виклик #{number}: тренування. Зараховується лише перша спроба за день.",
   'results.dailyDone': 'Слово дня пройдено! Серія: {count} {days}',
   'results.word': 'Слово:',
   'results.foundOf': { one: 'слово знайдено з {total} можливих', few: 'слова знайдено з {total} можливих', many: 'слів знайдено з {total} можливих', other: 'слова знайдено з {total} можливих' },

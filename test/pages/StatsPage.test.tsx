@@ -122,7 +122,7 @@ describe('the Statistics page', () => {
       const daily = await screen.findByRole('region', { name: 'Today’s challenge: Daily #4' });
       expect(within(daily).getByText('Olena_K')).toBeInTheDocument();
       expect(within(daily).getByText('Sign in to get on today’s board.')).toBeInTheDocument();
-      expect(within(daily).getByRole('link', { name: 'Play today’s challenge' })).toHaveAttribute('href', '/word-builder');
+      expect(within(daily).getByRole('link', { name: 'Play today’s challenge' })).toHaveAttribute('href', '/word-builder?play=daily');
       expect(rpc).toHaveBeenCalledWith('daily_board', { p_day: null, p_limit: 10 });
     });
 

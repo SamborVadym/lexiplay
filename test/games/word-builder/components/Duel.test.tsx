@@ -153,4 +153,11 @@ describe('duels in Word Builder', () => {
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${ID}`));
     expect(await screen.findByRole('button', { name: 'Start your turn' })).toBeInTheDocument();
   });
+
+  it('starts today’s daily word at once when opened from a “Play today’s challenge” button', async () => {
+    renderAt('/word-builder?play=daily', null);
+    expect(await screen.findByRole('textbox', { name: 'Your word' })).toBeInTheDocument();
+    expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
+  });
 });

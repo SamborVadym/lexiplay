@@ -14,6 +14,7 @@ import { useStats } from '../hooks/useStats';
 import { useDuelId } from '../hooks/useDuel';
 import { ChallengeFriend } from './ChallengeFriend';
 import { DuelLobby } from './DuelLobby';
+import { DailyAutoStart } from './DailyAutoStart';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
 import { StartScreen } from './StartScreen';
@@ -116,6 +117,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
   if (duelId) return <DuelLobby id={duelId} onPlay={game.startDuel} starting={game.starting} startFailed={game.startFailed} />;
   return (
     <>
+    <DailyAutoStart ready={!game.starting} onStartDaily={game.startDaily} />
     <StartScreen
       minutes={durationSeconds / 60}
       minLength={minLength}

@@ -39,7 +39,7 @@ export const DailyBoardCard = ({ limit, id }: Props) => {
                 : t('dailyBoard.signIn')}
           </p>
           {!board.me && (
-            <Link to="/word-builder" className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
+            <Link to="/word-builder?play=daily" className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
               {t('dailyBoard.play')}
             </Link>
           )}

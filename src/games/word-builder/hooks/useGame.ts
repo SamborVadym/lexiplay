@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
-import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
+import { DAILY_DURATION_SECONDS, DAILY_MIN_LENGTH, GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { dailyWord, dateKey } from '../utils/daily';
 import { feedbackFor } from '../utils/feedback';
 import { gameReducer, initialGameState } from '../utils/game';
@@ -86,7 +86,9 @@ export const useGame = ({
   // A server-checked round (the daily challenge): its session, its own length and, once over, its result.
   const [session, setSession] = useState<CheckedStart | null>(null);
   const [checkedResult, setCheckedResult] = useState<CheckedResult | null>(null);
-  const seconds = session ? session.secondsLeft : durationSeconds;
+  // The daily word has fixed rules for everyone; other rounds follow the player's settings.
+  const [fixedSeconds, setFixedSeconds] = useState<number | null>(null);
+  const seconds = session ? session.secondsLeft : (fixedSeconds ?? durationSeconds);
 
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
   // The database keeps a checked round's clock, so "End game" doesn't pause it.
@@ -113,6 +115,7 @@ export const useGame = ({
     });
 
   const begin = (bigWord: string, date: string | null, ownWords: ReadonlySet<string> | null = null, rules = { minLength }) => {
+    setFixedSeconds(date === null ? null : DAILY_DURATION_SECONDS);
     setRoundWords(ownWords);
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
@@ -148,7 +151,8 @@ export const useGame = ({
     const round = await source.load(date ?? undefined);
     if (round) {
       setStarting(false);
-      begin(round.bigWord, date, roundDictionary(round, minLength));
+      const rules = { minLength: date === null ? minLength : DAILY_MIN_LENGTH };
+      begin(round.bigWord, date, roundDictionary(round, rules.minLength), rules);
       return;
     }
     const fallback = await source.fallback().catch(() => null);
@@ -157,7 +161,7 @@ export const useGame = ({
       setStartFailed(true);
       return;
     }
-    begin(date ? dailyWord(date, bigWords) : pickRandom(bigWords, random), date, fallback);
+    begin(date ? dailyWord(date, bigWords) : pickRandom(bigWords, random), date, fallback, { minLength: date === null ? minLength : DAILY_MIN_LENGTH });
   };
 
   const start = () => {
@@ -176,7 +180,7 @@ export const useGame = ({
     if (checked && (await startChecked(checked.startDaily))) return;
     const date = dateKey(now());
     if (rounds) await startFromDatabase(rounds, date);
-    else begin(dailyWord(date, bigWords), date);
+    else begin(dailyWord(date, bigWords), date, null, { minLength: DAILY_MIN_LENGTH });
   };
 
   /** Plays the player's turn of a duel (checked by the database); says so on the start screen when it can't. */
@@ -291,7 +295,7 @@ export const useGame = ({
     /** The round the database wrote for a checked round (for stats and best scores). */
     checkedRound: checkedResult,
     checked: session !== null,
-    minutes: session ? session.minutes : durationSeconds / 60,
+    minutes: session ? session.minutes : (fixedSeconds ?? durationSeconds) / 60,
     showAll,
     toggleShowAll,
     confirmingEnd,

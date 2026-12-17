@@ -1,7 +1,7 @@
 import type { CollectedWord, Collection, CollectionFilter, CollectorLevel, Rarity } from '../types/collection';
 
 /** Collector levels: reached at this many words. */
-export const COLLECTOR_LEVELS: readonly number[] = [50, 150, 400, 1000, 2500];
+const COLLECTOR_LEVELS: readonly number[] = [50, 150, 400, 1000, 2500];
 
 /** The word lengths the filter offers; the last one means "this many letters or more". */
 export const COLLECTION_LENGTHS: readonly number[] = [3, 4, 5, 6, 7];

@@ -2,9 +2,6 @@ import type { en } from '../locales/en/app';
 
 export type Language = 'uk' | 'en';
 
-/** A message is plain text; `{name}` placeholders are replaced from the params. (Plural forms will be added when a game needs them, see Word Builder's `Message`.) */
-export type Message = string;
-
 export type MessageParams = Readonly<Record<string, string | number>>;
 
 export type Translate = (key: MessageKey, params?: MessageParams) => string;

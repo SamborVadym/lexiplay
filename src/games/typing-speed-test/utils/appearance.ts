@@ -6,7 +6,7 @@ export const APPEARANCE_KEY = 'typing-speed-test:appearance';
 
 export const defaultAppearance: Appearance = { textSize: 'medium' };
 
-export const TEXT_SIZES: readonly { id: TextSize; labelKey: MessageKey }[] = [
+const TEXT_SIZES: readonly { id: TextSize; labelKey: MessageKey }[] = [
   { id: 'small', labelKey: 'size.small' },
   { id: 'medium', labelKey: 'size.medium' },
   { id: 'large', labelKey: 'size.large' },

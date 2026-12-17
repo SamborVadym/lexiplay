@@ -25,7 +25,7 @@ export type QuizReveal = { answer: string; explanationUk: string; explanationEn:
 /** A question as shown: its options in this set's order, and once answered, the right one and the rule. */
 export type PresentedQuestion = { question: QuizQuestion; options: readonly string[]; correct: number | null; reveal: QuizReveal | null };
 
-export type QuizPhase = 'intro' | 'loading' | 'playing';
+type QuizPhase = 'intro' | 'loading' | 'playing';
 
 export type QuizState = {
   phase: QuizPhase;

@@ -3,7 +3,7 @@ import type { Translate } from '../types/i18n';
 import { defaultTranslate } from './i18n';
 
 /** How many missed words get a definition on the results screen (each one may be an online lookup). */
-export const MISSED_LIMIT = 8;
+const MISSED_LIMIT = 8;
 const MAX_DEFINITION_LENGTH = 90;
 
 /** The longest words the player didn't find (longest first, `possible` is already sorted that way), and how many more there are. */

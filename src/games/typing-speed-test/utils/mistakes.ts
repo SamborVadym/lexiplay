@@ -3,7 +3,7 @@ import { splitIntoWords } from './text';
 import type { MissedKey, MissedWord } from '../types/mistakes';
 
 /** How many missed keys the results show. */
-export const MISSED_KEYS_LIMIT = 6;
+const MISSED_KEYS_LIMIT = 6;
 /** A practice text is at least this long, so it lasts for a whole test. */
 export const PRACTICE_MIN_LENGTH = 600;
 

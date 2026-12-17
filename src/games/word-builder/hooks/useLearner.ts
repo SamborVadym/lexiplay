@@ -24,7 +24,7 @@ export const useTranslationLookup = (): TranslationLookup => {
 };
 
 /** Definitions: the database first (the big words), then the free online dictionary. Stable while the client stays the same. */
-export const useDefinitionLookup = (): ((word: string) => Promise<DefinitionResult>) => {
+const useDefinitionLookup = (): ((word: string) => Promise<DefinitionResult>) => {
   const client = useSupabase();
   return useMemo(() => {
     const stored = createStoredDefinitions(client);

@@ -1,4 +1,4 @@
-export type Phase = 'idle' | 'playing' | 'finished';
+type Phase = 'idle' | 'playing' | 'finished';
 
 export type ValidationError =
   | 'too-short'

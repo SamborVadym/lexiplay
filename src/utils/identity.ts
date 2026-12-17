@@ -3,7 +3,7 @@ import type { FieldError } from '../types/validation';
 import type { Identity } from '../types/profile';
 
 export const NAME_MAX = 40;
-export const NICKNAME_MIN = 3;
+const NICKNAME_MIN = 3;
 export const NICKNAME_MAX = 20;
 
 /** The same rule as the database: Latin or Ukrainian letters, digits, "_", "." and "-". */
@@ -14,7 +14,7 @@ const NAME_PATTERN = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-ЩЬЮЯЄІЇҐа-щьюя
 const NAME_LETTER = /[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-ЩЬЮЯЄІЇҐа-щьюяєіїґ]/;
 
 /** Nicknames that would look official. Keep in step with `profiles_nickname_reserved` in the database. */
-export const RESERVED_NICKNAMES: ReadonlySet<string> = new Set([
+const RESERVED_NICKNAMES: ReadonlySet<string> = new Set([
   'admin', 'administrator', 'moderator', 'mod', 'support', 'help', 'staff', 'team', 'official', 'system',
   'root', 'owner', 'teacher', 'lexiplay', 'anonymous', 'player', 'null', 'undefined', 'гравець', 'адмін',
   'адміністратор', 'модератор', 'підтримка', 'вчитель',

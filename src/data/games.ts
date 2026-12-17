@@ -14,7 +14,5 @@ export const GAMES = [
   { id: 'english-traps', path: '/english-traps', load: englishTraps, component: lazy(englishTraps), emoji: '🪤', accent: 'rose' },
 ] as const satisfies readonly Game[];
 
-export type GameId = (typeof GAMES)[number]['id'];
-
 /** A registry entry with its literal id, so `game.${id}.title` is a checked locale key. */
 export type GameEntry = (typeof GAMES)[number];

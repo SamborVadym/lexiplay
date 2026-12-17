@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLearner, useTranslationLookup } from './useLearner';
 
-export const NOTE_DURATION_MS = 4000;
+const NOTE_DURATION_MS = 4000;
 
 export type TranslationNote = { word: string; text: string };
 

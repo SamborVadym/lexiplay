@@ -1,7 +1,7 @@
 import type { useTypingTest } from '../hooks/useTypingTest';
 import type { TypingState } from './typing';
 
-export type SessionStatus = 'idle' | 'running' | 'finished';
+type SessionStatus = 'idle' | 'running' | 'finished';
 
 /** What the page shows: a session status, or the countdown between Start and the timer. */
 export type TestStatus = SessionStatus | 'countdown';

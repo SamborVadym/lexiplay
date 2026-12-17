@@ -105,7 +105,7 @@ export const renderCard = (
     canvas.toBlob((blob) => (blob === null ? reject(new Error('No image')) : resolve(blob)), 'image/png');
   });
 
-export const CARD_FILE_NAME = 'word-builder.png';
+const CARD_FILE_NAME = 'word-builder.png';
 
 /** Saves the image as a file download. */
 export const downloadBlob = (blob: Blob, doc: Document = document, urls: Pick<typeof URL, 'createObjectURL' | 'revokeObjectURL'> = URL): void => {

@@ -2,9 +2,9 @@ import type { TypingTestRecord, WordBuilderRound } from '../types/results';
 import type { ActivityDay, DailyProgress, PersonalRecords } from '../types/stats';
 
 /** Results to play a day for the daily goal. */
-export const DAILY_GOAL = 3;
+const DAILY_GOAL = 3;
 /** Weeks in the profile's activity chart. */
-export const ACTIVITY_WEEKS = 12;
+const ACTIVITY_WEEKS = 12;
 
 type Played = { playedAt: string };
 
@@ -16,7 +16,7 @@ export const dayKey = (date: Date): string => `${date.getFullYear()}-${pad(date.
 const shiftDays = (date: Date, days: number): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
 /** How many results were played on each local day. */
-export const countByDay = (results: readonly Played[]): ReadonlyMap<string, number> => {
+const countByDay = (results: readonly Played[]): ReadonlyMap<string, number> => {
   const counts = new Map<string, number>();
   results.forEach(({ playedAt }) => {
     const key = dayKey(new Date(playedAt));

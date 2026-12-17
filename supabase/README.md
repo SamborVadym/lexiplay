@@ -18,6 +18,12 @@ Supabase's `auth` and `storage`, then the cases in `tests/*.sql`. A case is a bl
 a title starting with `FAIL` must raise an error. Add cases for every new rule, especially what a player must not be
 able to do.
 
+`npm run check:rls` (also in CI) applies the migrations the same way and checks the database design: every public table has
+Row Level Security, no table is writable by signed-out visitors, no write policy is always true, every `security definer`
+function fixes its `search_path`, and only reviewed functions are callable signed out. It needs no Supabase access. A
+deliberate exception goes into the lists at the top of `scripts/check-rls.mjs`, with the reason. CI also runs
+`supabase db lint` (Postgres's own linter) in a separate job that doesn't block yet.
+
 ## Keys
 
 Create `.env.local` in the repo root (git ignores it) with the values from Project Settings → API Keys:

@@ -1,0 +1,81 @@
+/* oxlint-disable no-console -- a command-line script: it reports on the console. */
+// Security check of the database design. Applies every migration in an in-memory Postgres (PGlite, no Supabase access
+// needed) and reads the catalogs for the mistakes that leak data through Supabase's public API:
+//   1. a public table without Row Level Security
+//   2. a table with RLS on but no policy (nobody can use it: fine only when listed below as service-only)
+//   3. anon (signed-out visitors) holding write privileges on a table
+//   4. a write policy that is always true (using (true) / with check (true))
+//   5. a SECURITY DEFINER function without a fixed search_path
+//   6. a function anon can run that is not on the reviewed list (a SECURITY DEFINER one runs with the owner's rights)
+//   7. a view that runs with its owner's rights (no security_invoker)
+// Exit code 1 on any finding, so CI fails. Reviewed exceptions live in the lists below, each with the reason.
+import { createMigratedDb } from './lib/migrated-db.mjs';
+
+/** RLS on, no policy on purpose: only SECURITY DEFINER functions or the service role touch them. */
+const SERVICE_ONLY_TABLES = new Set(['round_answers', 'grammar_seen', 'daily_words', 'platform_stats', 'nickname_holds']);
+/** Functions signed-out visitors may call (public boards and totals, by design). */
+const ANON_FUNCTIONS = new Set([
+  'leaderboard',
+  'daily_board',
+  'platform_summary',
+  // Signed-out play: rounds, the daily word, shared duel links and the traps/grammar runs (a run without an account has no user_id).
+  'random_round',
+  'daily_round',
+  'get_duel',
+  'start_traps_run',
+  'next_traps',
+  'answer_trap',
+  'end_traps_run',
+  'start_grammar_run',
+  'next_grammar_questions',
+  'answer_grammar',
+  'end_grammar_run',
+  // Pure date helpers: nothing to leak.
+  'kyiv_today',
+  'kyiv_week',
+  'daily_number',
+]);
+/** Views that run with the owner's rights on purpose: they expose only the public columns of a profile, and only to signed-in users. */
+const OWNER_VIEWS = new Set(['public_profiles']);
+
+const db = await createMigratedDb();
+const rows = async (sql) => (await db.query(sql)).rows;
+const findings = [];
+const add = (rule, what) => findings.push(`${rule}: ${what}`);
+
+for (const { name, rls } of await rows(`select c.relname as name, c.relrowsecurity as rls from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'`)) {
+  if (!rls) add('table-without-rls', name);
+}
+
+for (const { name } of await rows(`select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity and not exists (select 1 from pg_policy p where p.polrelid = c.oid)`)) {
+  if (!SERVICE_ONLY_TABLES.has(name)) add('rls-without-policy', name);
+}
+
+for (const name of SERVICE_ONLY_TABLES) {
+  const open = await rows(`select 1 from unnest(array['anon','authenticated']) r, unnest(array['SELECT','INSERT','UPDATE','DELETE']) p where has_table_privilege(r, 'public.${name}', p)`);
+  if (open.length > 0) add('service-only-table-is-open', name);
+}
+
+for (const { name, priv } of await rows(`select c.relname as name, p as priv from pg_class c join pg_namespace n on n.oid = c.relnamespace, unnest(array['INSERT','UPDATE','DELETE','TRUNCATE']) p where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege('anon', c.oid, p)`)) {
+  add('anon-can-write', `${name} (${priv})`);
+}
+
+for (const { name, cmd, qual, check } of await rows(`select c.relname as name, p.polcmd as cmd, pg_get_expr(p.polqual, p.polrelid) as qual, pg_get_expr(p.polwithcheck, p.polrelid) as check from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and p.polcmd <> 'r'`)) {
+  if (qual === 'true' || check === 'true') add('write-policy-always-true', `${name} (${cmd})`);
+}
+
+for (const { name } of await rows(`select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) cfg where cfg like 'search_path=%')`)) {
+  add('definer-without-search-path', name);
+}
+
+for (const { name, definer } of await rows(`select p.proname as name, p.prosecdef as definer from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')`)) {
+  if (!ANON_FUNCTIONS.has(name)) add('anon-can-run-function', `${name}${definer ? ' (security definer)' : ''}`);
+}
+
+for (const { name } of await rows(`select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'v' and not coalesce((select true from unnest(c.reloptions) o where o like 'security_invoker=%true'), false)`)) {
+  if (!OWNER_VIEWS.has(name)) add('view-without-security-invoker', name);
+}
+
+for (const finding of [...new Set(findings)]) console.log(finding);
+console.log(`\n${new Set(findings).size} finding(s).`);
+process.exit(findings.length > 0 ? 1 : 0);

@@ -17,7 +17,8 @@
     "knip": "knip",
     "deps": "depcruise src --config .dependency-cruiser.cjs --ignore-known",
     "a11y": "node scripts/a11y.mjs",
-    "lighthouse": "lhci autorun --config=lighthouserc.cjs"
+    "lighthouse": "lhci autorun --config=lighthouserc.cjs",
+    "check:rls": "node scripts/check-rls.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -5,7 +5,8 @@
     "react",
     "jsx-a11y",
     "import",
-    "jest"
+    "jest",
+    "oxc"
   ],
   "categories": {
     "correctness": "error",
@@ -53,7 +54,26 @@
         "property": "localStorage",
         "message": "Lexiplay keeps browser data in sessionStorage only."
       }
-    ]
+    ],
+    "react/no-array-index-key": "error",
+    "react/no-object-type-as-default-prop": "error",
+    "react/jsx-no-constructed-context-values": "error",
+    "react/button-has-type": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/no-danger": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/no-duplicates": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-eval": "error",
+    "no-alert": "error",
+    "no-promise-executor-return": "error",
+    "no-nested-ternary": "warn"
   },
   "overrides": [
     {
@@ -65,7 +85,10 @@
       },
       "rules": {
         "no-restricted-globals": "off",
-        "no-restricted-properties": "off"
+        "no-restricted-properties": "off",
+        "react/display-name": "off",
+        "react/jsx-no-constructed-context-values": "off",
+        "no-promise-executor-return": "off"
       }
     }
   ]

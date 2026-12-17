@@ -33,6 +33,7 @@ type Props = {
 };
 
 const LOW_TIME_SECONDS = 30;
+const NO_TILES: readonly number[] = [];
 
 
 export const GameScreen = ({
@@ -40,7 +41,7 @@ export const GameScreen = ({
   minLength,
   words,
   input,
-  picked = [],
+  picked = NO_TILES,
   error,
   remaining,
   checking,

@@ -9,7 +9,9 @@ import { initialTrapsState, isChecking, isFinished, presentTrap, reduceTraps, re
 /** The server takes an answer only a second after the trap was handed out (or the last answer). */
 const MIN_GAP_MS = 1100;
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 type Source = { kind: 'server'; client: SupabaseClient; run: string } | { kind: 'local'; traps: Map<string, Trap> };
 

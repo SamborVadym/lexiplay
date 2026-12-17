@@ -16,7 +16,9 @@ const tileClass = (used: boolean) =>
     used ? 'bg-slate-700 text-slate-400' : 'bg-amber-400 text-slate-900'
   }`;
 
-export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
+const NO_TILES: readonly number[] = [];
+
+export const LetterTiles = ({ bigWord, input, picked = NO_TILES, onTap }: Props) => {
   const { t } = useI18n();
   const used = usedTiles(bigWord, input, picked);
   return (
@@ -24,6 +26,8 @@ export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
       {[...bigWord].map((letter, index) => {
         const isUsed = used[index] === true;
         return (
+          // The same letter can appear twice in a word, so the position is the only stable key.
+          // oxlint-disable-next-line react/no-array-index-key
           <li key={index} data-used={isUsed}>
             {onTap ? (
               <button

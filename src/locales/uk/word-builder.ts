@@ -1,5 +1,4 @@
-import type { Message } from '../../games/word-builder/types/i18n';
-import type { MessageKey } from '../../games/word-builder/types/i18n';
+import type { Message, MessageKey } from '../../games/word-builder/types/i18n';
 
 /** Українська. Ті самі ключі, що в `en.ts` (це перевіряє тест). */
 export const wordBuilder: Record<MessageKey, Message> = {

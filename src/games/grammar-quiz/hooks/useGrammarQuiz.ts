@@ -11,7 +11,9 @@ import { initialQuizState, isChecking, isFinished, presentQuestion, QUESTION_COU
 /** The server takes an answer only a second after the question was handed out (or the last answer). */
 const MIN_GAP_MS = 1100;
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 type Source = { kind: 'server'; client: SupabaseClient; run: string } | { kind: 'local'; questions: Map<string, Question> };
 

@@ -11,7 +11,6 @@
     "scripts/**/*.mjs"
   ],
   "ignoreDependencies": [
-    "dependency-cruiser",
     "tailwindcss",
     "wordnet-db"
   ]

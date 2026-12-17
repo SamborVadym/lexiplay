@@ -17,7 +17,7 @@ const VARIANTS = [
 // Findings that exist today (rule|page|theme), so CI fails only on NEW problems. Shrink this list as they are fixed.
 const KNOWN = new Set(JSON.parse(readFileSync(new URL('./a11y-known.json', import.meta.url), 'utf8')));
 
-const preview = spawn('npx', ['vite', 'preview', '--base', '/lexiplay/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--base', '/lexiplay/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 const stop = () => preview.kill();
 process.on('exit', stop);
 

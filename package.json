@@ -16,7 +16,8 @@
     "build:words": "node scripts/word-builder/build-words.mjs",
     "knip": "knip",
     "deps": "depcruise src --config .dependency-cruiser.cjs --ignore-known",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "lighthouse": "lhci autorun --config=lighthouserc.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.3",
+    "@lhci/cli": "^0.17.0",
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/vite": "^4.3.5",

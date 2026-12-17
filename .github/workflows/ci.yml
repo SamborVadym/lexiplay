@@ -36,3 +36,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run a11y
+
+  # Speed, SEO and bundle size (Lighthouse CI) on the built app. SEO fails the job; the rest only warn.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lighthouse

@@ -69,7 +69,7 @@ export const QuestionView = ({ presented, step, total, picked, checking, failed,
             <span className="font-semibold text-slate-100">{t('question.rule')}: </span>
             {rule}
           </p>
-          <button type="button" onClick={onNext} className="self-start rounded-xl bg-violet-500 px-5 py-2.5 font-semibold text-white">
+          <button type="button" onClick={onNext} className="self-start rounded-xl bg-violet-600 px-5 py-2.5 font-semibold text-white">
             {isLast ? t('question.finish') : t('question.next')}
           </button>
         </output>

@@ -14,7 +14,7 @@ export const QuizIntro = ({ level, loading, onStart }: Props) => {
         type="button"
         disabled={loading}
         onClick={onStart}
-        className="rounded-xl bg-violet-500 px-6 py-3 font-semibold text-white disabled:opacity-60"
+        className="rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white disabled:opacity-60"
       >
         {loading ? t('intro.loading') : t('intro.start')}
       </button>

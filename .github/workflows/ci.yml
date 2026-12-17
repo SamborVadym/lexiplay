@@ -22,3 +22,17 @@ jobs:
       - run: npm run test:coverage
       - run: npm run test:sql
       - run: npm run build
+
+  # Accessibility (axe-core) on the built app. Fails only on problems that are not listed in scripts/a11y-known.json.
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run a11y

@@ -10,7 +10,7 @@ import type { Settings } from '../types/settings';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
 
 /** How the last write of the settings to the profile went. */
-export type SaveState = 'saved' | 'failed' | null;
+type SaveState = 'saved' | 'failed' | null;
 
 export type OpenDialog = 'signIn' | 'landing' | null;
 

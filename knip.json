@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "scripts/**/*.mjs",
+    "test/**/*.{ts,tsx}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "test/**/*.{ts,tsx}",
+    "scripts/**/*.mjs"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "wordnet-db"
+  ]
+}

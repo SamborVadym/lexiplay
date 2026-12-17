@@ -27,7 +27,7 @@ const fromFields = (fields: Fields): Identity => ({
 });
 
 /** The signed-in person's name and nickname as saved (all null until the profile is loaded). */
-export const useSavedIdentity = (): Identity => useAppStore((state) => state.profile.identity);
+const useSavedIdentity = (): Identity => useAppStore((state) => state.profile.identity);
 
 /** What to show for the signed-in person: the public name (nickname, else first name), else the email. */
 export const useDisplayName = (): string => {

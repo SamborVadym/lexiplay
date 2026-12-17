@@ -17,6 +17,50 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run knip
+      - run: npm run deps
       - run: npm run test:coverage
       - run: npm run test:sql
+      - run: npm run check:rls
       - run: npm run build
+
+  # Accessibility (axe-core) on the built app. Fails only on problems that are not listed in scripts/a11y-known.json.
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run a11y
+
+  # Speed, SEO and bundle size (Lighthouse CI) on the built app. SEO fails the job; the rest only warn.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lighthouse
+
+  # Postgres's own linter (plpgsql_check) through the Supabase CLI, on a local Supabase started from the migrations.
+  # Not blocking yet: it has not run on the real CI, so look at the log first, then remove `continue-on-error`.
+  supabase-lint:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase init --force
+      - run: supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: supabase db lint --level warning --fail-on error

@@ -2,7 +2,7 @@ import { countCorrectChars } from './typing';
 import type { TypingState } from '../types/typing';
 import type { TestStats } from '../types/results';
 
-export const CHARS_PER_WORD = 5;
+const CHARS_PER_WORD = 5;
 const MS_PER_MINUTE = 60_000;
 /** The first second counts as a full second, so 3 quick letters don't show 200+ WPM. */
 export const MIN_ELAPSED_MS = 1000;

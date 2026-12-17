@@ -4,7 +4,7 @@ import type { PasswordStrength } from '../types/validation';
 /** The longest email address the standard allows. */
 export const EMAIL_MAX = 254;
 /** Set the same minimum in Supabase (Authentication → Providers → Email → Minimum password length). */
-export const PASSWORD_MIN = 8;
+const PASSWORD_MIN = 8;
 /** Supabase can't use more than 72 characters of a password. */
 export const PASSWORD_MAX = 72;
 

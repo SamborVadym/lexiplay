@@ -27,3 +27,11 @@ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 3, 'trouble', array['rot', 't
 select words_found from public.word_builder_rounds
 -- case: the leaderboard indexes skip rows sent later
 select indexdef like '%WHERE (NOT deferred)%' as board_skips_deferred from pg_indexes where indexname = 'typing_tests_board'
+
+-- case: FAIL a visitor calls the new-user trigger function directly
+set local role anon;
+select public.handle_new_user();
+
+-- case: a profile still gets created for a new user after the revoke
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000aa');
+select count(*) = 1 as profile_created from public.profiles where id = '00000000-0000-0000-0000-0000000000aa';

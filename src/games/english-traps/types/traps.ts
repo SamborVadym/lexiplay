@@ -28,7 +28,7 @@ export type TrapReveal = { answer: string; explanationUk: string; example: strin
 /** A trap as shown: its options in this round's order, and once answered, the right one and the explanation. */
 export type PresentedTrap = { trap: TrapQuestion; options: readonly string[]; correct: number | null; reveal: TrapReveal | null };
 
-export type TrapsPhase = 'intro' | 'loading' | 'playing';
+type TrapsPhase = 'intro' | 'loading' | 'playing';
 
 export type TrapsState = {
   phase: TrapsPhase;

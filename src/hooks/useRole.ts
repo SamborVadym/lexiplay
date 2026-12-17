@@ -6,7 +6,7 @@ import { effectiveRole } from '../utils/role';
 import { useSupabase } from './useSupabase';
 
 /** What the app goes by for the signed-in person: their role, or the default when none is chosen (or signed out). */
-export const useRole = (): Role => useAppStore((state) => effectiveRole(state.profile.role));
+const useRole = (): Role => useAppStore((state) => effectiveRole(state.profile.role));
 
 /** True once, for an account from before roles: signed in, profile read, no role chosen yet. */
 export const useRoleQuestion = (): boolean =>

@@ -11,8 +11,8 @@ export const CERTIFICATE_WIDTH = 1754;
 export const CERTIFICATE_HEIGHT = 1240;
 
 /** Printed without https://, like the rest of Lexiplay's share texts. */
-export const SITE_URL = 'samborvadym.github.io/lexiplay';
-export const BRAND = 'Lexiplay';
+const SITE_URL = 'samborvadym.github.io/lexiplay';
+const BRAND = 'Lexiplay';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';

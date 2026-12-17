@@ -13,7 +13,12 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:sql": "node scripts/test-sql.mjs",
-    "build:words": "node scripts/word-builder/build-words.mjs"
+    "build:words": "node scripts/word-builder/build-words.mjs",
+    "knip": "knip",
+    "deps": "depcruise src --config .dependency-cruiser.cjs --ignore-known",
+    "a11y": "node scripts/a11y.mjs",
+    "lighthouse": "lhci autorun --config=lighthouserc.cjs",
+    "check:rls": "node scripts/check-rls.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -24,7 +29,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.3",
+    "@lhci/cli": "^0.17.0",
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/vite": "^4.3.5",
@@ -37,10 +44,13 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "dependency-cruiser": "^18.9.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "knip": "^6.56.2",
     "most-common-words-by-language": "^3.0.14",
     "oxlint": "^1.97.0",
+    "playwright": "^1.66.0",
     "popular-english-words": "^1.0.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",

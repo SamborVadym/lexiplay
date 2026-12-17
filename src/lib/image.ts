@@ -1,7 +1,9 @@
 import { AVATAR_SIZE, centreSquare } from '../utils/avatar';
 
 const toBlob = (canvas: HTMLCanvasElement, type: string): Promise<Blob | null> =>
-  new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+  new Promise((resolve) => {
+    canvas.toBlob(resolve, type, 0.85);
+  });
 
 /**
  * The centre square of a picture, shrunk to `size` px, as WebP (or JPEG where the browser can't write WebP).

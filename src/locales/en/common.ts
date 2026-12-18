@@ -1,4 +1,4 @@
-/** Header, footer, dialogs, level names and the not-found page. */
+/** Header, footer, dialogs, level names, the not-found page and the message shown when a page fails. */
 export const common = {
   'header.home': 'Lexiplay home',
   'header.themeToLight': 'Switch to the light theme',
@@ -7,6 +7,11 @@ export const common = {
   'notFound.title': 'Page not found',
   'notFound.text': 'That page does not exist. Pick a game on the home page.',
   'notFound.home': 'Go to the home page',
+  'pageError.loadTitle': 'This page didn’t load',
+  'pageError.loadText': 'Lexiplay was probably just updated. Reload the page to get the new version.',
+  'pageError.crashTitle': 'Something went wrong',
+  'pageError.crashText': 'This page stopped working. Reload it and try again.',
+  'pageError.reload': 'Reload the page',
   'dialog.close': 'Close',
   'level.beginner': 'Beginner (A1)',
   'level.elementary': 'Elementary (A2)',

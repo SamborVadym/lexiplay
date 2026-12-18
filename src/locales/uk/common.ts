@@ -1,6 +1,6 @@
 import type { common as english } from '../en/common';
 
-/** Header, footer, dialogs, level names and the not-found page. (Ukrainian) */
+/** Header, footer, dialogs, level names, the not-found page and the message shown when a page fails. (Ukrainian) */
 export const common = {
   'header.home': 'Lexiplay, головна',
   'header.themeToLight': 'Увімкнути світлу тему',
@@ -9,6 +9,11 @@ export const common = {
   'notFound.title': 'Сторінку не знайдено',
   'notFound.text': 'Такої сторінки немає. Обери гру на головній.',
   'notFound.home': 'На головну',
+  'pageError.loadTitle': 'Сторінка не завантажилася',
+  'pageError.loadText': 'Мабуть, Lexiplay щойно оновився. Перезавантаж сторінку, щоб отримати нову версію.',
+  'pageError.crashTitle': 'Щось пішло не так',
+  'pageError.crashText': 'Ця сторінка перестала працювати. Перезавантаж її і спробуй ще раз.',
+  'pageError.reload': 'Перезавантажити сторінку',
   'dialog.close': 'Закрити',
   'level.beginner': 'Початковий (A1)',
   'level.elementary': 'Елементарний (A2)',

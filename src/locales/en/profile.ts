@@ -116,7 +116,7 @@ export const profile = {
   'data.downloadHint': 'One JSON file with your profile, results and saved words.',
   'data.deleteResults': 'Delete my results',
   'data.deleteAccount': 'Delete my account',
-  'data.confirm.results': 'Delete all your rounds and typing tests? Your stats and places on leaderboards go too. This can’t be undone.',
+  'data.confirm.results': 'Delete all your rounds and typing tests? Your stats and places on leaderboards go too. Duels you played stay, with the score and words of your turn. This can’t be undone.',
   'data.confirm.account': 'Delete your account with your profile, photo, results and saved words? Duels you played stay for your opponents, with the score and words of your turn, but without your name or photo (they see “Deleted player”). This can’t be undone.',
   'data.confirm.yes': 'Yes, delete',
   'data.confirm.no': 'Cancel',

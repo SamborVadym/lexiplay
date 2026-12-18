@@ -12,7 +12,7 @@ export const privacy = {
   'privacy.never.title': 'What is never shown',
   'privacy.never.text': 'Your email and last name are never shown to anyone. We don’t store your IP address or device with your results, and we don’t sell or share data.',
   'privacy.control.title': 'Your control',
-  'privacy.control.text': 'On your profile page you can change or remove your details, hide yourself from leaderboards, download all your data, delete your results, or delete your account with everything in it.',
+  'privacy.control.text': 'On your profile page you can change or remove your details, hide yourself from leaderboards, download all your data, delete your results (duels you played stay), or delete your account with everything in it.',
   'privacy.guest.title': 'Without an account',
   'privacy.guest.text': 'Signed out, everything stays in this browser tab and is gone when you close it. If you sign in, results from this tab are added to your account, but don’t count on leaderboards.',
 } as const;

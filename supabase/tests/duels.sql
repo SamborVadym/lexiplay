@@ -239,3 +239,28 @@ select public.join_duel((select id from duel));
 select public.delete_my_account();
 select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
 select v ->> 'me' as me, v ->> 'status' as status, v -> 'opponent' as opponent from public.join_duel((select id from duel)) v
+
+-- case: a duel stays for the other player when one player deletes their results, and stays in their own list
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false), ('tub', true, false), ('blue', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+create temporary table turn on commit drop as select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid as id;
+select public.submit_word((select id from turn), 'rot');
+select public.finish_session((select id from turn));
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+truncate turn;
+insert into turn select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid;
+select public.submit_word((select id from turn), 'blue');
+select public.submit_word((select id from turn), 'tub');
+select public.finish_session((select id from turn));
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.delete_my_results();
+create temporary table mine on commit drop as select public.get_duel((select id from duel)) as view, public.my_duels() as list;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+create temporary table seen on commit drop as select public.get_duel((select id from duel)) as view;
+select (select view ->> 'status' from seen) as status, (select view ->> 'winner' from seen) as winner,
+  (select view -> 'theirs' -> 'words' from seen) as their_words, (select list ->> 'total' from mine) as mine_listed,
+  (select view -> 'creator' ->> 'deleted' from seen) as creator_deleted

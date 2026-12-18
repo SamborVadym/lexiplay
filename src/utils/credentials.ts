@@ -49,3 +49,9 @@ export const credentialField = (key: MessageKey | null): 'email' | 'password' | 
   if (EMAIL_ERRORS.has(key)) return 'email';
   return PASSWORD_ERRORS.has(key) ? 'password' : null;
 };
+
+/** The sign-in dialog's title: the "check your email" step, the sign-up form or the sign-in form. */
+export const signInTitleKey = (sent: boolean, signingUp: boolean): 'auth.sent.title' | 'auth.title.signUp' | 'auth.title.signIn' => {
+  if (sent) return 'auth.sent.title';
+  return signingUp ? 'auth.title.signUp' : 'auth.title.signIn';
+};

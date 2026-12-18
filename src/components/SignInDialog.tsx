@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '../types/supabase';
 import { Link } from 'react-router';
-import { EMAIL_MAX, PASSWORD_MAX } from '../utils/credentials';
+import { EMAIL_MAX, PASSWORD_MAX, signInTitleKey } from '../utils/credentials';
 import { PasswordHint } from './PasswordHint';
 import { useDialog } from '../hooks/useDialog';
 import { useI18n } from '../hooks/useI18n';
@@ -24,7 +24,7 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
   const { dialogRef, focusRef, handleCancel } = useDialog<HTMLInputElement>(onClose);
   const form = useSignIn(client, onClose);
   const signingUp = form.mode === 'signUp';
-  const title = form.sentTo ? t('auth.sent.title') : signingUp ? t('auth.title.signUp') : t('auth.title.signIn');
+  const title = t(signInTitleKey(Boolean(form.sentTo), signingUp));
   return (
     <Dialog title={title} titleId="sign-in-title" dialogRef={dialogRef} onCancel={handleCancel} onClose={onClose}>
       {form.sentTo ? (

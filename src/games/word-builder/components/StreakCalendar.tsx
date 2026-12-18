@@ -5,8 +5,14 @@ type Props = { days: readonly CalendarDay[] };
 
 const WEEKDAYS = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun'] as const;
 
-const squareClass = ({ played, today, future }: CalendarDay): string => {
-  const fill = played ? 'bg-amber-400' : future ? 'bg-transparent' : 'bg-slate-800';
+const fillClass = ({ played, future }: CalendarDay): string => {
+  if (played) return 'bg-amber-400';
+  return future ? 'bg-transparent' : 'bg-slate-800';
+};
+
+const squareClass = (day: CalendarDay): string => {
+  const { today } = day;
+  const fill = fillClass(day);
   return `block h-5 w-5 rounded ${fill} ${today ? 'ring-2 ring-slate-100' : ''}`;
 };
 

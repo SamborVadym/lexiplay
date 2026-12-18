@@ -2,6 +2,7 @@ import { QuestionView } from './components/QuestionView';
 import { QuizIntro } from './components/QuizIntro';
 import { QuizResults } from './components/QuizResults';
 import { useGrammarQuiz } from './hooks/useGrammarQuiz';
+import { ruleText } from './utils/quiz';
 
 /** English Grammar Quiz: 10 questions for the person's level, the rule after each one. */
 export const GrammarQuiz = () => {
@@ -21,7 +22,7 @@ export const GrammarQuiz = () => {
           failed={quiz.failed}
           streak={quiz.streak}
           best={quiz.best}
-          rule={presented.reveal ? (quiz.explainIn === 'uk' ? presented.reveal.explanationUk : presented.reveal.explanationEn) : null}
+          rule={ruleText(presented.reveal, quiz.explainIn)}
           isLast={quiz.step === quiz.total - 1}
           onPick={quiz.pick}
           onNext={quiz.next}

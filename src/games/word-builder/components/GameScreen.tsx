@@ -136,7 +136,8 @@ export const GameScreen = ({
           {error === null ? '' : errorMessage(error, minLength, t)}
         </p>
         <output className="block min-h-6 text-slate-400">
-          {checking ? t('game.checking') : note === null ? '' : (
+          {checking && t('game.checking')}
+          {!checking && note !== null && (
             <>
               <strong className="text-slate-100">{note.word}</strong> — {note.text}
             </>

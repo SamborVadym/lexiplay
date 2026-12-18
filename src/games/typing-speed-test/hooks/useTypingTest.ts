@@ -7,6 +7,7 @@ import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
 import {
   COUNTDOWN_MS,
+  testStatus,
   createSession,
   getCountdownSeconds,
   getElapsedMs,
@@ -21,7 +22,7 @@ import { generateText } from '../utils/text';
 import { useHistory } from './useHistory';
 import { usePreference } from '../../../hooks/usePreference';
 import { useSessionState } from './useSessionState';
-import type { TestSession, TestStatus } from '../types/session';
+import type { TestSession } from '../types/session';
 import type { Duration } from '../types/settings';
 import type { TextVariant } from '../types/text';
 
@@ -58,7 +59,7 @@ export const useTypingTest = () => {
   const isPractice = practiceWords !== null;
   const isRunning = session.status === 'running';
   const isFinished = session.status === 'finished';
-  const status: TestStatus = isFinished ? 'finished' : countdownEndsAt !== null ? 'countdown' : session.status;
+  const status = testStatus(session.status, countdownEndsAt);
   const { errorIndexes } = session.typing;
   const missed = useMemo(
     () => ({

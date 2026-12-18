@@ -109,3 +109,9 @@ export const formatDuration = (ms: number): string => {
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
+
+/** The rule after an answer, in the language the level explains in; null before the answer is revealed. */
+export const ruleText = (reveal: QuizReveal | null, explainIn: 'uk' | 'en'): string | null => {
+  if (!reveal) return null;
+  return explainIn === 'uk' ? reveal.explanationUk : reveal.explanationEn;
+};

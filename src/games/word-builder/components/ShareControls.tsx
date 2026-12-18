@@ -19,7 +19,7 @@ export const ShareControls = ({ content, buttonClass }: Props) => {
           {t('share.other')}
         </button>
       )}
-      <output className="w-full min-h-6 text-slate-300">{share.nativeStatus === 'copied' ? t('share.copied') : share.nativeStatus === 'failed' ? t('share.failed') : ''}</output>
+      <output className="w-full min-h-6 text-slate-300">{share.nativeStatus === 'copied' && t('share.copied')}{share.nativeStatus === 'failed' && t('share.failed')}</output>
       {share.open && (
         <ShareDialog
           links={share.links}

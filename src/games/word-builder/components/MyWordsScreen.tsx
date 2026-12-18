@@ -35,13 +35,9 @@ export const MyWordsScreen = ({ onBack }: Props) => {
           ))}
         </fieldset>
       )}
-      {tab === 'collection' ? (
-        <CollectionView />
-      ) : words.length === 0 ? (
-        <p className="text-slate-400">
-          {t('myWords.empty')}
-        </p>
-      ) : (
+      {tab === 'collection' && <CollectionView />}
+      {tab !== 'collection' && words.length === 0 && <p className="text-slate-400">{t('myWords.empty')}</p>}
+      {tab !== 'collection' && words.length > 0 && (
         <ul aria-label={t('myWords.list')} className="flex flex-col gap-2">
           {words.map((word) => (
             <li key={word} className="flex items-start justify-between gap-3 rounded-lg bg-slate-800/60 px-3 py-2">

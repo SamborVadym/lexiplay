@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useDailyBoard } from '../../hooks/useDailyBoard';
 import { useI18n } from '../../hooks/useI18n';
+import { dailyRankKey } from '../../utils/leaderboard';
 import { BoardRows } from './BoardRows';
 
 type Props = {
@@ -32,11 +33,7 @@ export const DailyBoardCard = ({ limit, id }: Props) => {
       {board && (
         <div className="flex flex-col gap-3 border-t border-slate-800 pt-3" data-testid={`daily-rank-${id}`}>
           <p className={board.me ? 'text-slate-200' : 'text-slate-400'}>
-            {board.me
-              ? t('dailyBoard.rank', { place: board.me.place, total: board.total })
-              : daily.signedIn
-                ? t('dailyBoard.notPlayed')
-                : t('dailyBoard.signIn')}
+            {t(dailyRankKey(board.me !== null, daily.signedIn), { place: board.me?.place ?? 0, total: board.total })}
           </p>
           {!board.me && (
             <Link to="/word-builder?play=daily" className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">

@@ -64,3 +64,10 @@ export const zoneOf = (place: number, league: Pick<MyLeague, 'size' | 'promote' 
 
 /** Whole days left in the week (at least 1 on its last day). */
 export const daysLeft = (endsAt: string, now: number = Date.now()): number => Math.max(1, Math.ceil((Date.parse(endsAt) - now) / 86_400_000));
+
+/** The league button's text: climb to the promotion zone, keep the place there, or start playing. */
+export const buttonKey = (league: MyLeague): 'league.climb' | 'league.keep' | 'league.play' => {
+  if (league.toPromotion !== null) return 'league.climb';
+  const inPromotionZone = league.tier !== null && league.place !== null && zoneOf(league.place, league) === 'up';
+  return inPromotionZone ? 'league.keep' : 'league.play';
+};

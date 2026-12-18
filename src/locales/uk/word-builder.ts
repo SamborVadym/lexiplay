@@ -1,7 +1,8 @@
-import type { Message, MessageKey } from '../../games/word-builder/types/i18n';
+import type { Message } from '../../types/i18n';
+import type { wordBuilder as en } from '../en/word-builder';
 
 /** Українська. Ті самі ключі, що в `en.ts` (це перевіряє тест). */
-export const wordBuilder: Record<MessageKey, Message> = {
+export const wordBuilder: Record<keyof typeof en, Message> = {
   'start.loadingRound': 'Добираємо слово…',
   'start.roundError': 'Не вдалося отримати слово. Перевір з’єднання і спробуй ще раз.',
   'app.loading': 'Завантажуємо словник…',

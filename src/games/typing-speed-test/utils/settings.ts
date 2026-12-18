@@ -1,7 +1,7 @@
 import { isTextVariant } from './text';
 import type { Duration, Settings } from '../types/settings';
 
-export const DURATIONS = [30, 45, 60] as const;
+export const DURATIONS = [30, 45, 60] as const satisfies readonly Duration[];
 
 export const SETTINGS_KEY = 'typing-speed-test:settings';
 

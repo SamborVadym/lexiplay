@@ -1,7 +1,6 @@
-import type { DURATIONS } from '../utils/settings';
 import type { TextVariant } from './text';
 
-export type Duration = (typeof DURATIONS)[number];
+export type Duration = 30 | 45 | 60;
 
 export interface Settings {
   duration: Duration;

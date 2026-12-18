@@ -3,7 +3,7 @@ import { LiveStats } from './LiveStats';
 import { StartOverlay } from './StartOverlay';
 import { TextDisplay } from './TextDisplay';
 import type { TextSizeStyle } from '../types/appearance';
-import type { TypingTest } from '../types/session';
+import type { TypingTest } from '../hooks/useTypingTest';
 import { useI18n } from '../hooks/useI18n';
 
 type TypingAreaProps = {

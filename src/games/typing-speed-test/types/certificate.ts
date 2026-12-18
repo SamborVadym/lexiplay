@@ -1,4 +1,3 @@
-import type { useCertificate } from '../hooks/useCertificate';
 import type { SpeedScore } from './results';
 
 export interface CertificateData extends SpeedScore {
@@ -14,6 +13,3 @@ export interface CertificateNames {
 
 /** "load-error": the PDF library could not be loaded, so reloading the page helps. */
 export type CertificateStatus = 'idle' | 'generating' | 'error' | 'load-error';
-
-/** Everything useCertificate gives the certificate panel. */
-export type Certificate = ReturnType<typeof useCertificate>;

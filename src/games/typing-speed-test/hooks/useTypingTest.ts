@@ -291,3 +291,6 @@ export const useTypingTest = () => {
     practiceMissedWords,
   };
 };
+
+/** Everything useTypingTest gives the page. */
+export type TypingTest = ReturnType<typeof useTypingTest>;

@@ -2,6 +2,9 @@ import type { en } from '../locales/en/app';
 
 export type Language = 'uk' | 'en';
 
+/** A message: plain text, or a plural message with a form per `Intl.PluralRules` category (taken from `count`). */
+export type Message = string | ({ other: string } & Partial<Record<Intl.LDMLPluralRule, string>>);
+
 export type MessageParams = Readonly<Record<string, string | number>>;
 
 export type Translate = (key: MessageKey, params?: MessageParams) => string;

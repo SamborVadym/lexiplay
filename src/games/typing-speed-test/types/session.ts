@@ -1,4 +1,3 @@
-import type { useTypingTest } from '../hooks/useTypingTest';
 import type { TypingState } from './typing';
 
 type SessionStatus = 'idle' | 'running' | 'finished';
@@ -21,6 +20,3 @@ export interface TestSession {
   startedAt: number | null;
   endedAt: number | null;
 }
-
-/** Everything useTypingTest gives the page. */
-export type TypingTest = ReturnType<typeof useTypingTest>;

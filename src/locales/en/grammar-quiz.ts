@@ -1,4 +1,4 @@
-import type { Message } from '../../games/grammar-quiz/types/i18n';
+import type { Message } from '../../types/i18n';
 
 /** All text of the game's interface. The keys here are the reference: every other language has exactly the same ones. The questions, answer options and the title stay English. */
 export const grammarQuiz = {

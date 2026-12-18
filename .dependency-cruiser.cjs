@@ -19,7 +19,8 @@ module.exports = {
       name: 'utils-stay-pure',
       severity: 'error',
       comment: 'Pure logic (utils, types, data) must not import React, hooks, components or stores.',
-      from: { path: ['^src/(utils|types|data|locales)/', '^src/games/[^/]+/(utils|types)/'] },
+      // The game registry lazy-loads components (React.lazy) and the Game type names React's component types.
+      from: { path: ['^src/(utils|types|data|locales)/', '^src/games/[^/]+/(utils|types)/'], pathNot: ['^src/data/games\\.ts$', '^src/types/game\\.ts$'] },
       to: { path: ['^src/(hooks|components|store)/', '^src/games/[^/]+/(hooks|components)/', '^node_modules/(react|react-dom|zustand|react-router)/'] },
     },
     {

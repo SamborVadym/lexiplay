@@ -1,4 +1,5 @@
-import type { Message, MessageKey } from '../../games/typing-speed-test/types/i18n';
+import type { Message } from '../../types/i18n';
+import type { typingSpeedTest as en } from '../en/typing-speed-test';
 
 /** Ukrainian interface text. It must have exactly the keys of `en.ts` (a test checks it). */
 export const typingSpeedTest = {
@@ -84,4 +85,4 @@ export const typingSpeedTest = {
   'crash.title': 'Щось пішло не так',
   'crash.text': 'Тест завершився помилкою. Твої збережені результати не втрачено.',
   'crash.retry': 'Спробувати ще раз',
-} as const satisfies Record<MessageKey, Message>;
+} as const satisfies Record<keyof typeof en, Message>;

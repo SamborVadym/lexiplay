@@ -1,4 +1,4 @@
-import type { Message } from '../../games/word-builder/types/i18n';
+import type { Message } from '../../types/i18n';
 
 /** All text of the interface. The keys here are the reference: every other language has exactly the same ones. */
 export const wordBuilder = {

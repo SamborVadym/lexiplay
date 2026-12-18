@@ -1,4 +1,5 @@
-import type { Message, MessageKey } from '../../games/english-traps/types/i18n';
+import type { Message } from '../../types/i18n';
+import type { englishTraps as en } from '../en/english-traps';
 
 export const englishTraps = {
   'intro.text': '{count} коротких запитань про пастки англійської: хибні друзі перекладача, дослівний переклад, прийменники та слова, які легко сплутати. Після кожної відповіді побачиш пояснення.',
@@ -33,4 +34,4 @@ export const englishTraps = {
   'results.yourAnswer': 'Твоя відповідь: {answer}',
   'results.rightAnswer': 'Правильна відповідь: {answer}',
   'results.again': 'Грати ще',
-} as const satisfies Record<MessageKey, Message>;
+} as const satisfies Record<keyof typeof en, Message>;

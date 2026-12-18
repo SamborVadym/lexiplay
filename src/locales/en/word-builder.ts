@@ -62,6 +62,7 @@ export const wordBuilder = {
   'results.showMine': 'Show only my words',
   'results.showAll': 'Show all words',
   'results.playAgain': 'Play again',
+  'results.newRound': 'New round',
 
   'encourage.t90': 'Amazing! You found almost everything!',
   'encourage.t60': 'Great job, you really know your words!',

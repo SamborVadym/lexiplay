@@ -63,6 +63,7 @@ export const wordBuilder: Record<keyof typeof en, Message> = {
   'results.showMine': 'Показати лише мої слова',
   'results.showAll': 'Показати всі слова',
   'results.playAgain': 'Грати знову',
+  'results.newRound': 'Новий раунд',
 
   'encourage.t90': 'Чудово! Ти знайшов майже все!',
   'encourage.t60': 'Відмінна робота, ти справді знаєш слова!',

@@ -358,11 +358,13 @@ export const useGame = ({
     starting,
     startFailed,
     reset,
+    /** After the daily word the end screen's button starts a plain round instead ("New round"). */
+    newRound: !duelTurn && dailyDate !== null,
     /**
-     * "Play again": a plain round starts at once with a new random big word. The daily word and duel turns can't be
-     * played twice, so those go back to the start screen (or the duel page).
+     * "Play again" starts a plain round at once with a new random big word, by the player's settings. The daily word
+     * can't be played twice, so after it "New round" does the same; a duel turn goes back to the duel page.
      */
-    playAgain: () => (session !== null || dailyDate !== null ? reset() : start()),
+    playAgain: () => (duelTurn ? reset() : start()),
     handleChange,
     handleSubmit,
     tap,

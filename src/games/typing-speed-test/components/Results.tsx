@@ -10,9 +10,11 @@ interface ResultsProps {
   /** Raw WPM equals WPM when wrong keys are never accepted, so it is shown only without stop on error. */
   showRawWpm: boolean;
   chart: ChartLayout | null;
+  /** A new text, its countdown starting at once. */
+  onPlayAgain: () => void;
 }
 
-export const Results = ({ stats, isNewBest, showRawWpm, chart }: ResultsProps) => {
+export const Results = ({ stats, isNewBest, showRawWpm, chart, onPlayAgain }: ResultsProps) => {
   const { t } = useI18n();
   return (
     <section aria-label={t('results.title')} className="flex flex-col gap-6">
@@ -52,7 +54,10 @@ export const Results = ({ stats, isNewBest, showRawWpm, chart }: ResultsProps) =
         </div>
       </dl>
       {chart !== null && <SpeedChart layout={chart} />}
-      <div>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={onPlayAgain} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+          {t('results.playAgain')}
+        </button>
         <HomeButton />
       </div>
     </section>

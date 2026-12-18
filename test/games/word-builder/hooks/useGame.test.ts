@@ -279,13 +279,16 @@ describe('useGame', () => {
     expect(result.current.words).toEqual([]);
   });
 
-  it('goes back to the start screen after the daily word, which can be played once', () => {
+  it('starts a plain round at once after the daily word, which can be played once', () => {
     const now = () => new Date(2026, 11, 14, 8);
     const { result } = renderHook(() => useGame({ ...options, now }));
     act(() => result.current.startDaily());
+    expect(result.current.newRound).toBe(true);
     act(() => jest.advanceTimersByTime(5000));
     act(() => result.current.playAgain());
-    expect(result.current.phase).toBe('idle');
+    expect(result.current.phase).toBe('playing');
+    expect(result.current.daily).toBe(false);
+    expect(result.current.newRound).toBe(false);
   });
 
   it('uses the defaults when options are omitted', () => {

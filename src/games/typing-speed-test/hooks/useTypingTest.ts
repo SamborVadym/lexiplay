@@ -166,24 +166,46 @@ export const useTypingTest = () => {
     inputRef.current?.focus();
   }, [typingRun]);
 
+  /** Runs the countdown for `toType`; the timer and typing begin when it ends. A practice text is never checked or saved. */
+  const beginCountdown = useCallback(
+    (toType: string, practice: boolean) => {
+      const time = Date.now();
+      setNow(time);
+      setCountdownEndsAt(time + COUNTDOWN_MS);
+      // The database keeps the clock of a signed-in test from here (the countdown is part of what it expects).
+      if (practice) {
+        typingRun.cancel();
+      } else {
+        typingRun.begin({ duration: settings.duration, variant: settings.variant, stopOnError: settings.stopOnError, text: toType });
+      }
+      inputRef.current?.focus();
+    },
+    [typingRun, settings],
+  );
+
   /** Starts the countdown; the timer and typing begin when it ends. */
   const start = useCallback(() => {
     if (session.status !== 'idle' || countdownEndsAt !== null) {
       return;
     }
+    beginCountdown(text, isPractice);
+  }, [session.status, countdownEndsAt, beginCountdown, text, isPractice]);
 
-    const time = Date.now();
-    setNow(time);
-    setCountdownEndsAt(time + COUNTDOWN_MS);
-    // The database keeps the clock of a signed-in test from here (the countdown is part of what it expects).
-    // A practice text is made of your own mistakes, so it is never checked or saved.
-    if (isPractice) {
-      typingRun.cancel();
-    } else {
-      typingRun.begin({ duration: settings.duration, variant: settings.variant, stopOnError: settings.stopOnError, text });
-    }
-    inputRef.current?.focus();
-  }, [session.status, countdownEndsAt, isPractice, typingRun, settings, text]);
+  /**
+   * A new text (or a new practice text from `words`) whose countdown starts at once: the end screen's "Play again" and
+   * "Practice these words" are a click on Start too, so they don't stop at the Start button first.
+   */
+  const launch = useCallback(
+    (words: readonly string[] | null) => {
+      const nextSeed = newSeed();
+      const nextText = words === null ? generateText(settings.variant, nextSeed).text : buildPracticeText(words, nextSeed);
+      setPracticeWords(words);
+      setSeed(nextSeed);
+      setSession(createSession());
+      beginCountdown(nextText, words !== null);
+    },
+    [settings.variant, beginCountdown],
+  );
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
@@ -264,12 +286,13 @@ export const useTypingTest = () => {
     [reset],
   );
 
-  /** A new text made of the words you got wrong in this test. */
+  /** A new text made of the words you got wrong in this test; its countdown starts at once. */
   const practiceMissedWords = useCallback(() => {
-    setPracticeWords(missed.words.map(({ word }) => word));
-    setSeed(newSeed());
-    reset();
-  }, [missed.words, reset]);
+    launch(missed.words.map(({ word }) => word));
+  }, [missed.words, launch]);
+
+  /** "Play again" on the results: a new text (leaving practice), its countdown starting at once. */
+  const playAgain = useCallback(() => launch(null), [launch]);
 
   return {
     settings,
@@ -305,6 +328,7 @@ export const useTypingTest = () => {
     selectVariant,
     toggleStopOnError,
     practiceMissedWords,
+    playAgain,
   };
 };
 

@@ -164,10 +164,12 @@ describe('useTypingTest', () => {
 
     act(() => result.current.practiceMissedWords());
     expect(result.current.isPractice).toBe(true);
-    expect(result.current.status).toBe('idle');
+    // The practice text's countdown starts at once, with no Start button in between.
+    expect(result.current.status).toBe('countdown');
     expect(new Set(result.current.text.split(' '))).toEqual(new Set([firstWord]));
 
-    startTest(result);
+    act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
+    expect(result.current.status).toBe('running');
     typeText(result, result.current.text);
     expect(result.current.status).toBe('finished');
     expect(result.current.history).toHaveLength(1);
@@ -183,6 +185,29 @@ describe('useTypingTest', () => {
     act(() => result.current.practiceMissedWords());
     act(() => result.current.selectVariant('punctuation'));
     expect(result.current.isPractice).toBe(false);
+  });
+
+  it('plays again at once: a new text whose countdown starts right away, leaving practice', () => {
+    const { result } = renderHook(() => useTypingTest());
+    startTest(result);
+    const first = result.current.text;
+    act(() => jest.advanceTimersByTime(60_000 + TICK_MS));
+    expect(result.current.status).toBe('finished');
+
+    act(() => result.current.practiceMissedWords());
+    act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
+    act(() => jest.advanceTimersByTime(60_000 + TICK_MS));
+    expect(result.current.status).toBe('finished');
+    expect(result.current.isPractice).toBe(true);
+
+    act(() => result.current.playAgain());
+    expect(result.current.isPractice).toBe(false);
+    expect(result.current.status).toBe('countdown');
+    expect(result.current.text).not.toBe(first);
+    expect(result.current.typed).toBe('');
+    act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
+    expect(result.current.status).toBe('running');
+    expect(result.current.remainingSeconds).toBe(60);
   });
 
   it('ignores keys until Start and the countdown are done, and Start works only once', () => {
@@ -256,6 +281,12 @@ describe('useTypingTest', () => {
         await Promise.resolve();
       });
       expect(rpc).toHaveBeenCalledWith('finish_typing_run', expect.objectContaining({ p_typed: text.slice(0, 5), p_keystrokes: 5, p_mistakes: 0 }));
+
+      // "Play again" starts the next checked run at once, with the new text.
+      rpc.mockClear();
+      act(() => result.current.playAgain());
+      expect(rpc).toHaveBeenCalledWith('start_typing_run', expect.objectContaining({ p_text: result.current.text }));
+      expect(result.current.text).not.toBe(text);
     });
 
     it('cancels the run with the countdown, and makes none for practice', async () => {

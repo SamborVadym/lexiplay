@@ -36,6 +36,8 @@ type Props = {
   showAll: boolean;
   onToggleShowAll: () => void;
   onPlayAgain: () => void;
+  /** After the daily word the button starts a plain round, so it says "New round". */
+  newRound?: boolean;
 };
 
 const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
@@ -54,6 +56,7 @@ export const ResultsScreen = ({
   showAll,
   onToggleShowAll,
   onPlayAgain,
+  newRound = false,
 }: Props) => {
   const { t } = useI18n();
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
@@ -137,7 +140,7 @@ export const ResultsScreen = ({
           />
         )}
         <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
-          {t('results.playAgain')}
+          {newRound ? t('results.newRound') : t('results.playAgain')}
         </button>
         <HomeButton className="rounded-xl px-8 py-3 text-xl" />
       </div>

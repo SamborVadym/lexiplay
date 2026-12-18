@@ -188,8 +188,10 @@ describe('WordBuilder daily word', () => {
     expect(screen.getByRole('list', { name: `Word: ${word}` })).toBeInTheDocument();
     act(() => jest.advanceTimersByTime(180_000));
     await waitFor(() => expect(screen.getByTestId('daily-streak')).toHaveTextContent('Daily word done! Streak: 1 day'));
-    await user.click(screen.getByRole('button', { name: 'Play again' }));
-    expect(screen.getByTestId('daily-status')).toHaveTextContent('Done for today! Daily streak: 1 day');
+    // The daily word can't be played twice: "New round" starts a plain round at once.
+    await user.click(screen.getByRole('button', { name: 'New round' }));
+    expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+    expect(screen.queryByRole('list', { name: `Word: ${word}` })).not.toBeInTheDocument();
     jest.useRealTimers();
   });
 });

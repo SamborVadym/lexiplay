@@ -12,7 +12,8 @@ export const useMyTotals = (): PersonalRecords | null => {
   const client = useSupabase();
   const userId = useAppStore((state) => state.auth.account?.id ?? null);
   const results = useAppStore((state) => (state.rounds?.length ?? 0) + (state.tests?.length ?? 0));
-  const key = userId === null ? null : `${userId}:${results}`;
+  const version = useAppStore((state) => state.resultsVersion);
+  const key = userId === null ? null : `${userId}:${results}:${version}`;
   const [loaded, setLoaded] = useState<{ key: string; totals: PersonalRecords | null } | null>(null);
 
   useEffect(() => {

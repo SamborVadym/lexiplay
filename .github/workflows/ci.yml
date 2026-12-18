@@ -63,4 +63,5 @@ jobs:
           version: latest
       - run: supabase init --force
       - run: supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-      - run: supabase db lint --level warning --fail-on error
+      # Only our own schema: Supabase's built-in `extensions` schema had a broken function in a new image (apply_pg_net_grants).
+      - run: supabase db lint --schema public --level warning --fail-on error

@@ -265,6 +265,29 @@ describe('useGame', () => {
     expect(result.current.input).toBe('');
   });
 
+  it('plays again at once with a new random big word', () => {
+    const bigWords = ['teacher', 'chapter'];
+    const random = jest.fn().mockReturnValueOnce(0).mockReturnValueOnce(0.9);
+    const { result } = renderHook(() => useGame({ ...options, bigWords, random }));
+    act(() => result.current.start());
+    expect(result.current.bigWord).toBe('teacher');
+    act(() => jest.advanceTimersByTime(5000));
+    expect(result.current.phase).toBe('finished');
+    act(() => result.current.playAgain());
+    expect(result.current.phase).toBe('playing');
+    expect(result.current.bigWord).toBe('chapter');
+    expect(result.current.words).toEqual([]);
+  });
+
+  it('goes back to the start screen after the daily word, which can be played once', () => {
+    const now = () => new Date(2026, 11, 14, 8);
+    const { result } = renderHook(() => useGame({ ...options, now }));
+    act(() => result.current.startDaily());
+    act(() => jest.advanceTimersByTime(5000));
+    act(() => result.current.playAgain());
+    expect(result.current.phase).toBe('idle');
+  });
+
   it('uses the defaults when options are omitted', () => {
     const { result } = renderHook(() => useGame({ dictionary }));
     expect(result.current.remaining).toBe(180);

@@ -7,6 +7,15 @@ import { CancelDuel } from './CancelDuel';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
 
+const OUTCOME_KEY = {
+  me: 'duel.won',
+  them: 'duel.lost',
+  draw: 'duel.draw',
+  creator: 'duel.over',
+  opponent: 'duel.over',
+  none: 'duel.over',
+} as const;
+
 type Props = {
   id: string;
   /** Starts (or resumes) the player's turn. */
@@ -86,7 +95,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {stage === 'done' && duel && (
         <div className="flex w-full flex-col items-center gap-3" data-testid="duel-outcome">
           <p className="text-2xl font-extrabold text-amber-400">
-            {duel.winner === 'me' ? t('duel.won') : duel.winner === 'them' ? t('duel.lost') : duel.winner === 'draw' ? t('duel.draw') : t('duel.over')}
+            {t(OUTCOME_KEY[duel.winner ?? 'none'])}
           </p>
           {duel.me ? (
             <DuelResult duel={duel} avatarOf={lobby.avatarOf} />

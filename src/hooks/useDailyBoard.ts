@@ -3,7 +3,7 @@ import { avatarUrl } from '../lib/avatars';
 import { fetchDailyBoard } from '../lib/dailyBoard';
 import { useAppStore } from '../store/appStore';
 import type { DailyBoard } from '../types/dailyBoard';
-import type { BoardStatus } from '../types/leaderboard';
+import { boardStatus } from '../utils/leaderboard';
 import { useSupabase } from './useSupabase';
 
 /** Today's daily challenge board, its first `limit` players (read again on sign-in or out). */
@@ -25,7 +25,7 @@ export const useDailyBoard = (limit: number) => {
 
   const fresh = loaded?.userId === userId;
   const board = fresh ? loaded.board : null;
-  const status: BoardStatus = !fresh ? 'loading' : board ? 'ready' : 'failed';
+  const status = boardStatus(fresh, board);
 
   return {
     available: client !== null,

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { avatarUrl } from '../lib/avatars';
 import { fetchBoard } from '../lib/leaderboard';
 import { useAppStore } from '../store/appStore';
-import type { Board, BoardGame, BoardPeriod, BoardQuery, BoardStatus } from '../types/leaderboard';
-import { BOARD_GAMES, scoreToPass } from '../utils/leaderboard';
+import type { Board, BoardGame, BoardPeriod, BoardQuery } from '../types/leaderboard';
+import { BOARD_GAMES, boardStatus, scoreToPass } from '../utils/leaderboard';
 import { useSupabase } from './useSupabase';
 
 /** One game's board on the Statistics page: its tab and filters, and the board for them (read again on sign-in or out). */
@@ -27,7 +27,7 @@ export const useLeaderboard = (game: BoardGame) => {
 
   const fresh = loaded?.query === query && loaded.userId === userId;
   const board = fresh ? loaded.board : null;
-  const status: BoardStatus = !fresh ? 'loading' : board ? 'ready' : 'failed';
+  const status = boardStatus(fresh, board);
 
   return {
     available: client !== null,

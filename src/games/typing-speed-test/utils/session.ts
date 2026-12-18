@@ -1,5 +1,11 @@
 import { applyInput, countCorrectChars, initialTypingState } from './typing';
-import type { ProgressPoint, TestSession } from '../types/session';
+import type { ProgressPoint, TestSession, TestStatus } from '../types/session';
+
+/** What the Start overlay and the typing area show: the countdown sits between idle and running. */
+export const testStatus = (status: TestSession['status'], countdownEndsAt: number | null): TestStatus => {
+  if (status === 'finished') return 'finished';
+  return countdownEndsAt !== null ? 'countdown' : status;
+};
 
 /** How long the countdown lasts between pressing Start and the timer starting. */
 export const COUNTDOWN_MS = 3000;

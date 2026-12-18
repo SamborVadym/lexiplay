@@ -88,7 +88,7 @@ describe('checked rounds: replies', () => {
 describe('checked rounds: database calls', () => {
   it('calls the functions with the session and word', async () => {
     const rpc = jest.fn(async (name: string) => ({
-      data: name === 'start_daily' ? START : name === 'submit_word' ? 'ok' : RESULT,
+      data: ({ start_daily: START, submit_word: 'ok' } as Record<string, unknown>)[name] ?? RESULT,
       error: null,
     }));
     const source = checkedSource({ rpc } as unknown as SupabaseClient);

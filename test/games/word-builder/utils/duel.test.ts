@@ -3,6 +3,7 @@ import { createDuel, openDuel, startDuelTurn } from '../../../../src/games/word-
 import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
 import type { DuelView } from '../../../../src/games/word-builder/types/duel';
 
+const START_TURN = { session: 's', big_word: 'trouble', possible: 3, minutes: 3, min_length: 3, seconds_left: 180 };
 const ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const RAW = {
   id: ID,
@@ -81,7 +82,7 @@ describe('duels', () => {
 
   it('calls the database functions, softly failing', async () => {
     const rpc = jest.fn(async (name: string) => ({
-      data: name === 'create_duel' ? ID : name === 'start_duel_turn' ? { session: 's', big_word: 'trouble', possible: 3, minutes: 3, min_length: 3, seconds_left: 180 } : RAW,
+      data: ({ create_duel: ID, start_duel_turn: START_TURN } as Record<string, unknown>)[name] ?? RAW,
       error: null,
     }));
     const client = { rpc } as unknown as SupabaseClient;

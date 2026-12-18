@@ -1,5 +1,5 @@
 import type { DailyBoard } from '../types/dailyBoard';
-import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod, BoardQuery } from '../types/leaderboard';
+import type { Board, BoardEntry, BoardGame, BoardMe, BoardPeriod, BoardQuery, BoardStatus } from '../types/leaderboard';
 
 export const BOARD_PERIODS: readonly BoardPeriod[] = ['today', 'week', 'all'];
 
@@ -72,4 +72,22 @@ export const parseDailyBoard = (raw: unknown): DailyBoard | null => {
 export const boardPlayLink = ({ game, a, b }: Pick<BoardQuery, 'game' | 'a' | 'b'>): string => {
   if (game === 'word-builder') return `${BOARD_GAMES[game].path}?play=round&minutes=${a}&min=${b}`;
   return game === 'typing-test' ? `${BOARD_GAMES[game].path}?seconds=${a}` : BOARD_GAMES[game].path;
+};
+
+/** Loading until this player's answer for this query is in, then ready, or failed when the board couldn't be read. */
+export const boardStatus = (fresh: boolean, board: unknown): BoardStatus => {
+  if (!fresh) return 'loading';
+  return board ? 'ready' : 'failed';
+};
+
+/** Which text the board's button shows: climb to the place above, to the top, or start playing. */
+export const climbKey = (hasResult: boolean, hasAbove: boolean): 'stats.climb' | 'stats.climbTop' | 'stats.climbStart' => {
+  if (!hasResult) return 'stats.climbStart';
+  return hasAbove ? 'stats.climb' : 'stats.climbTop';
+};
+
+/** What the daily board says about the viewer's place. */
+export const dailyRankKey = (hasPlace: boolean, signedIn: boolean): 'dailyBoard.rank' | 'dailyBoard.notPlayed' | 'dailyBoard.signIn' => {
+  if (hasPlace) return 'dailyBoard.rank';
+  return signedIn ? 'dailyBoard.notPlayed' : 'dailyBoard.signIn';
 };

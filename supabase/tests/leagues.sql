@@ -12,6 +12,12 @@ insert into public.typing_tests (user_id, client_id, played_at, duration_s, vari
   ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), (public.kyiv_week()::timestamp at time zone 'Europe/Kyiv') + interval '1 day 1 hour', 60, 'paragraphs', false, 90, 90, 100, false),
   ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), (public.kyiv_week()::timestamp at time zone 'Europe/Kyiv') - interval '1 hour', 60, 'paragraphs', false, 90, 90, 100, false);
 select public.league_points('11111111-1111-1111-1111-111111111111', public.kyiv_week()) as points
+-- case: right answers in a Grammar Quiz run are league points (4 right of 5 answered is 4 points)
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into public.grammar_runs (user_id, started_at, served, answered, correct, streak, best)
+select '11111111-1111-1111-1111-111111111111', (public.kyiv_week()::timestamp at time zone 'Europe/Kyiv') + interval '1 hour',
+  array_agg(gen_random_uuid()), 5, 4, 2, 2 from generate_series(1, 5);
+select public.league_points('11111111-1111-1111-1111-111111111111', public.kyiv_week()) as points
 -- case: players join a group with points; the hidden one sees only their points; the gap to the promotion zone
 insert into auth.users (id) select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 8) n;
 update public.profiles set nickname = 'Player_' || right(id::text, 1);

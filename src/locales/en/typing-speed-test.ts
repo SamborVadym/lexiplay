@@ -40,6 +40,7 @@ export const typingSpeedTest = {
 
   'results.title': 'Results',
   'results.newBest': 'New personal best!',
+  'results.playAgain': 'Play again',
   'results.wpm': 'WPM',
   'results.accuracy': 'Accuracy',
   'results.rawWpm': 'Raw WPM',

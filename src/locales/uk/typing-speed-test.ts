@@ -41,6 +41,7 @@ export const typingSpeedTest = {
 
   'results.title': 'Результати',
   'results.newBest': 'Новий особистий рекорд!',
+  'results.playAgain': 'Грати знову',
   'results.wpm': 'Слів/хв',
   'results.accuracy': 'Точність',
   'results.rawWpm': 'Загальна швидкість',

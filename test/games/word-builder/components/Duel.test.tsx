@@ -75,6 +75,7 @@ describe('duels in Word Builder', () => {
 
     // Once the database has the turn, the duel page is back: your words, and the other side hasn't played yet.
     expect(await screen.findByTestId('duel-waiting')).toHaveTextContent('You found 1 word. Waiting for Ann_A to play.');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(within(screen.getByTestId('duel-result')).getByText('rot')).toBeInTheDocument();
     expect(screen.getByText('Hasn’t played yet')).toBeInTheDocument();
     duel = { ...DUEL, status: 'done', mine: { turn: 'done', score: 1 }, theirs: { turn: 'done', score: 3 }, winner: 'them', big_word: 'trouble' };
@@ -124,6 +125,7 @@ describe('duels in Word Builder', () => {
     const { unmount } = renderAt(`/word-builder/duel/${ID}`, client);
     expect(await screen.findByText('Your duel')).toBeInTheDocument();
     expect(screen.getByTestId('duel-waiting')).toHaveTextContent(/first person to open it/);
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByLabelText('Duel link')).toHaveValue(`https://samborvadym.github.io/sokeeable/word-builder/duel/${ID}`);
     expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', expect.stringContaining('Ann_A%20challenges%20you'));
     await user.click(screen.getByRole('button', { name: 'Copy link' }));

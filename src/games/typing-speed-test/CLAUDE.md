@@ -23,6 +23,7 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - The theme is Sokeeable's (`data-theme` on `<html>`). The game has its own light shades (the oklch slate scale it was designed with), applied by a rule scoped to `[data-game='typing-speed-test']` in `src/index.css`; the game's root `<div>` carries that attribute. Use slate/amber/emerald/rose colours.
 - Phones: below 640px the text box shows 4 shorter lines so it stays visible above the on-screen keyboard; on touch screens the typing area scrolls to the top on focus, and the Esc tip is hidden. Real phone keyboards (IME, autocorrect) can't be tested in CI; check them on a device.
 - The timer never starts on a key press (Vadym: one stray key must not start it). "Start typing" (or Enter) runs a 3-second countdown, then the timer starts and typing begins; keys before that are ignored. Esc, Restart, New text and any setting change cancel back to the Start button.
+- "Play again" on the results (next to Home) and "Practice these words" count as a click on Start: they make the new text and run its countdown at once (`launch` in `useTypingTest`).
 - Settings, text size, certificate names and results history live in `sessionStorage` (keys `typing-speed-test:*`), so they last for one browser tab.
 
 ## In Sokeeable

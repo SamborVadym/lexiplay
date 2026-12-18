@@ -153,7 +153,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           {t('duel.refresh')}
         </button>
       )}
-      {stage === 'done' && <HomeButton />}
+      {(stage === 'done' || stage === 'waitingTurn' || stage === 'waitingJoin') && <HomeButton />}
       <Link to="/word-builder" className="text-amber-400 underline-offset-4 hover:underline">
         {t('duel.back')}
       </Link>

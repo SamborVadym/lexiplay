@@ -274,10 +274,20 @@ describe('TypingSpeedTest', () => {
     expect(screen.getByText(/Practice: the words you got wrong/)).toBeInTheDocument();
     expect(new Set(fullText().split(' '))).toEqual(new Set([firstWord]));
 
-    begin();
+    // Its countdown starts at once.
+    expect(screen.queryByRole('button', { name: 'Start typing' })).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(3000));
     fireEvent.change(input(), { target: { value: fullText() } });
     expect(screen.getByText('No mistakes this time. Clean run!')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Get certificate' })).not.toBeInTheDocument();
+
+    // "Play again" leaves practice and counts down a new text at once.
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(screen.queryByText(/Practice: the words you got wrong/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start typing' })).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(3000));
+    fireEvent.change(input(), { target: { value: fullText() } });
+    expect(screen.getByTestId('result-wpm')).toBeInTheDocument();
   });
 
   it('focuses the first name in the certificate form only where there is no on-screen keyboard', () => {

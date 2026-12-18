@@ -112,6 +112,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         showAll={game.showAll}
         onToggleShowAll={game.toggleShowAll}
         onPlayAgain={game.playAgain}
+        newRound={game.newRound}
       />
     );
   }

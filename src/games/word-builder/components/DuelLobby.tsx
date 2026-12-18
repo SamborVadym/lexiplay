@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
-import { otherPlayer, personName, waitingKey, winnerPerson } from '../utils/duel';
+import { inviteTools, otherPlayer, personName, waitingKey, winnerPerson } from '../utils/duel';
 import { CancelDuel } from './CancelDuel';
 import { HomeButton } from '../../../components/HomeButton';
 import { DuelResult } from './DuelResult';
@@ -36,6 +36,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
   const { duel, stage } = lobby;
   const other = duel ? otherPlayer(duel) : null;
   const otherName = personName(other, t);
+  const tools = duel && stage ? inviteTools(duel, stage) : 'none';
   const waitingText = t(waitingKey(stage ?? 'done', duel?.invited ?? null), { name: duel?.invited ? personName(duel.invited, t) : otherName });
 
   return (
@@ -95,12 +96,31 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
             {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
             {waitingText}
           </p>
-          {stage === 'waitingTurn' && <DuelResult duel={duel} avatarOf={lobby.avatarOf} />}
+          <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+          <div className="flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={lobby.reload} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+              {t('duel.refresh')}
+            </button>
+            <HomeButton />
+          </div>
         </>
       )}
 
-      {duel?.me === 'creator' && duel.status === 'open' && <InviteByName duel={duel} onInvited={lobby.reload} />}
-      {duel?.me === 'creator' && duel.status === 'open' && <DuelInvite duel={duel} />}
+      {duel && tools === 'open' && (
+        <>
+          <InviteByName duel={duel} onInvited={lobby.reload} />
+          <DuelInvite duel={duel} />
+        </>
+      )}
+      {duel && tools === 'folded' && (
+        <details className="w-full rounded-xl bg-slate-800/60 text-left" data-testid="duel-invite-more">
+          <summary className="cursor-pointer p-4 font-semibold text-slate-100">{t('duel.inviteMore')}</summary>
+          <div className="flex flex-col gap-3 px-1 pb-1">
+            <InviteByName duel={duel} onInvited={lobby.reload} />
+            <DuelInvite duel={duel} />
+          </div>
+        </details>
+      )}
       {duel?.me === 'creator' && duel.status === 'open' && <CancelDuel id={duel.id} />}
 
       {stage === 'done' && duel && (
@@ -148,12 +168,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
         </div>
       )}
 
-      {(stage === 'waitingJoin' || stage === 'waitingTurn') && (
-        <button type="button" onClick={lobby.reload} className="btn btn-secondary rounded-lg px-4 py-2">
-          {t('duel.refresh')}
-        </button>
-      )}
-      {(stage === 'done' || stage === 'waitingTurn' || stage === 'waitingJoin') && <HomeButton />}
+      {stage === 'done' && <HomeButton />}
       <Link to="/word-builder" className="text-amber-400 underline-offset-4 hover:underline">
         {t('duel.back')}
       </Link>

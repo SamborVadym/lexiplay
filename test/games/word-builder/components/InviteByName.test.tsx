@@ -45,7 +45,7 @@ const open = (client: SupabaseClient) =>
 const signIn = () => act(() => useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'me@example.com' }));
 
 describe('inviting a player to a duel by nickname', () => {
-  it('searches as the creator types, invites one player, and then shows who was invited', async () => {
+  it('searches as the creator types, invites one player, and then shows only the result and who is awaited', async () => {
     signIn();
     const user = userEvent.setup();
     let invited: unknown = null;
@@ -58,6 +58,8 @@ describe('inviting a player to a duel by nickname', () => {
       },
     });
     open(client);
+    expect(await screen.findByTestId('duel-invite-more')).not.toHaveAttribute('open');
+    await user.click(screen.getByText('Invite a player or share the link'));
     const box = await screen.findByLabelText('Nickname (3 letters or more)');
     await user.type(box, 'ol');
     expect(rpc).not.toHaveBeenCalledWith('find_players', expect.anything());
@@ -65,9 +67,12 @@ describe('inviting a player to a duel by nickname', () => {
     await user.click(await screen.findByRole('button', { name: 'Invite' }));
     expect(rpc).toHaveBeenCalledWith('find_players', { p_query: 'ole' });
     expect(rpc).toHaveBeenCalledWith('invite_to_duel', { p_duel: ID, p_nickname: 'Olena_K' });
-    expect(await screen.findByTestId('duel-invited')).toHaveTextContent('Invited Olena_K.');
-    expect(screen.getByTestId('duel-waiting')).toHaveTextContent('Waiting for Olena_K to accept your invitation.');
-    expect(box).toHaveValue('');
+    expect(await screen.findByTestId('duel-waiting')).toHaveTextContent('Waiting for Olena_K to accept your invitation.');
+    expect(screen.queryByTestId('duel-invite-more')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('duel-invite')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('button', { name: 'Cancel duel' })).toBeInTheDocument();
   });
 
   it('says when nobody matches, the searches are limited or the search fails', async () => {
@@ -103,6 +108,15 @@ describe('inviting a player to a duel by nickname', () => {
     reply = new Error('offline');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Could not send the invitation'));
+  });
+
+  it('before the creator plays, keeps the tools open and says who was invited', async () => {
+    signIn();
+    const { client } = clientWith({ join_duel: () => ({ ...OPEN, mine: { turn: 'ready' }, invited: { name: 'Olena_K', avatar: null } }) });
+    open(client);
+    expect(await screen.findByTestId('duel-invited')).toHaveTextContent('Invited Olena_K.');
+    expect(screen.getByTestId('duel-invite')).toBeInTheDocument();
+    expect(screen.queryByTestId('duel-invite-more')).not.toBeInTheDocument();
   });
 
   it('tells another player that the duel waits for someone else', async () => {

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMyDuels } from '../../src/lib/duelRecord';
-import { duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
+import { incomingDuels, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
 const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, invited: null, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
 const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
@@ -61,5 +61,14 @@ describe('the duel record', () => {
     expect(duelAgainstKey(mine)).toBe('duels.invitedAgainst');
     expect(duelAgainstKey({ ...mine, invited: null })).toBe('duels.noOpponent');
     expect(duelAgainstKey({ ...mine, opponent: ITEM.opponent })).toBe('duels.against');
+  });
+
+  it('picks the duels another player waits on: invitations and your turn', () => {
+    const base = { ...ITEM, outcome: null, mine: null, theirs: null } as const;
+    const invited = { ...base, id: 'i', status: 'invited', myTurn: 'ready' } as const;
+    const yourTurn = { ...base, id: 'y', status: 'ready', myTurn: 'ready' } as const;
+    const waiting = { ...base, id: 'w', status: 'ready', myTurn: 'done' } as const;
+    const playFirst = { ...base, id: 'p', status: 'open', myTurn: 'ready' } as const;
+    expect(incomingDuels([invited, waiting, yourTurn, playFirst, ITEM as never]).map((item) => item.id)).toEqual(['i', 'y']);
   });
 });

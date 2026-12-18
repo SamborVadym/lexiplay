@@ -139,6 +139,7 @@ describe('accounts', () => {
 
     await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
     await userEvent.type(screen.getByLabelText('Пароль'), 'secret12');
+    await userEvent.type(screen.getByLabelText('Нікнейм'), 'Olena_K');
     // The role: learning is chosen until another is picked.
     expect(screen.getByRole('radio', { name: /Хочу навчатися/ })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: /Я викладаю/ }));
@@ -146,8 +147,21 @@ describe('accounts', () => {
     expect(fake.auth.signUp).toHaveBeenCalledWith({
       email: 'new@example.com',
       password: 'secret12',
-      options: { emailRedirectTo: 'http://localhost/', data: { role: 'teacher' } },
+      options: {
+        emailRedirectTo: 'http://localhost/',
+        data: {
+          role: 'teacher',
+          nickname: 'Olena_K',
+          first_name: null,
+          last_name: null,
+          english_level: 'intermediate',
+          ui_language: 'uk',
+          daily_goal: 3,
+          show_on_leaderboards: true,
+        },
+      },
     });
+    expect(fake.rpc).toHaveBeenCalledWith('nickname_available', { p_nickname: 'Olena_K' });
     // The form is replaced by clear next steps for the address just used.
     expect(await screen.findByRole('dialog', { name: 'Перевір пошту' })).toBeInTheDocument();
     expect(screen.getByText('new@example.com')).toBeInTheDocument();

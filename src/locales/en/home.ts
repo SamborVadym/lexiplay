@@ -29,7 +29,7 @@ export const home = {
   'homeStats.title': 'Lexiplay in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',
-  'daily.goal': 'Today’s goal: {done} of {goal} games',
+  'daily.goal': 'Games played today: {done} of {goal}',
   'daily.goalDone': 'Today’s goal is done. Well played!',
   'daily.goalLabel': 'Today’s goal',
   'daily.keep': 'Play today to keep your streak.',

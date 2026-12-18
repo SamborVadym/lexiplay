@@ -23,6 +23,7 @@ export const profile = {
   'identity.save': 'Зберегти',
   'identity.error.nameLength': 'Ім’я може мати щонайбільше 40 символів.',
   'identity.error.nameChars': 'Ім’я може містити лише літери, пробіли, апострофи й дефіси.',
+  'identity.error.nicknameMissing': 'Обери нікнейм.',
   'identity.error.nicknameReserved': 'Цей нікнейм зарезервовано. Обери інший.',
   'identity.error.nicknameLength': 'Нікнейм має містити від 3 до 20 символів.',
   'identity.error.nicknameChars': 'У нікнеймі можуть бути лише літери, цифри, «_», «.» і «-».',

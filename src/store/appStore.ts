@@ -26,6 +26,11 @@ export type ProfileState = {
   preferences: Preferences | null;
   /** Listed on leaderboards (true until the profile says otherwise). */
   showOnLeaderboards: boolean;
+  /**
+   * The profile was read and has no nickname (an account from before sign-up asked for one, a Google sign-up, or a
+   * nickname taken meanwhile): the app asks for one, once per tab. False once one is saved or the person says "later".
+   */
+  askNickname: boolean;
   saved: SaveState;
 };
 
@@ -55,13 +60,16 @@ export type AppState = {
   /** A freshly read profile of `userId`. */
   setProfile: (
     userId: string,
-    values: Pick<ProfileState, 'avatarPath' | 'identity'> & Partial<Pick<ProfileState, 'role' | 'preferences' | 'showOnLeaderboards'>>,
+    values: Pick<ProfileState, 'avatarPath' | 'identity'> &
+      Partial<Pick<ProfileState, 'role' | 'preferences' | 'showOnLeaderboards' | 'askNickname'>>,
   ) => void;
   setPreferences: (userId: string, preferences: Preferences) => void;
   setShowOnLeaderboards: (userId: string, show: boolean) => void;
   setAvatarPath: (userId: string, path: string | null) => void;
   setIdentity: (userId: string, identity: Identity) => void;
   setRole: (userId: string, role: Role) => void;
+  /** "Later" on the nickname question: not asked again in this tab. */
+  postponeNickname: () => void;
   setSaved: (saved: SaveState) => void;
   openDialog: (dialog: OpenDialog) => void;
   setLanding: (landing: AuthLanding | null) => void;
@@ -86,6 +94,7 @@ const NO_PROFILE: ProfileState = {
   role: null,
   preferences: null,
   showOnLeaderboards: true,
+  askNickname: false,
   saved: null,
 };
 
@@ -130,7 +139,12 @@ export const useAppStore = create<AppState>()(
         }),
       setProfile: (userId, values) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), ...values, loaded: true } })),
       setAvatarPath: (userId, avatarPath) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), avatarPath } })),
-      setIdentity: (userId, identity) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), identity } })),
+      setIdentity: (userId, identity) =>
+        set(({ profile }) => {
+          const current = forUser(profile, userId);
+          return { profile: { ...current, identity, askNickname: current.askNickname && identity.nickname === null } };
+        }),
+      postponeNickname: () => set(({ profile }) => ({ profile: { ...profile, askNickname: false } })),
       setRole: (userId, role) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), role } })),
       setPreferences: (userId, preferences) => set(({ profile }) => ({ profile: { ...forUser(profile, userId), preferences } })),
       setShowOnLeaderboards: (userId, showOnLeaderboards) =>

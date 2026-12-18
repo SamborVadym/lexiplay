@@ -7,7 +7,7 @@ import { fakeSupabase } from './mocks/fakeSupabase';
 const user = { id: 'u1', email: 'olena@example.com' };
 
 const renderApp = (profile: Record<string, unknown>, path = '/') => {
-  const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'uk', ...profile } });
+  const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'uk', nickname: 'Olena', ...profile } });
   render(
     <MemoryRouter initialEntries={[path]}>
       <App client={fake.client} />

@@ -10,14 +10,14 @@ describe('activity', () => {
   });
 
   it('counts the streak up to today, or up to yesterday until today ends', () => {
-    expect(dailyProgress([at('2026-12-16'), at('2026-12-16', 9), at('2026-12-15'), at('2026-12-13')], NOW)).toEqual({
+    expect(dailyProgress([at('2026-12-16'), at('2026-12-16', 9), at('2026-12-15'), at('2026-12-13')], NOW, 3)).toEqual({
       streak: 2,
       today: 2,
       goal: 3,
       playedToday: true,
     });
-    expect(dailyProgress([at('2026-12-15'), at('2026-12-14')], NOW)).toMatchObject({ streak: 2, today: 0, playedToday: false });
-    expect(dailyProgress([at('2026-12-13')], NOW).streak).toBe(0);
+    expect(dailyProgress([at('2026-12-15'), at('2026-12-14')], NOW, 3)).toMatchObject({ streak: 2, today: 0, playedToday: false });
+    expect(dailyProgress([at('2026-12-13')], NOW, 3).streak).toBe(0);
   });
 
   it('lays out whole weeks from Monday, up to this week', () => {

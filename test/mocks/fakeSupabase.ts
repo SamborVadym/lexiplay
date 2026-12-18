@@ -18,7 +18,7 @@ type Options = {
 /** Just enough of a Supabase client for the app: auth events, the sign-in calls and the `profiles` table. */
 export const fakeSupabase = ({
   session = null,
-  profile = { english_level: null, ui_language: null },
+  profile = { english_level: null, ui_language: null, nickname: 'Tester' },
   profileError = false,
   tables = {},
 }: Options = {}) => {
@@ -95,6 +95,22 @@ export const fakeSupabase = ({
     list: jest.fn(async (): Promise<Result> => ({ data: [], error: null })),
   };
   const storage = { from: jest.fn(() => bucket) };
+  /** Database functions: every nickname is free unless a test says otherwise; the others answer as if they weren't there. */
+  const rpc = jest.fn(
+    async (name: string, _args?: unknown): Promise<Result> =>
+      name === 'nickname_available' ? { data: true, error: null } : { data: null, error: { message: `no function ${name}` } },
+  );
 
-  return { client: { auth, from, storage } as unknown as SupabaseClient, auth, from, storage, bucket, emit, updates, upserts, tables };
+  return {
+    client: { auth, from, storage, rpc } as unknown as SupabaseClient,
+    auth,
+    from,
+    storage,
+    rpc,
+    bucket,
+    emit,
+    updates,
+    upserts,
+    tables,
+  };
 };

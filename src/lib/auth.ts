@@ -1,8 +1,6 @@
 import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js';
-import type { Account, AuthOutcome, AuthStatus } from '../types/auth';
+import type { Account, AuthOutcome, AuthStatus, SignUpDetails } from '../types/auth';
 import type { MessageKey } from '../types/i18n';
-import type { Role } from '../types/role';
-import { DEFAULT_ROLE } from '../utils/role';
 
 /** The few Supabase Auth error codes worth their own message; everything else gets the generic one. */
 const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
@@ -56,19 +54,32 @@ export const signInWithPassword = async (client: SupabaseClient, email: string, 
   }
 };
 
-/** With email confirmation on (the Supabase default) there is no session yet: the visitor must open the emailed link. */
+/**
+ * With email confirmation on (the Supabase default) there is no session yet: the visitor must open the emailed link.
+ * The details go along as user metadata; the database trigger (`handle_new_user`) puts each one into the new profile
+ * only if it passes the same rules as the profile form, and leaves out a nickname taken meanwhile.
+ */
 export const signUpWithPassword = async (
   client: SupabaseClient,
   email: string,
   password: string,
   redirectTo: string,
-  role: Role = DEFAULT_ROLE,
+  details: SignUpDetails,
 ): Promise<AuthOutcome> => {
   try {
-    // The role goes along as user metadata; the database trigger takes it only if it is student or teacher.
-    const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { role } } });
+    const data = {
+      role: details.role,
+      nickname: details.nickname,
+      first_name: details.firstName,
+      last_name: details.lastName,
+      english_level: details.level,
+      ui_language: details.language,
+      daily_goal: details.dailyGoal,
+      show_on_leaderboards: details.showOnLeaderboards,
+    };
+    const { data: result, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data } });
     if (error) return failed(error);
-    return data.session ? { ok: true } : { ok: true, awaitingEmail: true };
+    return result.session ? { ok: true } : { ok: true, awaitingEmail: true };
   } catch (error) {
     return failed(error);
   }

@@ -4,10 +4,11 @@ import { useAppStore, type OpenDialog } from '../store/appStore';
 import type { AuthLanding } from '../types/auth';
 import { useAuthSync, useHomeOnSignOut } from './useAuth';
 import { useProfileSync } from './useProfileSync';
-import { usePreference } from './usePreference';
+import { usePreferenceWith } from './usePreference';
 import { usePendingResultsSync } from './useResults';
+import { useNicknameQuestionOpen } from './useNicknameQuestion';
 import { useRoleQuestion } from './useRole';
-import { isTheme } from '../utils/settings';
+import { isDailyGoal, isTheme } from '../utils/settings';
 import { useApplySettings, useSettings } from './useSettings';
 
 /**
@@ -23,14 +24,16 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
   usePendingResultsSync(client);
   const { settings, toggleTheme, setLanguage } = useSettings();
   const adoptSettings = useAppStore((state) => state.adoptSettings);
-  // The theme follows the account (the level and language have their own profile columns).
-  usePreference('theme', settings.theme, isTheme, (theme) => adoptSettings({ theme }));
+  // The theme and daily goal follow the account (the level and language have their own profile columns).
+  usePreferenceWith(client, 'theme', settings.theme, isTheme, (theme) => adoptSettings({ theme }));
+  usePreferenceWith(client, 'dailyGoal', settings.dailyGoal, isDailyGoal, (dailyGoal) => adoptSettings({ dailyGoal }));
   const status = useAppStore((state) => state.auth.status);
   const dialog = useAppStore((state) => state.dialog);
   const storedLanding = useAppStore((state) => state.landing);
   const setLanding = useAppStore((state) => state.setLanding);
   const openDialog = useAppStore((state) => state.openDialog);
   const askRole = useRoleQuestion();
+  const askNickname = useNicknameQuestionOpen();
 
   useEffect(() => setLanding(landing), [landing, setLanding]);
 
@@ -45,5 +48,5 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
       ? dialog
       : null;
 
-  return { settings, toggleTheme, setLanguage, dialog: shownDialog, landing: storedLanding, askRole, openSignIn, closeDialog };
+  return { settings, toggleTheme, setLanguage, dialog: shownDialog, landing: storedLanding, askRole, askNickname, openSignIn, closeDialog };
 };

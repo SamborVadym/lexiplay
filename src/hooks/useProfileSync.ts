@@ -36,7 +36,14 @@ export const useProfileSync = (client: SupabaseClient | null): void => {
       }
       remote.current = { userId, profile: row.settings };
       adoptSettings(settingsFromProfile(row.settings));
-      setProfile(userId, { avatarPath: row.avatarPath, identity: row.identity, role: row.role, preferences: row.preferences, showOnLeaderboards: row.showOnLeaderboards });
+      setProfile(userId, {
+        avatarPath: row.avatarPath,
+        identity: row.identity,
+        role: row.role,
+        preferences: row.preferences,
+        showOnLeaderboards: row.showOnLeaderboards,
+        askNickname: row.identity.nickname === null,
+      });
     });
     return () => {
       current = false;

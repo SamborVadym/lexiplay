@@ -13,4 +13,5 @@ export const SignInDialog = lazy(() => import('./SignInDialog').then((m) => ({ d
 export const AuthLandingDialog = lazy(() =>
   import('./AuthLandingDialog').then((m) => ({ default: m.AuthLandingDialog })),
 );
+export const NicknameQuestion = lazy(() => import('./NicknameQuestion').then((m) => ({ default: m.NicknameQuestion })));
 export const RoleQuestion = lazy(() => import('./role/RoleQuestion').then((m) => ({ default: m.RoleQuestion })));

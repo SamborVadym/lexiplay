@@ -31,7 +31,7 @@ export const home = {
   'homeStats.title': 'Lexiplay у цифрах',
   'homeStats.more': 'Уся статистика й рейтинги →',
   'daily.streak': 'Днів поспіль: {count}',
-  'daily.goal': 'Мета на сьогодні: {done} з {goal} ігор',
+  'daily.goal': 'Зіграно сьогодні: {done} з {goal}',
   'daily.goalDone': 'Мету на сьогодні виконано. Чудова гра!',
   'daily.goalLabel': 'Мета на сьогодні',
   'daily.keep': 'Зіграй сьогодні, щоб не перервати серію.',

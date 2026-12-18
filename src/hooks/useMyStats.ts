@@ -11,11 +11,12 @@ export const useMyStats = (now: () => Date = () => new Date()) => {
   const rounds = useAppStore((state) => state.rounds);
   const tests = useAppStore((state) => state.tests);
   const totals = useMyTotals();
+  const goal = useAppStore((state) => state.settings.dailyGoal);
   if (!rounds || !tests) return null;
   const today = now();
   const all = [...rounds, ...tests];
   return {
-    progress: dailyProgress(all, today),
+    progress: dailyProgress(all, today, goal),
     records: totals ?? personalRecords(rounds, tests),
     activity: activityDays(all, today),
     trend: speedTrend(tests),

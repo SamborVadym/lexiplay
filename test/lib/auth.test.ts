@@ -10,7 +10,19 @@ import {
   statusOf,
   toAccount,
 } from '../../src/lib/auth';
+import type { SignUpDetails } from '../../src/types/auth';
 import { fakeSupabase } from '../mocks/fakeSupabase';
+
+const DETAILS: SignUpDetails = {
+  nickname: 'Olena_K',
+  firstName: 'Olena',
+  lastName: null,
+  role: 'student',
+  level: 'intermediate',
+  language: 'uk',
+  dailyGoal: 5,
+  showOnLeaderboards: false,
+};
 
 const boom = () => Promise.reject(new Error('offline'));
 
@@ -57,18 +69,30 @@ describe('auth', () => {
 
   it('signs up, asking to confirm the email when there is no session yet', async () => {
     const { client, auth } = fakeSupabase();
-    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true, awaitingEmail: true });
+    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/', DETAILS)).toEqual({ ok: true, awaitingEmail: true });
     expect(auth.signUp).toHaveBeenCalledWith({
       email: 'a@b.c',
       password: 'secret1',
-      options: { emailRedirectTo: 'https://x/', data: { role: 'student' } },
+      options: {
+        emailRedirectTo: 'https://x/',
+        data: {
+          role: 'student',
+          nickname: 'Olena_K',
+          first_name: 'Olena',
+          last_name: null,
+          english_level: 'intermediate',
+          ui_language: 'uk',
+          daily_goal: 5,
+          show_on_leaderboards: false,
+        },
+      },
     });
     auth.signUp.mockResolvedValueOnce({ data: { session: {} }, error: null });
-    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/')).toEqual({ ok: true });
+    expect(await signUpWithPassword(client, 'a@b.c', 'secret1', 'https://x/', DETAILS)).toEqual({ ok: true });
     auth.signUp.mockResolvedValueOnce({ data: {}, error: { code: 'weak_password', message: 'weak' } });
-    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.weakPassword' });
+    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/', DETAILS)).toEqual({ ok: false, error: 'auth.error.weakPassword' });
     auth.signUp.mockImplementationOnce(boom);
-    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/')).toEqual({ ok: false, error: 'auth.error.generic' });
+    expect(await signUpWithPassword(client, 'a@b.c', '1', 'https://x/', DETAILS)).toEqual({ ok: false, error: 'auth.error.generic' });
   });
 
   it('sends the confirmation email again', async () => {

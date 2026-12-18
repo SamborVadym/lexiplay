@@ -81,6 +81,10 @@ describe('name and nickname', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('зарезервовано');
 
     await userEvent.clear(nickname);
+    await save();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Обери нікнейм.');
+
+    await userEvent.type(nickname, 'Olena_K');
     await userEvent.type(screen.getByLabelText('Ім’я'), 'Olena 😀');
     await save();
     expect(await screen.findByRole('alert')).toHaveTextContent('лише літери, пробіли, апострофи й дефіси');

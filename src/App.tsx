@@ -5,7 +5,17 @@ import { AccountButton } from './components/AccountButton';
 import { Layout } from './components/Layout';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { GAMES } from './data/games';
-import { AuthLandingDialog, DuelsPage, NotFoundPage, PrivacyPage, ProfilePage, RoleQuestion, SignInDialog, StatsPage } from './components/lazy';
+import {
+  AuthLandingDialog,
+  DuelsPage,
+  NicknameQuestion,
+  NotFoundPage,
+  PrivacyPage,
+  ProfilePage,
+  RoleQuestion,
+  SignInDialog,
+  StatsPage,
+} from './components/lazy';
 import { useApp } from './hooks/useApp';
 import { LanguageContext } from './hooks/useI18n';
 import { SupabaseContext } from './hooks/useSupabase';
@@ -49,6 +59,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
         <Suspense fallback={null}>
           {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
           {client && app.askRole && <RoleQuestion />}
+          {client && app.askNickname && <NicknameQuestion />}
           {app.dialog === 'landing' && app.landing && (
             <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
           )}

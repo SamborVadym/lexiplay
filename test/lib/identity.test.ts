@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { saveIdentity } from '../../src/lib/identity';
+import { isNicknameAvailable, saveIdentity } from '../../src/lib/identity';
 import { fakeSupabase } from '../mocks/fakeSupabase';
 
 const identity = { firstName: 'Olena', lastName: null, nickname: 'olena_k' };
@@ -16,5 +16,19 @@ describe('identity storage', () => {
     expect(await saveIdentity(failingWith('23514'), 'u1', identity)).toBe('invalid');
     expect(await saveIdentity(failingWith(), 'u1', identity)).toBe('failed');
     expect(await saveIdentity(throwing, 'u1', identity)).toBe('failed');
+  });
+});
+
+describe('isNicknameAvailable', () => {
+  it('asks the database, and says null when it cannot tell', async () => {
+    const fake = fakeSupabase();
+    expect(await isNicknameAvailable(fake.client, 'olena')).toBe(true);
+    expect(fake.rpc).toHaveBeenCalledWith('nickname_available', { p_nickname: 'olena' });
+    fake.rpc.mockResolvedValueOnce({ data: false, error: null });
+    expect(await isNicknameAvailable(fake.client, 'olena')).toBe(false);
+    fake.rpc.mockResolvedValueOnce({ data: null, error: { message: 'missing' } });
+    expect(await isNicknameAvailable(fake.client, 'olena')).toBeNull();
+    fake.rpc.mockRejectedValueOnce(new Error('offline'));
+    expect(await isNicknameAvailable(fake.client, 'olena')).toBeNull();
   });
 });

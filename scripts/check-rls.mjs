@@ -18,6 +18,8 @@ const ANON_FUNCTIONS = new Set([
   'leaderboard',
   'daily_board',
   'platform_summary',
+  // The sign-up form checks a nickname before the account exists; it answers only true or false.
+  'nickname_available',
   // Signed-out play: rounds, the daily word, shared duel links and the traps/grammar runs (a run without an account has no user_id).
   'random_round',
   'daily_round',

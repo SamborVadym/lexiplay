@@ -10,7 +10,7 @@ export const GrammarQuiz = () => {
   const { presented, summary } = quiz;
   return (
     <div data-game="grammar-quiz" className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold text-slate-100">English Grammar Quiz</h1>
+      <h1 translate="no" className="text-3xl font-extrabold text-slate-100">English Grammar Quiz</h1>
       {quiz.phase !== 'playing' && <QuizIntro level={quiz.level} loading={quiz.phase === 'loading'} onStart={quiz.start} />}
       {presented && (
         <QuestionView

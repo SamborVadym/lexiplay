@@ -19,10 +19,17 @@ export const WordBuilder = () => {
     <LearnerContext value={settings.level}>
     <SavedWordsContext value={app.savedWords}>
     <CollectionContext value={app.collection}>
-    <div data-animations={settings.animations ? 'on' : 'off'} className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-8 pt-2 text-slate-100">
-      <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
-      <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
-      <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
+    <div data-animations={settings.animations ? 'on' : 'off'} className="mx-auto flex w-full max-w-3xl flex-col items-center gap-8 pt-2 text-slate-100">
+      {/* The buttons sit in their own columns beside the title, so a long title wraps instead of running under them. */}
+      <header className="grid w-full grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] items-center gap-2">
+        <div className="justify-self-start">
+          <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
+        </div>
+        <h1 translate="no" className="text-center text-3xl font-bold tracking-tight text-amber-400 sm:text-4xl">Word Builder</h1>
+        <div className="justify-self-end">
+          <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
+        </div>
+      </header>
       {app.page === 'settings' && (
         <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closePage} />
       )}

@@ -9,7 +9,7 @@ export const EnglishTraps = () => {
   const { presented, summary } = game;
   return (
     <div data-game="english-traps" className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold text-slate-100">English Traps</h1>
+      <h1 translate="no" className="text-3xl font-extrabold text-slate-100">English Traps</h1>
       {game.phase !== 'playing' && <TrapsIntro loading={game.phase === 'loading'} onStart={game.start} />}
       {presented && (
         <TrapView

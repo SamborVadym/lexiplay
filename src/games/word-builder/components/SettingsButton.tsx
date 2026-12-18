@@ -22,7 +22,7 @@ export const SettingsButton = ({ disabled, open = false, onClick }: Props) => {
       title={t(titleKey(disabled, open))}
       disabled={disabled}
       onClick={onClick}
-      className={`btn btn-icon absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}
+      className={`btn btn-icon p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}
     >
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3" />

@@ -22,6 +22,7 @@ export const Header = ({ theme, onToggleTheme, onLanguageChange, account }: Prop
       <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-5 py-4">
         <Link
           to="/"
+          translate="no"
           aria-label={t('header.home')}
           className="rounded-xl text-2xl font-extrabold tracking-tight text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
         >

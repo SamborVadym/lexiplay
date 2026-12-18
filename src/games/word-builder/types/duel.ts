@@ -24,6 +24,10 @@ export type DuelView = {
   /** Shown only once both have played. */
   bigWord: string | null;
   winner: 'me' | 'them' | 'creator' | 'opponent' | 'draw' | null;
+  /** Whom the creator invited by nickname (only the creator sees it, and only until someone joins). */
+  invited: DuelPerson | null;
+  /** The duel is waiting for another, invited player: the signed-in viewer can't join it. */
+  reserved: boolean;
 };
 
 /** One player's column in a duel's result. */

@@ -2,10 +2,11 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
-import { otherPlayer, personName, winnerPerson } from '../utils/duel';
+import { otherPlayer, personName, waitingKey, winnerPerson } from '../utils/duel';
 import { CancelDuel } from './CancelDuel';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
+import { InviteByName } from './InviteByName';
 
 const OUTCOME_KEY = {
   me: 'duel.won',
@@ -33,6 +34,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
   const { duel, stage } = lobby;
   const other = duel ? otherPlayer(duel) : null;
   const otherName = personName(other, t);
+  const waitingText = t(waitingKey(stage ?? 'done', duel?.invited ?? null), { name: duel?.invited ? personName(duel.invited, t) : otherName });
 
   return (
     <section aria-labelledby="duel-title" className="flex w-full max-w-md flex-col items-center gap-5 text-center">
@@ -65,6 +67,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           </button>
         </>
       )}
+      {stage === 'reserved' && <p className="text-slate-400">{t('duel.reserved')}</p>}
       {stage === 'taken' && <p className="text-slate-400">{t('duel.taken')}</p>}
       {stage === 'expired' && <p className="text-slate-400">{t('duel.expired')}</p>}
 
@@ -85,10 +88,11 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {(stage === 'waitingJoin' || stage === 'waitingTurn') && duel?.mine && (
         <p className="text-slate-200" data-testid="duel-waiting">
           {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
-          {stage === 'waitingJoin' ? t('duel.waitingJoin') : t('duel.waitingTurn', { name: otherName })}
+          {waitingText}
         </p>
       )}
 
+      {duel?.me === 'creator' && duel.status === 'open' && <InviteByName duel={duel} onInvited={lobby.reload} />}
       {duel?.me === 'creator' && duel.status === 'open' && <DuelInvite duel={duel} />}
       {duel?.me === 'creator' && duel.status === 'open' && <CancelDuel id={duel.id} />}
 

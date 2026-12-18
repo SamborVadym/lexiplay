@@ -58,6 +58,8 @@ export const parseDuel = (raw: unknown): DuelView | null => {
     theirs: parseSide(raw['theirs']),
     bigWord: text(raw['big_word']),
     winner: WINNERS.find((value) => value === raw['winner']) ?? null,
+    invited: parsePerson(raw['invited']),
+    reserved: raw['reserved'] === true,
   };
 };
 
@@ -89,6 +91,7 @@ export const otherPlayer = (duel: DuelView): DuelPerson | null => (duel.me === '
 export type DuelStage =
   | 'signIn' // signed out: sign in to accept
   | 'taken' // two other players
+  | 'reserved' // waiting for another, invited player
   | 'expired'
   | 'play' // your turn is waiting
   | 'resume' // your turn is running (after a reload)
@@ -100,7 +103,8 @@ export const duelStage = (duel: DuelView, signedIn: boolean): DuelStage => {
   if (duel.status === 'done') return 'done';
   if (!duel.me) {
     if (duel.status === 'expired') return 'expired';
-    return signedIn ? 'taken' : 'signIn';
+    if (!signedIn) return 'signIn';
+    return duel.reserved ? 'reserved' : 'taken';
   }
   if (duel.mine?.turn === 'playing') return 'resume';
   if (duel.status === 'expired') return 'expired';
@@ -121,4 +125,10 @@ export const duelShareLinks = (url: string, message: string): ShareLink[] => {
     { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${full}`, newTab: true },
     { id: 'viber', label: 'Viber', href: `viber://forward?text=${full}`, newTab: false },
   ];
+};
+
+/** What the creator reads after playing, while the duel waits: for the invited player, or for anyone who opens the link. */
+export const waitingKey = (stage: DuelStage, invited: DuelPerson | null): 'duel.waitingJoin' | 'duel.waitingInvited' | 'duel.waitingTurn' => {
+  if (stage !== 'waitingJoin') return 'duel.waitingTurn';
+  return invited ? 'duel.waitingInvited' : 'duel.waitingJoin';
 };

@@ -48,6 +48,14 @@ describe('the "Your duels" card', () => {
     expect(within(card).getByRole('link', { name: 'All duels' })).toHaveAttribute('href', '/duels');
   });
 
+  it('names an opponent who deleted their account “Deleted player”', async () => {
+    signIn();
+    const gone = { id: 'd9', at, opponent: { name: null, avatar: null, deleted: true }, status: 'done', outcome: 'lost', my_turn: 'done', mine: 1, theirs: 3 };
+    renderWith({ ...RECORD, items: [gone] });
+    const card = await screen.findByRole('region', { name: 'Your duels' });
+    expect(within(card).getByRole('link', { name: /vs Deleted player.*Lost 1:3/ })).toBeInTheDocument();
+  });
+
   it('offers a first duel with none yet, and is hidden signed out or when unreadable', async () => {
     signIn();
     const empty = renderWith({ ...RECORD, won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] });

@@ -2,7 +2,7 @@
 export type DuelRecordItem = {
   id: string;
   at: string;
-  opponent: { name: string | null; avatar: string | null } | null;
+  opponent: { name: string | null; avatar: string | null; deleted: boolean } | null;
   status: 'open' | 'ready' | 'done' | 'expired';
   outcome: 'won' | 'lost' | 'draw' | null;
   /** Whether the viewer has played their turn yet. */

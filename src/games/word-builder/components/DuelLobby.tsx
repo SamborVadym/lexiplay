@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
-import { otherPlayer, winnerName } from '../utils/duel';
+import { otherPlayer, personName, winnerPerson } from '../utils/duel';
 import { CancelDuel } from './CancelDuel';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
@@ -23,7 +23,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
   const lobby = useDuel(id);
   const { duel, stage } = lobby;
   const other = duel ? otherPlayer(duel) : null;
-  const otherName = other?.name ?? t('duel.friend');
+  const otherName = personName(other, t);
 
   return (
     <section aria-labelledby="duel-title" className="flex w-full max-w-md flex-col items-center gap-5 text-center">
@@ -43,7 +43,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
         <div className="flex items-center gap-3">
           <Avatar url={lobby.avatarOf(duel.creator.avatar)} name={duel.creator.name ?? ''} className="h-10 w-10 text-sm" />
           <p className="text-slate-200">
-            {duel.me === 'creator' ? t('duel.youChallenge') : t('duel.challengesYou', { name: duel.creator.name ?? t('duel.friend') })}
+            {duel.me === 'creator' ? t('duel.youChallenge') : t('duel.challengesYou', { name: personName(duel.creator, t) })}
           </p>
         </div>
       )}
@@ -93,7 +93,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           ) : (
             <>
               {(duel.winner === 'creator' || duel.winner === 'opponent') && (
-                <p className="text-slate-200">{t('duel.winnerIs', { name: winnerName(duel) ?? t('duel.friend') })}</p>
+                <p className="text-slate-200">{t('duel.winnerIs', { name: personName(winnerPerson(duel), t) })}</p>
               )}
               {!lobby.signedIn && (
                 <>

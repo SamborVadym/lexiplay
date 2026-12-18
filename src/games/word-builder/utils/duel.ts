@@ -24,7 +24,7 @@ export const duelPath = (id: string): string => `/word-builder/duel/${id}`;
 export const duelUrl = (id: string, base = SHARE_URL): string => `${base}/duel/${id}`;
 
 const parsePerson = (raw: unknown): DuelPerson | null =>
-  isRecord(raw) ? { name: text(raw['name']), avatar: text(raw['avatar']) } : null;
+  isRecord(raw) ? { name: text(raw['name']), avatar: text(raw['avatar']), deleted: raw['deleted'] === true } : null;
 
 const TURNS: readonly DuelSide['turn'][] = ['none', 'ready', 'playing', 'done'];
 
@@ -70,10 +70,14 @@ export const duelColumns = (duel: DuelView): [DuelColumn, DuelColumn] => {
   ];
 };
 
-/** For someone who isn't one of the players: the winner's name (null: a draw or no winner), as `get_duel` names them. */
-export const winnerName = (duel: DuelView): string | null => {
-  if (duel.winner === 'creator') return duel.creator.name;
-  if (duel.winner === 'opponent') return duel.opponent?.name ?? null;
+/** How a player is called: their name, "deleted player" once they left, else a friend. */
+export const personName = (person: DuelPerson | null | undefined, t: Translate = defaultTranslate): string =>
+  person?.deleted ? t('duel.deletedPlayer') : (person?.name ?? t('duel.friend'));
+
+/** For someone who isn't one of the players: the winner's (null: a draw or no winner), as `get_duel` names them. */
+export const winnerPerson = (duel: DuelView): DuelPerson | null => {
+  if (duel.winner === 'creator') return duel.creator;
+  if (duel.winner === 'opponent') return duel.opponent;
   return null;
 };
 

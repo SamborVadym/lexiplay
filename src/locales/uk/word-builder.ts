@@ -128,6 +128,7 @@ export const wordBuilder: Record<keyof typeof en, Message> = {
   'duel.loading': 'Завантажуємо дуель…',
   'duel.missing': 'Такої дуелі немає. Перевір посилання.',
   'duel.failed': 'Не вдалося завантажити дуель. Спробуй пізніше.',
+  'duel.deletedPlayer': 'Видалений гравець',
   'duel.friend': 'Друг',
   'duel.youChallenge': 'Твоя дуель',
   'duel.challengesYou': '{name} викликає тебе на дуель!',

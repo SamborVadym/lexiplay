@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMyDuels } from '../../src/lib/duelRecord';
 import { duelItemState, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
-const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null }, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
+const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
 const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
 
 describe('the duel record', () => {

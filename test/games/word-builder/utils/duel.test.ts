@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDuel, openDuel, startDuelTurn } from '../../../../src/games/word-builder/lib/duels';
-import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel } from '../../../../src/games/word-builder/utils/duel';
+import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
 import type { DuelView } from '../../../../src/games/word-builder/types/duel';
 
 const ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -36,8 +36,8 @@ describe('duels', () => {
       status: 'ready',
       me: 'opponent',
       deadline: '2026-12-17T10:00:00Z',
-      creator: { name: 'Ann_A', avatar: null },
-      opponent: { name: null, avatar: 'u2/a.webp' },
+      creator: { name: 'Ann_A', avatar: null, deleted: false },
+      opponent: { name: null, avatar: 'u2/a.webp', deleted: false },
       mine: { turn: 'ready', score: null, words: [], longest: null },
       theirs: { turn: 'done', score: null, words: [], longest: null },
       bigWord: null,
@@ -67,7 +67,7 @@ describe('duels', () => {
     const played = { turn: 'done' as const, score: 3, words: [], longest: 4 };
     expect(duelStage(view({ mine: played }), true)).toBe('waitingTurn');
     expect(duelStage(view({ mine: played, opponent: null }), true)).toBe('waitingJoin');
-    expect(otherPlayer(view())).toEqual({ name: 'Ann_A', avatar: null });
+    expect(otherPlayer(view())).toEqual({ name: 'Ann_A', avatar: null, deleted: false });
     expect(otherPlayer(view({ me: 'creator' }))?.avatar).toBe('u2/a.webp');
   });
 
@@ -98,6 +98,17 @@ describe('duels', () => {
     const failing = { rpc: () => Promise.reject(new Error('offline')) } as unknown as SupabaseClient;
     expect(await openDuel(failing, ID, true)).toBeNull();
     expect(await startDuelTurn(failing, ID)).toBeNull();
+  });
+
+  it('calls a player who deleted their account a deleted player', () => {
+    const gone = parseDuel({ ...RAW, creator: { name: null, avatar: null, deleted: true } }) as DuelView;
+    expect(gone.creator.deleted).toBe(true);
+    expect(personName(gone.creator)).toBe('Deleted player');
+    expect(personName(parseDuel(RAW)?.creator)).toBe('Ann_A');
+    expect(personName(null)).toBe('A friend');
+    expect(winnerPerson({ ...gone, winner: 'creator' })).toBe(gone.creator);
+    expect(winnerPerson({ ...gone, winner: 'opponent' })).toBe(gone.opponent);
+    expect(winnerPerson({ ...gone, winner: 'draw' })).toBeNull();
   });
 
   it('puts the viewer first in a result, whichever side they are', () => {

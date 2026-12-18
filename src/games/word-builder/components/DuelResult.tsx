@@ -1,7 +1,7 @@
 import { Avatar } from '../../../components/Avatar';
 import { useI18n } from '../hooks/useI18n';
 import type { DuelColumn, DuelView } from '../types/duel';
-import { duelColumns } from '../utils/duel';
+import { duelColumns, personName } from '../utils/duel';
 
 type Props = { duel: DuelView; avatarOf: (path: string | null) => string | null };
 
@@ -11,7 +11,7 @@ export const DuelResult = ({ duel, avatarOf }: Props) => {
   const columns = duelColumns(duel);
   const [mine, theirs] = columns;
   const both = new Set((mine.side?.words ?? []).filter((word) => theirs.side?.words.includes(word)));
-  const nameOf = (column: DuelColumn) => (column.who === 'me' ? t('duel.you') : (column.person?.name ?? t('duel.friend')));
+  const nameOf = (column: DuelColumn) => (column.who === 'me' ? t('duel.you') : personName(column.person, t));
 
   return (
     <div className="grid w-full grid-cols-2 gap-3" data-testid="duel-result">

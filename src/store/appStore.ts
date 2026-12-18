@@ -98,7 +98,7 @@ const NO_PROFILE: ProfileState = {
   saved: null,
 };
 
-/** Saves only the settings, in the same plain shape as before (`lexiplay:settings`), in sessionStorage. */
+/** Saves only the settings, in the same plain shape as before (`sokeeable:settings`), in sessionStorage. */
 const settingsStorage: PersistStorage<Pick<AppState, 'settings'>> = {
   getItem: () => ({ state: { settings: loadSettings() }, version: 0 }),
   setItem: (_name, value) => saveSettings(value.state.settings),
@@ -171,6 +171,6 @@ export const useAppStore = create<AppState>()(
           rounds === null || rounds.some(({ clientId }) => clientId === round.clientId) ? {} : { rounds: [round, ...rounds] },
         ),
     }),
-    { name: 'lexiplay:settings', storage: settingsStorage, partialize: ({ settings }) => ({ settings }) },
+    { name: 'sokeeable:settings', storage: settingsStorage, partialize: ({ settings }) => ({ settings }) },
   ),
 );

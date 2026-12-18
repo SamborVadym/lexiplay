@@ -7,7 +7,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
 
 const PORT = 4173;
-const BASE = `http://localhost:${PORT}/lexiplay`;
+const BASE = `http://localhost:${PORT}/sokeeable`;
 const ROUTES = ['/', '/word-builder', '/typing-speed-test', '/grammar-quiz', '/english-traps', '/stats', '/duels', '/privacy', '/profile', '/does-not-exist'];
 const VARIANTS = [
   { theme: 'dark', language: 'uk' },
@@ -17,7 +17,7 @@ const VARIANTS = [
 // Findings that exist today (rule|page|theme), so CI fails only on NEW problems. Shrink this list as they are fixed.
 const KNOWN = new Set(JSON.parse(readFileSync(new URL('./a11y-known.json', import.meta.url), 'utf8')));
 
-const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--base', '/lexiplay/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--base', '/sokeeable/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 const stop = () => preview.kill();
 process.on('exit', stop);
 
@@ -42,7 +42,7 @@ const found = new Map();
 for (const variant of VARIANTS) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addInitScript((settings) => {
-    sessionStorage.setItem('lexiplay:settings', JSON.stringify({ ...settings, level: 'intermediate' }));
+    sessionStorage.setItem('sokeeable:settings', JSON.stringify({ ...settings, level: 'intermediate' }));
   }, variant);
   for (const route of ROUTES) {
     const page = await context.newPage();

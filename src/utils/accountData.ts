@@ -1,5 +1,5 @@
 /** The downloaded file's name, with the day in it. */
-export const exportFileName = (now: Date): string => `lexiplay-data-${now.toISOString().slice(0, 10)}.json`;
+export const exportFileName = (now: Date): string => `sokeeable-data-${now.toISOString().slice(0, 10)}.json`;
 
 /** Saves the data as a JSON file through the browser's download. */
 export const downloadJson = (fileName: string, data: unknown, doc: Document = document): void => {

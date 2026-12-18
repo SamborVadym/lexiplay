@@ -16,8 +16,8 @@ const NAME_LETTER = /[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-ЩЬЮЯЄІЇҐа-щьюяє
 /** Nicknames that would look official. Keep in step with `profiles_nickname_reserved` in the database. */
 const RESERVED_NICKNAMES: ReadonlySet<string> = new Set([
   'admin', 'administrator', 'moderator', 'mod', 'support', 'help', 'staff', 'team', 'official', 'system',
-  'root', 'owner', 'teacher', 'lexiplay', 'anonymous', 'player', 'null', 'undefined', 'гравець', 'адмін',
-  'адміністратор', 'модератор', 'підтримка', 'вчитель',
+  'root', 'owner', 'teacher', 'lexiplay', 'sokeeable', 'anonymous', 'player', 'null', 'undefined', 'гравець',
+  'адмін', 'адміністратор', 'модератор', 'підтримка', 'вчитель',
 ]);
 
 /** Trimmed, inner spaces collapsed; empty becomes null (not set). */

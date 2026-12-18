@@ -53,7 +53,7 @@ describe('certificate PDF', () => {
     expect(mockJsPDF).toHaveBeenCalledWith({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     expect(mockAddImage).toHaveBeenCalledWith('data:image/jpeg;x', 'JPEG', 0, 0, 297, 210);
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
-      'lexiplay-typing-certificate-vadym-sambor.pdf',
+      'sokeeable-typing-certificate-vadym-sambor.pdf',
     );
     jest.restoreAllMocks();
   });

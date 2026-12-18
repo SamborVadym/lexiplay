@@ -10,9 +10,9 @@ export const NAME_MAX_LENGTH = 40;
 export const CERTIFICATE_WIDTH = 1754;
 export const CERTIFICATE_HEIGHT = 1240;
 
-/** Printed without https://, like the rest of Lexiplay's share texts. */
-const SITE_URL = 'samborvadym.github.io/lexiplay';
-const BRAND = 'Lexiplay';
+/** Printed without https://, like the rest of Sokeeable's share texts. */
+const SITE_URL = 'samborvadym.github.io/sokeeable';
+const BRAND = 'Sokeeable';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -77,14 +77,14 @@ export const buildCertificate = (names: CertificateNames, result: TestResult): C
   date: formatCertificateDate(result.finishedAt),
 });
 
-/** File name with the person's name, e.g. "lexiplay-typing-certificate-vadym-sambor.pdf". */
+/** File name with the person's name, e.g. "sokeeable-typing-certificate-vadym-sambor.pdf". */
 export const certificateFileName = (fullName: string): string => {
   const slug = fullName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-  return slug ? `lexiplay-typing-certificate-${slug}.pdf` : 'lexiplay-typing-certificate.pdf';
+  return slug ? `sokeeable-typing-certificate-${slug}.pdf` : 'sokeeable-typing-certificate.pdf';
 };
 
 /** The largest font size, up to maxSize, at which the text fits in maxWidth. */

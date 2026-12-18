@@ -79,6 +79,6 @@ describe('account data', () => {
   });
 
   it('names the file after the day', () => {
-    expect(exportFileName(new Date('2026-12-16T10:00:00Z'))).toBe('lexiplay-data-2026-12-16.json');
+    expect(exportFileName(new Date('2026-12-16T10:00:00Z'))).toBe('sokeeable-data-2026-12-16.json');
   });
 });

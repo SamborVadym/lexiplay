@@ -33,7 +33,7 @@ describe('the home page', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'English' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Learn English by playing' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
-    expect(JSON.parse(sessionStorage.getItem('lexiplay:settings') ?? '{}')).toMatchObject({ language: 'en' });
+    expect(JSON.parse(sessionStorage.getItem('sokeeable:settings') ?? '{}')).toMatchObject({ language: 'en' });
   });
 
   it('toggles the theme', async () => {
@@ -46,7 +46,7 @@ describe('the home page', () => {
   });
 
   it('restores the settings saved in the session', () => {
-    sessionStorage.setItem('lexiplay:settings', JSON.stringify({ theme: 'light', language: 'en' }));
+    sessionStorage.setItem('sokeeable:settings', JSON.stringify({ theme: 'light', language: 'en' }));
     // In the browser the store reads sessionStorage when the app loads; here the store already exists.
     void useAppStore.persist.rehydrate();
     renderAt();
@@ -81,7 +81,7 @@ describe('routing', () => {
 
   it('the logo leads home', async () => {
     renderAt('/word-builder');
-    await userEvent.click(screen.getByRole('link', { name: 'Lexiplay, головна' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Sokeeable, головна' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
   });
 });

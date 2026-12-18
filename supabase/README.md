@@ -1,6 +1,6 @@
 # Supabase
 
-Lexiplay's backend is a Supabase project (Postgres, Auth). The site stays static: the browser talks to Supabase with the
+Sokeeable's backend is a Supabase project (Postgres, Auth). The site stays static: the browser talks to Supabase with the
 public **publishable key**, and Row Level Security in the database decides what each visitor may read or change.
 
 ## Migrations

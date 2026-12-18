@@ -15,7 +15,7 @@ import { useKeyboardFocus } from './hooks/useKeyboardFocus';
 import { TOUCH_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import { useTypingTest } from './hooks/useTypingTest';
 
-/** Typing Speed Test as a Lexiplay module: the theme is Lexiplay's. */
+/** Typing Speed Test as a Sokeeable module: the theme is Sokeeable's. */
 export const TypingSpeedTest = () => {
   const test = useTypingTest();
   const certificate = useCertificate(test.lastResult);

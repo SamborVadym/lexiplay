@@ -86,9 +86,9 @@ describe('buildCertificate', () => {
 
 describe('certificateFileName', () => {
   it('uses the name in the file name', () => {
-    expect(certificateFileName('Vadym Sambor')).toBe('lexiplay-typing-certificate-vadym-sambor.pdf');
-    expect(certificateFileName("Anna-Maria O'Neil")).toBe('lexiplay-typing-certificate-anna-maria-o-neil.pdf');
-    expect(certificateFileName('---')).toBe('lexiplay-typing-certificate.pdf');
+    expect(certificateFileName('Vadym Sambor')).toBe('sokeeable-typing-certificate-vadym-sambor.pdf');
+    expect(certificateFileName("Anna-Maria O'Neil")).toBe('sokeeable-typing-certificate-anna-maria-o-neil.pdf');
+    expect(certificateFileName('---')).toBe('sokeeable-typing-certificate.pdf');
   });
 });
 
@@ -121,8 +121,8 @@ describe('drawing', () => {
         'with 97% accuracy  ·  raw speed 65 WPM',
         'Paragraphs, 45 seconds',
         '11 December 2026',
-        'LEXIPLAY',
-        'Lexiplay Typing Speed Test  ·  samborvadym.github.io/lexiplay',
+        'SOKEEABLE',
+        'Sokeeable Typing Speed Test  ·  samborvadym.github.io/sokeeable',
       ]),
     );
   });

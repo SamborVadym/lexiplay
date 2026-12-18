@@ -124,7 +124,7 @@ describe('duels in Word Builder', () => {
     const { unmount } = renderAt(`/word-builder/duel/${ID}`, client);
     expect(await screen.findByText('Your duel')).toBeInTheDocument();
     expect(screen.getByTestId('duel-waiting')).toHaveTextContent(/first person to open it/);
-    expect(screen.getByLabelText('Duel link')).toHaveValue(`https://samborvadym.github.io/lexiplay/word-builder/duel/${ID}`);
+    expect(screen.getByLabelText('Duel link')).toHaveValue(`https://samborvadym.github.io/sokeeable/word-builder/duel/${ID}`);
     expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', expect.stringContaining('Ann_A%20challenges%20you'));
     await user.click(screen.getByRole('button', { name: 'Copy link' }));
     expect(await screen.findByText('Link copied. Paste it in a chat.')).toBeInTheDocument();

@@ -4,7 +4,7 @@ import { App } from '../src/App';
 
 // Like a tab opened before the site was updated: the old file of the game is gone from the server.
 jest.mock('../src/games/word-builder', () => {
-  throw new Error('Failed to fetch dynamically imported module: https://samborvadym.github.io/lexiplay/assets/word-builder-old.js');
+  throw new Error('Failed to fetch dynamically imported module: https://samborvadym.github.io/sokeeable/assets/word-builder-old.js');
 });
 
 describe('a page whose code fails to load', () => {
@@ -24,6 +24,6 @@ describe('a page whose code fails to load', () => {
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('Сторінка не завантажилася');
     expect(screen.getByRole('button', { name: 'Перезавантажити сторінку' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lexiplay, головна' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sokeeable, головна' })).toBeInTheDocument();
   });
 });

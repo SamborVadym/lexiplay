@@ -25,7 +25,7 @@ export const Header = ({ theme, onToggleTheme, onLanguageChange, account }: Prop
           aria-label={t('header.home')}
           className="rounded-xl text-2xl font-extrabold tracking-tight text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
         >
-          Lexi<span className="text-amber-400">play</span>
+          So<span className="text-amber-400">kee</span>able
         </Link>
         <div className="flex items-center gap-2">
           <LanguageToggle onChange={onLanguageChange} />

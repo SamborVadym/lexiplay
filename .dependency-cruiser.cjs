@@ -1,4 +1,4 @@
-/** Architecture rules for Lexiplay. Run with `npm run deps`. */
+/** Architecture rules for Sokeeable. Run with `npm run deps`. */
 module.exports = {
   forbidden: [
     {

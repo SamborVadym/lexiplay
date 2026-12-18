@@ -1,6 +1,6 @@
 export type TextSize = 'small' | 'medium' | 'large';
 
-/** The theme is Lexiplay's; only the text size is the game's own. */
+/** The theme is Sokeeable's; only the text size is the game's own. */
 export interface Appearance {
   textSize: TextSize;
 }

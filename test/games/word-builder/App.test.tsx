@@ -7,7 +7,7 @@ import { LanguageContext } from '../../../src/hooks/useI18n';
 import { useAppStore } from '../../../src/store/appStore';
 import { BIG_WORDS } from '../../../src/games/word-builder/data/words';
 
-// Lexiplay provides the interface language; where nothing does, it is English.
+// Sokeeable provides the interface language; where nothing does, it is English.
 const inUkrainian = <WordBuilder />;
 describe('WordBuilder', () => {
   afterEach(() => jest.useRealTimers());
@@ -245,7 +245,7 @@ describe('WordBuilder saved words', () => {
 });
 
 describe('WordBuilder level', () => {
-  it('uses the Lexiplay level, and has no level setting of its own', async () => {
+  it('uses the Sokeeable level, and has no level setting of its own', async () => {
     act(() => useAppStore.getState().setLevel('elementary'));
     const user = userEvent.setup();
     render(<WordBuilder />);
@@ -270,7 +270,7 @@ describe('WordBuilder translation note', () => {
 });
 
 describe('WordBuilder in Ukrainian', () => {
-  it('follows the interface language of Lexiplay, in the settings too', async () => {
+  it('follows the interface language of Sokeeable, in the settings too', async () => {
     const user = userEvent.setup();
     render(<LanguageContext value="uk">{inUkrainian}</LanguageContext>);
     expect(await screen.findByRole('button', { name: 'Старт' })).toBeInTheDocument();

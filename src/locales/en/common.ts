@@ -1,6 +1,6 @@
 /** Header, footer, dialogs, level names, the not-found page and the message shown when a page fails. */
 export const common = {
-  'header.home': 'Lexiplay home',
+  'header.home': 'Sokeeable home',
   'header.themeToLight': 'Switch to the light theme',
   'header.themeToDark': 'Switch to the dark theme',
   'header.language': 'Language',
@@ -8,7 +8,7 @@ export const common = {
   'notFound.text': 'That page does not exist. Pick a game on the home page.',
   'notFound.home': 'Go to the home page',
   'pageError.loadTitle': 'This page didn’t load',
-  'pageError.loadText': 'Lexiplay was probably just updated. Reload the page to get the new version.',
+  'pageError.loadText': 'Sokeeable was probably just updated. Reload the page to get the new version.',
   'pageError.crashTitle': 'Something went wrong',
   'pageError.crashText': 'This page stopped working. Reload it and try again.',
   'pageError.reload': 'Reload the page',
@@ -19,5 +19,5 @@ export const common = {
   'level.intermediate': 'Intermediate (B1)',
   'level.upper-intermediate': 'Upper-intermediate (B2)',
   'level.advanced': 'Advanced (C1–C2)',
-  'footer.text': 'Lexiplay: practice English with fun.',
+  'footer.text': 'Sokeeable: practice English with fun.',
 } as const;

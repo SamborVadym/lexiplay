@@ -1,6 +1,6 @@
 # English Grammar Quiz module
 
-Ten multiple-choice grammar questions for the person's English level, with the rule shown after each answer. A module of Lexiplay (`src/games/grammar-quiz`, route `/grammar-quiz`). The engine (seeded PRNG, shuffled options, retry the same or new questions) comes from Vadym's `react-quiz` project. The repo-wide conventions are in the root `CLAUDE.md`.
+Ten multiple-choice grammar questions for the person's English level, with the rule shown after each answer. A module of Sokeeable (`src/games/grammar-quiz`, route `/grammar-quiz`). The engine (seeded PRNG, shuffled options, retry the same or new questions) comes from Vadym's `react-quiz` project. The repo-wide conventions are in the root `CLAUDE.md`.
 
 ## Product decisions
 

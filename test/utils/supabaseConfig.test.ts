@@ -16,8 +16,8 @@ describe('Supabase config', () => {
   });
 
   it('sends the visitor back to the page they are on', () => {
-    expect(authRedirectUrl({ origin: 'https://samborvadym.github.io', pathname: '/lexiplay/' })).toBe(
-      'https://samborvadym.github.io/lexiplay/',
+    expect(authRedirectUrl({ origin: 'https://samborvadym.github.io', pathname: '/sokeeable/' })).toBe(
+      'https://samborvadym.github.io/sokeeable/',
     );
   });
 });

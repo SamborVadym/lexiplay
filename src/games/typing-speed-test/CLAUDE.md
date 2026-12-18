@@ -1,6 +1,6 @@
 # Typing Speed Test module
 
-A typing speed test: pick a text and a time, type, and see WPM and accuracy. It is a module of Lexiplay (`src/games/typing-speed-test`, route `/typing-speed-test`), moved in from the standalone Typing Speed Test repo (copied from its `main`, db0964e). The repo-wide conventions are in the root `CLAUDE.md`.
+A typing speed test: pick a text and a time, type, and see WPM and accuracy. It is a module of Sokeeable (`src/games/typing-speed-test`, route `/typing-speed-test`), moved in from the standalone Typing Speed Test repo (copied from its `main`, db0964e). The repo-wide conventions are in the root `CLAUDE.md`.
 
 This file holds only what you can't learn from the code. Don't add a map of the folders or a list of commands: read the code, `package.json` and `.github/workflows/` instead. If a rule can be checked by oxlint, TypeScript, Jest or CI, put it there and not here (that is why arrow functions and "sessionStorage, never localStorage" are lint rules, not lines in this file).
 
@@ -20,25 +20,25 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - "Stop on error" is on by default (Vadym's choice): a wrong key is counted but not accepted, so the caret waits for the right letter.
 - Certificate: drawn on a canvas and saved as a PDF with jsPDF (loaded only on click). It is in English, and names must be English letters (Vadym's choice). It is a personal result, not a verifiable certificate.
 - After a test the results list the words with mistakes and the letters missed most. "Practice these words" builds a text from those words; practice runs are not saved to history and give no certificate.
-- The theme is Lexiplay's (`data-theme` on `<html>`). The game has its own light shades (the oklch slate scale it was designed with), applied by a rule scoped to `[data-game='typing-speed-test']` in `src/index.css`; the game's root `<div>` carries that attribute. Use slate/amber/emerald/rose colours.
+- The theme is Sokeeable's (`data-theme` on `<html>`). The game has its own light shades (the oklch slate scale it was designed with), applied by a rule scoped to `[data-game='typing-speed-test']` in `src/index.css`; the game's root `<div>` carries that attribute. Use slate/amber/emerald/rose colours.
 - Phones: below 640px the text box shows 4 shorter lines so it stays visible above the on-screen keyboard; on touch screens the typing area scrolls to the top on focus, and the Esc tip is hidden. Real phone keyboards (IME, autocorrect) can't be tested in CI; check them on a device.
 - The timer never starts on a key press (Vadym: one stray key must not start it). "Start typing" (or Enter) runs a 3-second countdown, then the timer starts and typing begins; keys before that are ignored. Esc, Restart, New text and any setting change cancel back to the Start button.
 - Settings, text size, certificate names and results history live in `sessionStorage` (keys `typing-speed-test:*`), so they last for one browser tab.
 
-## In Lexiplay
+## In Sokeeable
 
 - The game's own theme switch is gone; only the text size is left in its appearance bar (`useAppearance`).
 - The interface is in Ukrainian and English: the texts are `src/locales/{en,uk}/typing-speed-test.ts` (the shared locales folder), the text to type, the game title and the certificate PDF stay English. A test fails on hard-coded visible text in `components/`.
-- The certificate is Lexiplay-branded ("LEXIPLAY" above the title; footer "Lexiplay Typing Speed Test · samborvadym.github.io/lexiplay"; file `lexiplay-typing-certificate-<name>.pdf`).
+- The certificate is Sokeeable-branded ("SOKEEABLE" above the title; footer "Sokeeable Typing Speed Test · samborvadym.github.io/sokeeable"; file `sokeeable-typing-certificate-<name>.pdf`).
 - Signed in with a first name in the profile (Vadym): "Get certificate" makes the PDF at once from the profile name, no form; the last name is optional. Ukrainian is transliterated with the official national system (`src/utils/transliterate.ts`, as in passports). If a name still has letters with no English spelling, the form opens, started from the transliterated name. Signed out, or no first name in the profile: the form as before.
-- Loaded on demand by the registry (`lazy`); `jspdf` is a dependency of Lexiplay now and loads only when "Get certificate" is clicked.
+- Loaded on demand by the registry (`lazy`); `jspdf` is a dependency of Sokeeable now and loads only when "Get certificate" is clicked.
 
 ## Results in the account
 
 - Signed in, a test is a **checked run** (`typing_runs`, migration `20261218130000_typing_runs.sql`), like the Grammar Quiz and Traps: `useTypingRun` starts one on the server when the countdown begins (`start_typing_run`, with the text, length, variant and "stop on error"), and when the test ends `useHistory.record` sends what was typed and the key counts (`finish_typing_run`). The database keeps the clock (the run began 3 seconds before the timer, so at least the test's length must have passed), works out wpm, raw wpm and accuracy from the text and the typed letters itself, and writes the `typing_tests` row. The browser never sends a score; the result on screen is replaced by the database's numbers when the check comes back (they can differ by a point from the browser's). The run's name is made by the browser (`newClientId`) and is the test's `client_id`, so a test is never counted twice.
 - What the database refuses: a text that doesn't look like the game's (length, characters, enough different words, no word making up much of it; `typing_text_ok`), a test whose time isn't up (unless the whole text was typed), typing above 250 wpm or 20 keys a second, letters that aren't the text with "stop on error", counts that don't add up. It can't know the text is the game's own (it is built in the browser from public word lists) or that a person typed it, so a script typing a real text at a human speed still scores; boards also ignore above 180 wpm and under 80% accuracy.
 - Only a checked run puts a test on a leaderboard or in a league. The browser may add typing tests only as "sent later" (`deferred`), which is what happens signed out, offline, or when the check refuses (`useHistory.record` then keeps it with the run's name). Tests written before runs existed were marked `deferred` by the migration. Practice runs are never checked or saved.
-- Every finished test (not practice) is also stored through Lexiplay's `useRecordResult` when it is not checked (`useHistory.record`): signed out it waits in the tab and joins the account on sign-in (as "sent later": in your history, never on leaderboards). `toTestRecord` keeps the values inside the database's limits.
+- Every finished test (not practice) is also stored through Sokeeable's `useRecordResult` when it is not checked (`useHistory.record`): signed out it waits in the tab and joins the account on sign-in (as "sent later": in your history, never on leaderboards). `toTestRecord` keeps the values inside the database's limits.
 - Signed in, the history and best come from the account's tests (`useAppStore().tests`), so they follow the player to every device; the best is over every test in the account, the list shows the last 10. Signed out, `typing-speed-test:history` is used as before.
 - A test that ends before its time (text finished) is timed from the end of the countdown and must still be a speed a person can type.
 

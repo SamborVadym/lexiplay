@@ -1,6 +1,6 @@
 # English Traps module
 
-Ten quick questions on mistakes Ukrainian speakers really make in English: false friends ("magazine" is not «магазин»), word-for-word translations ("make a photo"), prepositions ("depend from"), mixed-up pairs (say / tell) and typical grammar slips. A module of Lexiplay (`src/games/english-traps`, route `/english-traps`). The repo-wide conventions are in the root `CLAUDE.md`. Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
+Ten quick questions on mistakes Ukrainian speakers really make in English: false friends ("magazine" is not «магазин»), word-for-word translations ("make a photo"), prepositions ("depend from"), mixed-up pairs (say / tell) and typical grammar slips. A module of Sokeeable (`src/games/english-traps`, route `/english-traps`). The repo-wide conventions are in the root `CLAUDE.md`. Plan: https://claude.ai/artifact/8DVBRxHzYRSHzHieac38mg
 
 ## Product decisions
 

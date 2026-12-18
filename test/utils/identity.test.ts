@@ -48,6 +48,8 @@ describe('identity', () => {
   it('refuses reserved nicknames, whatever the case', () => {
     expect(nicknameError('Admin')).toBe('identity.error.nicknameReserved');
     expect(nicknameError('МОДЕРАТОР')).toBe('identity.error.nicknameReserved');
+    expect(nicknameError('Sokeeable')).toBe('identity.error.nicknameReserved');
+    expect(nicknameError('lexiplay')).toBe('identity.error.nicknameReserved');
     expect(nicknameError('admin_olena')).toBeNull();
   });
 

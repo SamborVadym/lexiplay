@@ -264,3 +264,150 @@ create temporary table seen on commit drop as select public.get_duel((select id 
 select (select view ->> 'status' from seen) as status, (select view ->> 'winner' from seen) as winner,
   (select view -> 'theirs' -> 'words' from seen) as their_words, (select list ->> 'total' from mine) as mine_listed,
   (select view -> 'creator' ->> 'deleted' from seen) as creator_deleted
+
+-- case: a player finds others by the start of a nickname: never themselves, hidden players or people without a nickname, and only name and photo
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333'), ('44444444-4444-4444-4444-444444444444'), ('55555555-5555-5555-5555-555555555555');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set nickname = 'Annabel' where id = '22222222-2222-2222-2222-222222222222';
+update public.profiles set nickname = 'Anna99', show_on_leaderboards = false where id = '33333333-3333-3333-3333-333333333333';
+update public.profiles set nickname = 'Bob_B' where id = '44444444-4444-4444-4444-444444444444';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+do $$
+declare
+  found jsonb := public.find_players('ann');
+begin
+  if jsonb_array_length(found -> 'players') <> 1 or found -> 'players' -> 0 ->> 'name' <> 'Annabel' or (found -> 'players' -> 0) ?| array['id', 'email', 'user_id'] then
+    raise exception 'unexpected search result %', found;
+  end if;
+  if jsonb_array_length(public.find_players('an') -> 'players') <> 0 or jsonb_array_length(public.find_players('%%%') -> 'players') <> 0 then
+    raise exception 'short or wildcard queries must find nothing';
+  end if;
+end;
+$$;
+select public.find_players('ANNA') -> 'players' as players
+-- case: FAIL searching players signed out
+set local role anon;
+select public.find_players('ann')
+-- case: more than 30 searches in a minute are answered with "limited"
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.find_players('abc') from generate_series(1, 30);
+select public.find_players('abc') ->> 'limited' as limited
+-- case: FAIL nobody reads the lookup log through the API
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.find_players('abc');
+select count(*) from public.player_lookups
+-- case: the creator invites a player by nickname; the duel shows in the invited player's list, and only they can join it
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set nickname = 'Olena_K' where id = '22222222-2222-2222-2222-222222222222';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.invite_to_duel((select id from duel), 'olena_k') ->> 'ok' as invited;
+do $$
+declare
+  view jsonb := public.get_duel((select id from duel));
+begin
+  if view -> 'invited' ->> 'name' <> 'Olena_K' or (view ->> 'reserved')::boolean then
+    raise exception 'the creator should see whom they invited: %', view;
+  end if;
+end;
+$$;
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
+do $$
+declare
+  view jsonb := public.join_duel((select id from duel));
+begin
+  if view ->> 'me' is not null or not (view ->> 'reserved')::boolean or view -> 'invited' is not null and view ->> 'invited' <> 'null' then
+    raise exception 'a third player must not join or see the invited name: %', view;
+  end if;
+  if jsonb_array_length(public.my_duels() -> 'items') <> 0 then
+    raise exception 'a third player must not see the invitation';
+  end if;
+end;
+$$;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+do $$
+declare
+  listed jsonb := public.my_duels();
+begin
+  if listed -> 'items' -> 0 ->> 'status' <> 'invited' or listed -> 'items' -> 0 -> 'opponent' ->> 'name' <> 'Ann_A' or (listed ->> 'your_move')::int <> 1 then
+    raise exception 'the invited player should see the invitation: %', listed;
+  end if;
+end;
+$$;
+select public.join_duel((select id from duel)) ->> 'me' as invited_joins, public.my_duels() -> 'items' -> 0 ->> 'status' as status
+-- case: an invitation is not shown after 7 days and the invited player's own link then can't be joined
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+insert into public.duels (id, creator, invited, big_word, created_at) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'trouble', now() - interval '8 days');
+set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select jsonb_array_length(public.my_duels() -> 'items') as listed, public.join_duel('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') ->> 'me' as me
+-- case: inviting fails quietly for yourself, hidden players and unknown nicknames, with the same answer
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set nickname = 'Hidden_H', show_on_leaderboards = false where id = '22222222-2222-2222-2222-222222222222';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.invite_to_duel((select id from duel), 'Ann_A') as yourself, public.invite_to_duel((select id from duel), 'Hidden_H') as hidden,
+  public.invite_to_duel((select id from duel), 'nobody_here') as unknown
+-- case: only the creator invites, and only to a duel nobody has joined
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+update public.profiles set nickname = 'Cy_C' where id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.invite_to_duel((select id from duel), 'Cy_C') ->> 'reason' as not_the_creator;
+select public.join_duel((select id from duel));
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.invite_to_duel((select id from duel), 'Cy_C') ->> 'reason' as after_join
+-- case: the same player can't be invited to two open duels of one creator, and re-inviting another replaces the first
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+update public.profiles set nickname = 'Bo_B' where id = '22222222-2222-2222-2222-222222222222';
+update public.profiles set nickname = 'Cy_C' where id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table one on commit drop as select public.create_duel() as id;
+create temporary table two on commit drop as select public.create_duel() as id;
+select public.invite_to_duel((select id from one), 'Bo_B') ->> 'ok' as first_invite;
+select public.invite_to_duel((select id from two), 'Bo_B') ->> 'reason' as second_duel;
+select public.invite_to_duel((select id from one), 'Cy_C') ->> 'ok' as replaced;
+select public.invite_to_duel((select id from two), 'Bo_B') ->> 'ok' as free_again
+-- case: no more than 10 invitations wait for one player
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid from generate_series(1, 11) n;
+insert into auth.users (id) values ('99999999-9999-9999-9999-999999999999');
+update public.profiles set nickname = 'Target_T' where id = '99999999-9999-9999-9999-999999999999';
+insert into public.duels (creator, invited, big_word) select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, '99999999-9999-9999-9999-999999999999', 'trouble' from generate_series(1, 10) n;
+set local role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000011', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.invite_to_duel((select id from duel), 'Target_T') ->> 'reason' as eleventh
+-- case: more than 20 invitation attempts a day are refused
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select public.invite_to_duel((select id from duel), 'nobody' || n) from generate_series(1, 20) n;
+select public.invite_to_duel((select id from duel), 'nobody_else') ->> 'reason' as twenty_first
+-- case: FAIL inviting signed out
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+update public.profiles set nickname = 'Ann_A' where id = '11111111-1111-1111-1111-111111111111';
+set local role anon;
+select public.invite_to_duel('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Ann_A')
+-- case: FAIL the invited column can't be read or changed from the table
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.create_duel();
+update public.duels set invited = '11111111-1111-1111-1111-111111111111'
+-- case: when the invited player deletes their account, the duel stays as an open one
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+insert into public.duels (id, creator, invited, big_word) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'trouble');
+delete from auth.users where id = '22222222-2222-2222-2222-222222222222';
+select invited is null as open_again, (select count(*) from public.duels) as duels from public.duels

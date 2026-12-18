@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CheckedStart } from '../types/checked';
 import type { DuelView } from '../types/duel';
+import type { InviteResult, PlayerSearch } from '../types/invite';
 import { parseCheckedStart } from '../utils/checked';
 import { parseDuel } from '../utils/duel';
+import { parseInvite, parsePlayerSearch } from '../utils/invite';
 
 const call = async (client: SupabaseClient, name: string, args?: Record<string, unknown>): Promise<{ ok: boolean; data: unknown }> => {
   try {
@@ -36,3 +38,15 @@ export const startDuelTurn = async (client: SupabaseClient, id: string): Promise
 
 /** Cancels a duel the viewer made that nobody has joined; whether it worked. */
 export const cancelDuel = async (client: SupabaseClient, id: string): Promise<boolean> => (await call(client, 'cancel_duel', { p_duel: id })).ok;
+
+/** Players whose nickname starts with the text (a few, name and photo only); null when it can't be read. */
+export const searchPlayers = async (client: SupabaseClient, query: string): Promise<PlayerSearch | null> => {
+  const { ok, data } = await call(client, 'find_players', { p_query: query });
+  return ok ? parsePlayerSearch(data) : null;
+};
+
+/** Invites the player with this nickname to the viewer's open duel; null when it can't be done at all. */
+export const invitePlayer = async (client: SupabaseClient, id: string, nickname: string): Promise<InviteResult | null> => {
+  const { ok, data } = await call(client, 'invite_to_duel', { p_duel: id, p_nickname: nickname });
+  return ok ? parseInvite(data) : null;
+};

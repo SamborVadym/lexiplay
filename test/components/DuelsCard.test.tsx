@@ -56,6 +56,20 @@ describe('the "Your duels" card', () => {
     expect(within(card).getByRole('link', { name: /vs Deleted player.*Lost 1:3/ })).toBeInTheDocument();
   });
 
+  it('lists duels others invited you to, and the player you invited', async () => {
+    signIn();
+    const items = [
+      { id: 'd7', at, opponent: { name: 'Olena_K', avatar: null }, status: 'invited', outcome: null, my_turn: 'ready', mine: null, theirs: null },
+      { id: 'd8', at, opponent: null, invited: { name: 'Bo_B', avatar: null }, status: 'open', outcome: null, my_turn: 'done', mine: null, theirs: null },
+      { id: 'd9', at, opponent: null, invited: { name: null, avatar: null }, status: 'open', outcome: null, my_turn: 'ready', mine: null, theirs: null },
+    ];
+    renderWith({ ...RECORD, items });
+    const card = await screen.findByRole('region', { name: 'Your duels' });
+    expect(within(card).getByRole('link', { name: /vs Olena_K.*Olena_K invited you/ })).toHaveAttribute('href', '/word-builder/duel/d7');
+    expect(within(card).getByRole('link', { name: /Invited Bo_B.*Waiting for Bo_B to accept/ })).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: /Invited a player.*Play your turn/ })).toBeInTheDocument();
+  });
+
   it('offers a first duel with none yet, and is hidden signed out or when unreadable', async () => {
     signIn();
     const empty = renderWith({ ...RECORD, won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] });

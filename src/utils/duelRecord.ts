@@ -10,7 +10,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const count = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null);
 const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 
-const STATUSES: readonly DuelRecordItem['status'][] = ['open', 'ready', 'done', 'expired'];
+const STATUSES: readonly DuelRecordItem['status'][] = ['open', 'ready', 'done', 'expired', 'invited'];
 const OUTCOMES: readonly NonNullable<DuelRecordItem['outcome']>[] = ['won', 'lost', 'draw'];
 const TURNS: readonly NonNullable<DuelRecordItem['myTurn']>[] = ['ready', 'playing', 'done'];
 
@@ -21,11 +21,13 @@ const parseItem = (raw: unknown): DuelRecordItem | null => {
   const status = STATUSES.find((value) => value === raw['status']);
   if (!id || !at || !status) return null;
   const opponent = raw['opponent'];
+  const invited = raw['invited'];
   return {
     id,
     at,
     opponent: isRecord(opponent) ? { name: text(opponent['name']), avatar: text(opponent['avatar']), deleted: opponent['deleted'] === true } : null,
     status,
+    invited: isRecord(invited) ? { name: text(invited['name']), avatar: text(invited['avatar']), deleted: invited['deleted'] === true } : null,
     outcome: OUTCOMES.find((value) => value === raw['outcome']) ?? null,
     myTurn: TURNS.find((value) => value === raw['my_turn']) ?? null,
     mine: count(raw['mine']),
@@ -55,11 +57,22 @@ export const pageCount = (total: number, perPage: number = DUELS_PER_PAGE): numb
  */
 export const duelItemState = (item: DuelRecordItem): DuelItemState => {
   if (item.outcome) return item.outcome;
+  if (item.status === 'invited') return 'invited';
   if (item.status !== 'open' && item.status !== 'ready') return 'expired';
   if (item.myTurn === null) return 'inProgress';
   if (item.myTurn !== 'done') return item.status === 'open' ? 'playFirst' : 'yourTurn';
-  return item.status === 'open' ? 'waitingJoin' : 'waitingTurn';
+  if (item.status === 'open') return item.invited ? 'waitingInvited' : 'waitingJoin';
+  return 'waitingTurn';
 };
 
 /** Where a duel of the record opens (Word Builder's duel page). */
 export const duelRecordPath = (id: string): string => `/word-builder/duel/${id}`;
+
+/** Who a duel in the list is against: the opponent, else the player the viewer invited (null: nobody yet). */
+export const duelListPerson = (item: DuelRecordItem): DuelRecordItem['opponent'] => item.opponent ?? item.invited;
+
+/** The line naming the other side of a duel in the list. */
+export const duelAgainstKey = (item: DuelRecordItem): 'duels.against' | 'duels.invitedAgainst' | 'duels.noOpponent' => {
+  if (item.opponent) return 'duels.against';
+  return item.invited ? 'duels.invitedAgainst' : 'duels.noOpponent';
+};

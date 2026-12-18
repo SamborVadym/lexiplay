@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDuel, openDuel, startDuelTurn } from '../../../../src/games/word-builder/lib/duels';
-import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
+import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, waitingKey, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
 import type { DuelView } from '../../../../src/games/word-builder/types/duel';
 
 const START_TURN = { session: 's', big_word: 'trouble', possible: 3, minutes: 3, min_length: 3, seconds_left: 180 };
@@ -43,6 +43,8 @@ describe('duels', () => {
       theirs: { turn: 'done', score: null, words: [], longest: null },
       bigWord: null,
       winner: null,
+      invited: null,
+      reserved: false,
     });
     expect(parseDuel({ ...RAW, me: null, opponent: null, mine: null, theirs: { turn: 'x' }, winner: 'draw', big_word: 'trouble' })).toMatchObject({
       me: null,
@@ -61,6 +63,8 @@ describe('duels', () => {
     expect(duelStage(view({ status: 'done' }), true)).toBe('done');
     expect(duelStage(view({ me: null }), false)).toBe('signIn');
     expect(duelStage(view({ me: null }), true)).toBe('taken');
+    expect(duelStage(view({ me: null, reserved: true }), true)).toBe('reserved');
+    expect(duelStage(view({ me: null, reserved: true }), false)).toBe('signIn');
     expect(duelStage(view({ me: null, status: 'expired' }), false)).toBe('expired');
     expect(duelStage(view({ mine: { turn: 'playing', score: null, words: [], longest: null }, status: 'expired' }), true)).toBe('resume');
     expect(duelStage(view({ status: 'expired' }), true)).toBe('expired');
@@ -119,4 +123,12 @@ describe('duels', () => {
     expect(duelColumns(view({ me: 'creator', winner: 'me' }))[0]).toMatchObject({ person: { name: 'Ann_A' }, won: true });
   });
 
+
+  it('reads whom the creator invited, and which text waits for the other side', () => {
+    const parsed = parseDuel({ ...RAW, me: 'creator', invited: { name: 'Olena_K', avatar: null }, reserved: true });
+    expect(parsed).toMatchObject({ invited: { name: 'Olena_K', avatar: null, deleted: false }, reserved: true });
+    expect(waitingKey('waitingJoin', null)).toBe('duel.waitingJoin');
+    expect(waitingKey('waitingJoin', parsed?.invited ?? null)).toBe('duel.waitingInvited');
+    expect(waitingKey('waitingTurn', parsed?.invited ?? null)).toBe('duel.waitingTurn');
+  });
 });

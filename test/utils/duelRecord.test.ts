@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMyDuels } from '../../src/lib/duelRecord';
-import { duelItemState, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
+import { duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
-const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
+const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, invited: null, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
 const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
 
 describe('the duel record', () => {
@@ -15,8 +15,8 @@ describe('the duel record', () => {
       yourMove: 1,
       total: 3,
       items: [
-        { ...ITEM, myTurn: null },
-        { id: 'd3', at: ITEM.at, opponent: null, status: 'open', outcome: null, myTurn: 'done', mine: null, theirs: null },
+        { ...ITEM, myTurn: null, invited: null },
+        { id: 'd3', at: ITEM.at, opponent: null, invited: null, status: 'open', outcome: null, myTurn: 'done', mine: null, theirs: null },
       ],
     });
     expect(parseDuelRecord({ ...EMPTY, won: -1 })).toBeNull();
@@ -45,8 +45,21 @@ describe('the duel record', () => {
       item('new', { status: 'open', opponent: null, myTurn: 'ready' }),
       item('old', { status: 'expired' }),
       item('unknown', { status: 'ready', myTurn: null }),
+      item('invitedMe', { status: 'invited', myTurn: 'ready' }),
+      item('waitInvited', { status: 'open', opponent: null, invited: { name: 'Olena_K', avatar: null, deleted: false }, myTurn: 'done' }),
     ];
-    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'playFirst', 'expired', 'inProgress']);
+    expect(items.map(duelItemState)).toEqual(['won', 'waitingJoin', 'waitingTurn', 'yourTurn', 'playFirst', 'expired', 'inProgress', 'invited', 'waitingInvited']);
     expect([0, 1, 20, 21, 45].map((total) => pageCount(total))).toEqual([1, 1, 1, 2, 3]);
+  });
+
+  it('reads the invitation fields and names the other side of an invited duel', () => {
+    const raw = { ...ITEM, my_turn: 'ready', status: 'invited', outcome: null, invited: { name: 'Olena_K', avatar: 'u/a.webp' } };
+    const parsed = parseDuelRecord({ ...EMPTY, total: 1, items: [raw] })?.items[0];
+    expect(parsed).toMatchObject({ status: 'invited', invited: { name: 'Olena_K', avatar: 'u/a.webp', deleted: false } });
+    const mine = { ...(parsed as NonNullable<typeof parsed>), opponent: null };
+    expect(duelListPerson(mine)).toBe(mine.invited);
+    expect(duelAgainstKey(mine)).toBe('duels.invitedAgainst');
+    expect(duelAgainstKey({ ...mine, invited: null })).toBe('duels.noOpponent');
+    expect(duelAgainstKey({ ...mine, opponent: ITEM.opponent })).toBe('duels.against');
   });
 });

@@ -3,7 +3,10 @@ export type DuelRecordItem = {
   id: string;
   at: string;
   opponent: { name: string | null; avatar: string | null; deleted: boolean } | null;
-  status: 'open' | 'ready' | 'done' | 'expired';
+  /** `invited`: another player invited the viewer to a duel nobody has joined. */
+  status: 'open' | 'ready' | 'done' | 'expired' | 'invited';
+  /** Whom the viewer invited to this duel by nickname, while nobody has joined. */
+  invited: { name: string | null; avatar: string | null; deleted: boolean } | null;
   outcome: 'won' | 'lost' | 'draw' | null;
   /** Whether the viewer has played their turn yet. */
   myTurn: 'ready' | 'playing' | 'done' | null;
@@ -13,7 +16,7 @@ export type DuelRecordItem = {
 };
 
 /** What a duel in the list says: its result, or what happens next. */
-export type DuelItemState = 'won' | 'lost' | 'draw' | 'playFirst' | 'yourTurn' | 'waitingJoin' | 'waitingTurn' | 'inProgress' | 'expired';
+export type DuelItemState = 'won' | 'lost' | 'draw' | 'playFirst' | 'yourTurn' | 'waitingJoin' | 'waitingInvited' | 'invited' | 'waitingTurn' | 'inProgress' | 'expired';
 
 /** Which duels a list shows: all, the undecided ones still running, or the decided ones. */
 export type DuelFilter = 'all' | 'waiting' | 'finished';

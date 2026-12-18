@@ -10,6 +10,7 @@ export const BOARD_GAMES: Readonly<Record<BoardGame, { path: string; a: readonly
   // One board: the best streak of right answers in a row.
   'english-traps': { path: '/english-traps', a: [0], b: [0] },
   'grammar-quiz': { path: '/grammar-quiz', a: [0], b: [0] },
+  'sentence-builder': { path: '/sentence-builder', a: [0], b: [0] },
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;

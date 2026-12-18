@@ -3,11 +3,13 @@ import { join } from 'node:path';
 import { en as shellEn } from '../../src/locales/en/app';
 import { englishTraps as englishTrapsEn } from '../../src/locales/en/english-traps';
 import { grammarQuiz as grammarQuizEn } from '../../src/locales/en/grammar-quiz';
+import { sentenceBuilder as sentenceBuilderEn } from '../../src/locales/en/sentence-builder';
 import { typingSpeedTest as typingSpeedTestEn } from '../../src/locales/en/typing-speed-test';
 import { wordBuilder as wordBuilderEn } from '../../src/locales/en/word-builder';
 import { uk as shellUk } from '../../src/locales/uk/app';
 import { englishTraps as englishTrapsUk } from '../../src/locales/uk/english-traps';
 import { grammarQuiz as grammarQuizUk } from '../../src/locales/uk/grammar-quiz';
+import { sentenceBuilder as sentenceBuilderUk } from '../../src/locales/uk/sentence-builder';
 import { typingSpeedTest as typingSpeedTestUk } from '../../src/locales/uk/typing-speed-test';
 import { wordBuilder as wordBuilderUk } from '../../src/locales/uk/word-builder';
 
@@ -21,6 +23,7 @@ const CATALOGS: readonly (readonly [string, Catalog, Catalog])[] = [
   ['typing-speed-test', typingSpeedTestEn, typingSpeedTestUk],
   ['grammar-quiz', grammarQuizEn, grammarQuizUk],
   ['english-traps', englishTrapsEn, englishTrapsUk],
+  ['sentence-builder', sentenceBuilderEn, sentenceBuilderUk],
 ];
 
 const texts = (message: Message): string[] => (typeof message === 'string' ? [message] : Object.values(message));

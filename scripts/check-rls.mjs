@@ -12,7 +12,7 @@
 import { createMigratedDb } from './lib/migrated-db.mjs';
 
 /** RLS on, no policy on purpose: only SECURITY DEFINER functions or the service role touch them. */
-const SERVICE_ONLY_TABLES = new Set(['round_answers', 'grammar_seen', 'daily_words', 'platform_stats', 'nickname_holds', 'player_lookups']);
+const SERVICE_ONLY_TABLES = new Set(['round_answers', 'grammar_seen', 'daily_words', 'platform_stats', 'nickname_holds', 'player_lookups', 'sentences']);
 /** Functions signed-out visitors may call (public boards and totals, by design). */
 const ANON_FUNCTIONS = new Set([
   'leaderboard',
@@ -20,7 +20,7 @@ const ANON_FUNCTIONS = new Set([
   'platform_summary',
   // The sign-up form checks a nickname before the account exists; it answers only true or false.
   'nickname_available',
-  // Signed-out play: rounds, the daily word, shared duel links and the traps/grammar runs (a run without an account has no user_id).
+  // Signed-out play: rounds, the daily word, shared duel links and the traps/grammar/sentence runs (a run without an account has no user_id).
   'random_round',
   'daily_round',
   'get_duel',
@@ -32,6 +32,10 @@ const ANON_FUNCTIONS = new Set([
   'next_grammar_questions',
   'answer_grammar',
   'end_grammar_run',
+  'start_sentence_run',
+  'next_sentences',
+  'answer_sentence',
+  'end_sentence_run',
   // Pure date helpers: nothing to leak.
   'kyiv_today',
   'kyiv_week',

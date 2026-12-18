@@ -282,3 +282,5 @@ $$;
 
 revoke execute on function public.start_duel_turn(uuid) from public, anon;
 grant execute on function public.start_duel_turn(uuid) to authenticated;
+
+select private.record_migration('20261216160000_duels');

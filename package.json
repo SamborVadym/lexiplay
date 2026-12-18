@@ -18,7 +18,10 @@
     "deps": "depcruise src --config .dependency-cruiser.cjs --ignore-known",
     "a11y": "node scripts/a11y.mjs",
     "lighthouse": "lhci autorun --config=lighthouserc.cjs",
-    "check:rls": "node scripts/check-rls.mjs"
+    "check:rls": "node scripts/check-rls.mjs",
+    "migrations:sync": "node scripts/migrations.mjs sync",
+    "migrations:check": "node scripts/migrations.mjs check",
+    "migrations:combine": "node scripts/migrations.mjs combine"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

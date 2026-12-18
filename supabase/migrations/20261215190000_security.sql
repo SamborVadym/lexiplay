@@ -61,3 +61,5 @@ create index word_builder_rounds_daily_board on public.word_builder_rounds (dail
   where daily_date is not null and not deferred;
 create index typing_tests_board on public.typing_tests (duration_s, variant, stop_on_error, wpm desc, played_at)
   where not deferred;
+
+select private.record_migration('20261215190000_security');

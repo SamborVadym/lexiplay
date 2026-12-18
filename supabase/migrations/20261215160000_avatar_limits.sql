@@ -27,3 +27,5 @@ create policy "Avatars: owner uploads into own folder" on storage.objects
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.avatar_file_count((select auth.uid())) < 3
   );
+
+select private.record_migration('20261215160000_avatar_limits');

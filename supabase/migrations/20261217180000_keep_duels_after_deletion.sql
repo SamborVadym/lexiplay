@@ -351,3 +351,5 @@ begin
   );
 end;
 $$;
+
+select private.record_migration('20261217180000_keep_duels_after_deletion');

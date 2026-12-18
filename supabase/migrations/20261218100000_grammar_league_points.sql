@@ -33,3 +33,5 @@ as $$
 $$;
 
 revoke execute on function public.league_points(uuid, date) from public, anon, authenticated;
+
+select private.record_migration('20261218100000_grammar_league_points');

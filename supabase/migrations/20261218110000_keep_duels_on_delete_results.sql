@@ -25,3 +25,5 @@ begin
   delete from public.typing_tests where user_id = me;
 end;
 $$;
+
+select private.record_migration('20261218110000_keep_duels_on_delete_results');

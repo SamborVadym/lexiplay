@@ -11,3 +11,5 @@ alter table public.words
   );
 
 comment on column public.words.definitions is 'Up to two {partOfSpeech, text} entries; null when the word has none.';
+
+select private.record_migration('20261215200000_word_definitions');

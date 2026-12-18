@@ -117,3 +117,5 @@ $$;
 
 grant execute on function public.random_round(text[]) to anon, authenticated;
 grant execute on function public.daily_round(date, text[]) to anon, authenticated;
+
+select private.record_migration('20261215180000_words');

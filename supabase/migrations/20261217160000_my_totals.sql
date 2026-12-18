@@ -30,3 +30,5 @@ $$;
 
 revoke execute on function public.my_totals() from public, anon;
 grant execute on function public.my_totals() to authenticated;
+
+select private.record_migration('20261217160000_my_totals');

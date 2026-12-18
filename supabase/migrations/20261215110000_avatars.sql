@@ -37,3 +37,5 @@ alter table public.profiles
   );
 
 grant update (avatar_path) on public.profiles to authenticated;
+
+select private.record_migration('20261215110000_avatars');

@@ -278,3 +278,5 @@ begin
   delete from public.typing_runs where user_id = me;
 end;
 $$;
+
+select private.record_migration('20261218130000_typing_runs');

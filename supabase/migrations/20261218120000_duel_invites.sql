@@ -272,3 +272,5 @@ begin
   );
 end;
 $$;
+
+select private.record_migration('20261218120000_duel_invites');

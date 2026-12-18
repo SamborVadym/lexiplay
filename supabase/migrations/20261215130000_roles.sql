@@ -29,3 +29,5 @@ begin
   return new;
 end;
 $$;
+
+select private.record_migration('20261215130000_roles');

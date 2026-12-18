@@ -188,3 +188,54 @@ set local role authenticated; select set_config('request.jwt.claim.sub','1111111
 create temporary table duel on commit drop as select public.create_duel() as id;
 select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
 select public.cancel_duel((select id from duel))
+-- case: a duel stays for the other player when one player deletes their account, who is then a deleted player
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true), ('rot', true, false), ('tub', true, false), ('blue', true, false);
+select public.rebuild_round_answers();
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+create temporary table turn on commit drop as select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid as id;
+select public.submit_word((select id from turn), 'rot');
+select public.finish_session((select id from turn));
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+truncate turn;
+insert into turn select (public.start_duel_turn((select id from duel)) ->> 'session')::uuid;
+select public.submit_word((select id from turn), 'blue');
+select public.submit_word((select id from turn), 'tub');
+select public.finish_session((select id from turn));
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.delete_my_account();
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+create temporary table seen on commit drop as select public.get_duel((select id from duel)) as view, public.my_duels() as list, public.my_duel_record() as record;
+select view ->> 'status' as status, view ->> 'winner' as winner, view -> 'creator' as creator, view -> 'theirs' -> 'words' as their_words,
+  list -> 'items' -> 0 -> 'opponent' as listed_as, list ->> 'won' as won, record -> 'recent' -> 0 -> 'opponent' as recorded_as from seen
+-- case: a duel nobody else can see goes with its last player: one nobody joined, or one whose other player left earlier
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.create_duel();
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+create temporary table joined on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
+select public.join_duel((select id from joined));
+select public.finish_session((public.start_duel_turn((select id from joined)) ->> 'session')::uuid);
+reset role;
+create temporary table counts (step text, duels bigint, turns bigint) on commit drop;
+delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
+insert into counts select 'unjoined duel gone', count(*), count(*) from public.duels;
+delete from auth.users where id = '22222222-2222-2222-2222-222222222222';
+insert into counts select 'second player played', count(*), (select count(*) from public.challenge_sessions) from public.duels;
+delete from auth.users where id = '33333333-3333-3333-3333-333333333333';
+insert into counts select 'nobody left', count(*), (select count(*) from public.challenge_sessions) from public.duels;
+select * from counts
+-- case: a duel whose player left can't be joined by someone else
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222'), ('33333333-3333-3333-3333-333333333333');
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+select public.join_duel((select id from duel));
+select public.delete_my_account();
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333', true);
+select v ->> 'me' as me, v ->> 'status' as status, v -> 'opponent' as opponent from public.join_duel((select id from duel)) v

@@ -1,5 +1,5 @@
-/** A duel player's public face: the name they show (null: none) and their photo. */
-export type DuelPerson = { name: string | null; avatar: string | null };
+/** A duel player's public face: the name they show (null: none) and their photo. `deleted`: they deleted their account. */
+export type DuelPerson = { name: string | null; avatar: string | null; deleted: boolean };
 
 /** One side's turn: not played, being played, or played (then with its score and words, once both have played). */
 export type DuelSide = {

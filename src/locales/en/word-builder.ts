@@ -127,6 +127,7 @@ export const wordBuilder = {
   'duel.loading': 'Loading the duel…',
   'duel.missing': 'This duel doesn’t exist. Check the link.',
   'duel.failed': 'Could not load the duel. Try again later.',
+  'duel.deletedPlayer': 'Deleted player',
   'duel.friend': 'A friend',
   'duel.youChallenge': 'Your duel',
   'duel.challengesYou': '{name} challenges you!',

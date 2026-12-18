@@ -24,7 +24,7 @@ const parseItem = (raw: unknown): DuelRecordItem | null => {
   return {
     id,
     at,
-    opponent: isRecord(opponent) ? { name: text(opponent['name']), avatar: text(opponent['avatar']) } : null,
+    opponent: isRecord(opponent) ? { name: text(opponent['name']), avatar: text(opponent['avatar']), deleted: opponent['deleted'] === true } : null,
     status,
     outcome: OUTCOMES.find((value) => value === raw['outcome']) ?? null,
     myTurn: TURNS.find((value) => value === raw['my_turn']) ?? null,

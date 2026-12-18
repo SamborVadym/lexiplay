@@ -21,9 +21,11 @@ const COLOUR: Readonly<Record<DuelItemState, string>> = {
 /** Duels, each with the other player, its result or what happens next, and a link to its page. */
 export const DuelList = ({ items, avatarOf }: Props) => {
   const { t } = useI18n();
+  const opponentName = (item: DuelRecordItem): string =>
+    item.opponent?.deleted ? t('duels.deletedPlayer') : (item.opponent?.name ?? t('duels.friend'));
   const label = (item: DuelRecordItem): string => {
     const state = duelItemState(item);
-    const name = item.opponent?.name ?? t('duels.friend');
+    const name = opponentName(item);
     if (state === 'won' || state === 'lost' || state === 'draw') return t(`duels.${state}Score`, { mine: item.mine ?? 0, theirs: item.theirs ?? 0 });
     return t(`duels.${state}`, { name });
   };
@@ -34,7 +36,7 @@ export const DuelList = ({ items, avatarOf }: Props) => {
           <Link to={duelRecordPath(item.id)} className="flex items-center gap-3 rounded-2xl bg-slate-900 p-3 hover:bg-slate-700">
             <Avatar url={avatarOf(item.opponent?.avatar ?? null)} name={item.opponent?.name ?? ''} className="h-8 w-8 text-xs" />
             <span className="flex-1 text-slate-200">
-              {item.opponent ? t('duels.against', { name: item.opponent.name ?? t('duels.friend') }) : t('duels.noOpponent')}
+              {item.opponent ? t('duels.against', { name: opponentName(item) }) : t('duels.noOpponent')}
             </span>
             <span className={`text-right font-bold ${COLOUR[duelItemState(item)]}`}>{label(item)}</span>
           </Link>

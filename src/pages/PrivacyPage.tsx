@@ -9,7 +9,7 @@ const SECTIONS: ReadonlyArray<{ title: MessageKey; text: MessageKey }> = [
   { title: 'privacy.guest.title', text: 'privacy.guest.text' },
 ];
 
-/** What Lexiplay keeps about players, in plain words. */
+/** What Sokeeable keeps about players, in plain words. */
 export const PrivacyPage = () => {
   const { t } = useI18n();
   return (

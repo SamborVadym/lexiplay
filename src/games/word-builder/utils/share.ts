@@ -3,11 +3,11 @@ import { defaultTranslate } from './i18n';
 import type { ChallengeOutcome, ChallengePlace } from '../types/checked';
 import type { ShareContent, ShareLink, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
 
-export const SHARE_URL = 'https://samborvadym.github.io/lexiplay/word-builder';
+export const SHARE_URL = 'https://samborvadym.github.io/sokeeable/word-builder';
 export const SHARE_TITLE = 'Word Builder';
 
 /** The address as shown in a picture, where it can't be tapped: without "https://". */
-export const SHARE_URL_DISPLAY = 'samborvadym.github.io/lexiplay/word-builder';
+export const SHARE_URL_DISPLAY = 'samborvadym.github.io/sokeeable/word-builder';
 
 /**
  * The lines of a shared result, in order: title, word, the daily streak (only for the daily word), the score and the

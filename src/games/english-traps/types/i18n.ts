@@ -2,7 +2,7 @@ import type { englishTraps as en } from '../../../locales/en/english-traps';
 
 import type { Language, MessageParams } from '../../../types/i18n';
 
-/** The interface language is Lexiplay's. */
+/** The interface language is Sokeeable's. */
 export type { Language };
 
 export type Translate = (key: MessageKey, params?: MessageParams) => string;

@@ -25,7 +25,7 @@ describe('accounts', () => {
     renderApp({ client: fake.client });
     await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Вхід у Lexiplay' });
+    const dialog = await screen.findByRole('dialog', { name: 'Вхід у Sokeeable' });
     expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Продовжити з Google' })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Email'), ' olena@example.com ');
@@ -55,7 +55,7 @@ describe('accounts', () => {
     await userEvent.selectOptions(level, 'advanced');
     await waitFor(() => expect(fake.updates).toEqual([{ english_level: 'advanced' }]));
     expect(await screen.findByText('Збережено в акаунті.')).toBeInTheDocument();
-    expect(JSON.parse(sessionStorage.getItem('lexiplay:settings') ?? '{}')).toMatchObject({ level: 'advanced' });
+    expect(JSON.parse(sessionStorage.getItem('sokeeable:settings') ?? '{}')).toMatchObject({ level: 'advanced' });
 
     await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
     expect(fake.auth.signOut).toHaveBeenCalled();
@@ -182,7 +182,7 @@ describe('accounts', () => {
     expect(screen.queryByText('Надіслали ще раз. Перевір пошту.')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Назад до входу' }));
-    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Вхід у Sokeeable' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('');
     expect(screen.getByLabelText('Пароль')).toHaveValue('');
   });
@@ -211,7 +211,7 @@ describe('accounts', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'c@d.e');
     await userEvent.click(screen.getByRole('button', { name: 'Закрити' }));
     await userEvent.click(screen.getByRole('button', { name: 'Увійти' }));
-    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Вхід у Sokeeable' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('');
   });
 
@@ -242,7 +242,7 @@ describe('accounts', () => {
     fireEvent.submit(screen.getByLabelText('Email').closest('form') as HTMLFormElement);
     await userEvent.click(await screen.findByRole('button', { name: 'Надіслати лист ще раз' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так');
-    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Вхід у Sokeeable' })).toBeInTheDocument();
   });
 
   it('says the email is confirmed once the link has signed the visitor in', async () => {
@@ -265,7 +265,7 @@ describe('accounts', () => {
     const { unmount } = renderApp({ client: fake.client, landing: 'linkExpired' });
     expect(await screen.findByRole('dialog', { name: 'Термін дії посилання минув' })).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Увійти' }).at(-1) as HTMLElement);
-    expect(screen.getByRole('dialog', { name: 'Вхід у Lexiplay' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Вхід у Sokeeable' })).toBeInTheDocument();
     unmount();
 
     renderApp({ client: fake.client, landing: 'linkFailed' });

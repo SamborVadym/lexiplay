@@ -1,6 +1,6 @@
 # Word Builder module
 
-Word Builder: a solo word game. A random big word (7-9 letters) appears, and the player has 3 minutes to build as many smaller words from its letters as they can. The results screen shows how many valid words they found. It is a module of Lexiplay (`src/games/word-builder`, route `/word-builder`), moved in from the standalone Word Builder repo (copied from its branch `feat/ukrainian-ui`, the tip of PRs 46-48; those were stacked and not on its `main` yet). Multiplayer is planned later, so keep game rules in pure code.
+Word Builder: a solo word game. A random big word (7-9 letters) appears, and the player has 3 minutes to build as many smaller words from its letters as they can. The results screen shows how many valid words they found. It is a module of Sokeeable (`src/games/word-builder`, route `/word-builder`), moved in from the standalone Word Builder repo (copied from its branch `feat/ukrainian-ui`, the tip of PRs 46-48; those were stacked and not on its `main` yet). Multiplayer is planned later, so keep game rules in pure code.
 
 This file holds only what you can't learn from the code. The repo-wide conventions are in the root `CLAUDE.md`. Don't add a map of the folders or a list of commands: read the code, `package.json` and `.github/workflows/` instead. If a rule can be checked by oxlint, TypeScript, Jest or CI, put it there and not here.
 
@@ -9,7 +9,7 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - Stack: Vite, React, TypeScript strict, Tailwind 4, oxlint, npm. Every function is an arrow function, components included.
 - Components only render. State, effects and event handlers go into a custom hook in `src/hooks/`; pure logic goes into `src/utils/` and gets unit tests.
 - Tests use Jest (with `@swc/jest`), not Vitest. They live in the top-level `test/` folder, mirroring `src/`, never next to the code. Coverage must stay at 95% or more.
-- Browser storage: `sessionStorage` only (Lexiplay rule; oxlint blocks `localStorage`). In the standalone game settings, best scores, stats and the daily streak were in `localStorage`; here they are in `sessionStorage`, so they are gone when the tab closes and the daily streak can't build up until storage moves to the profile/Supabase. Keys stay namespaced `word-builder:*`.
+- Browser storage: `sessionStorage` only (Sokeeable rule; oxlint blocks `localStorage`). In the standalone game settings, best scores, stats and the daily streak were in `localStorage`; here they are in `sessionStorage`, so they are gone when the tab closes and the daily streak can't build up until storage moves to the profile/Supabase. Keys stay namespaced `word-builder:*`.
 - Don't add a dependency without saying why. Never commit secrets.
 
 ## Product decisions
@@ -43,18 +43,18 @@ This file holds only what you can't learn from the code. The repo-wide conventio
 - Before saying a task is done, run the same checks as `.github/workflows/ci.yml` and report failures as they are.
 - Shared types live in `src/types/` (game, settings, scores, stats, daily, feedback, definitions, network, dictionary, letters) and are imported from there; don't declare a shared type inline in a util or hook. Only single-use types (a component's `Props`, a hook's `Options`/`Args`) stay next to their code. Before adding a type, check `src/types/` for one that already fits (for example `FetchDeps` is shared by both online lookups).
 
-## In Lexiplay
+## In Sokeeable
 
-- The theme and the interface language are Lexiplay's (`useI18n` in `src/hooks`); the game's own `useI18n` takes the language from there and translates with the game's catalogs in `src/locales/{en,uk}/word-builder.ts` (the keys are `MessageKey` of the English file; `test/locales/locales.test.ts` checks the Ukrainian one against it, including plural forms). The game's Settings screen has no theme or language, only round length, minimum word length, English level, animations and sound. The Animations switch sets `data-animations` on the game's root `<div>`, which the button CSS in `src/index.css` reads.
-- The English level is Lexiplay's too (`useAppStore`, the profile's level when signed in): the game's settings select shows and changes that one level, so every game and the profile agree. The `level` still stored in `word-builder:settings` is ignored.
-- No service worker / PWA here (it needs one scope for the whole app; do it at Lexiplay level later).
+- The theme and the interface language are Sokeeable's (`useI18n` in `src/hooks`); the game's own `useI18n` takes the language from there and translates with the game's catalogs in `src/locales/{en,uk}/word-builder.ts` (the keys are `MessageKey` of the English file; `test/locales/locales.test.ts` checks the Ukrainian one against it, including plural forms). The game's Settings screen has no theme or language, only round length, minimum word length, English level, animations and sound. The Animations switch sets `data-animations` on the game's root `<div>`, which the button CSS in `src/index.css` reads.
+- The English level is Sokeeable's too (`useAppStore`, the profile's level when signed in): the game's settings select shows and changes that one level, so every game and the profile agree. The `level` still stored in `word-builder:settings` is ignored.
+- No service worker / PWA here (it needs one scope for the whole app; do it at Sokeeable level later).
 - The game page is loaded on demand (`lazy` in `src/data/games.ts`), so its dictionary and translations are separate chunks that load only when `/word-builder` opens.
-- The share text and card link to `https://samborvadym.github.io/lexiplay/word-builder` (works once the repo is public and Pages is on).
+- The share text and card link to `https://samborvadym.github.io/sokeeable/word-builder` (works once the repo is public and Pages is on).
 - `npm run build:words` (script in `scripts/word-builder/`) regenerates the data files in `src/games/word-builder/data/`.
 
 ## Results in the account
 
-- Every counted round (not leaving at once with 0 words) is stored through `useRecordRound` → Lexiplay's `useRecordResult`: signed in it goes to `word_builder_rounds`, signed out it waits in the tab and joins the account on sign-in (as a "sent later" round: in your stats, never on leaderboards).
+- Every counted round (not leaving at once with 0 words) is stored through `useRecordRound` → Sokeeable's `useRecordResult`: signed in it goes to `word_builder_rounds`, signed out it waits in the tab and joins the account on sign-in (as a "sent later" round: in your stats, never on leaderboards).
 - Signed in, stats, best scores and the daily streak are worked out from the account's rounds (`useAppStore().rounds`, `src/utils/accountStats.ts`), so they follow the player to every device; signed out, the tab's `word-builder:*` keys are used as before. The tab copies are still written either way.
 - Saved words, signed in, are the account's `saved_words`: the tab's words are added on sign-in and every save or remove is written to it.
 - The database refuses a live round that arrives sooner than its length after the previous one, so a round ended early is kept in the tab and sent later.

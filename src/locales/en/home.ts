@@ -3,7 +3,7 @@ export const home = {
   'hero.badge': 'Games and tools for learning English',
   'hero.title': 'Learn English by playing',
   'hero.text':
-    'Lexiplay is a developing platform for people who want to learn words and English in a playful, game-like way. Pick a game, play for a few minutes a day, and watch your vocabulary grow.',
+    'Sokeeable is a developing platform for people who want to learn words and English in a playful, game-like way. Pick a game, play for a few minutes a day, and watch your vocabulary grow.',
   'hero.point1': 'Short rounds, a few minutes each',
   'hero.point2': 'New games added regularly',
   'hero.point3': 'Works on your phone and your computer',
@@ -26,7 +26,7 @@ export const home = {
   'game.english-traps.title': 'English Traps',
   'game.english-traps.description':
     'False friends, word-for-word translations and other traps of English. Ten quick questions, each with a short explanation.',
-  'homeStats.title': 'Lexiplay in numbers',
+  'homeStats.title': 'Sokeeable in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',
   'daily.goal': 'Games played today: {done} of {goal}',

@@ -1,5 +1,7 @@
+import { STORAGE_PREFIX } from './storageKeys';
+
 /** Where the time of the last automatic reload is kept, so a missing file can't reload the page over and over. */
-export const RELOAD_KEY = 'lexiplay:reloaded-at';
+export const RELOAD_KEY = `${STORAGE_PREFIX}reloaded-at`;
 
 /** A second automatic reload within this time is not tried; the visitor sees the message instead. */
 export const RELOAD_WINDOW_MS = 30_000;

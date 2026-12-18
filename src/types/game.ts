@@ -6,7 +6,7 @@ export type Accent = 'amber' | 'emerald' | 'violet' | 'rose';
 /** One game on the home page. Its texts are `game.<id>.title` and `game.<id>.description` in the locale files. */
 export type Game = {
   id: string;
-  /** The game's route inside Lexiplay. */
+  /** The game's route inside Sokeeable. */
   path: string;
   /** Loads the game's code (`src/games/<id>/index.ts` has the game as its default export). Cards call it early, on hover or focus. */
   load: () => Promise<{ default: ComponentType }>;

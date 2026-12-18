@@ -39,7 +39,7 @@
       "error",
       {
         "name": "localStorage",
-        "message": "Lexiplay keeps browser data in sessionStorage only."
+        "message": "Sokeeable keeps browser data in sessionStorage only."
       }
     ],
     "no-restricted-properties": [
@@ -47,12 +47,12 @@
       {
         "object": "window",
         "property": "localStorage",
-        "message": "Lexiplay keeps browser data in sessionStorage only."
+        "message": "Sokeeable keeps browser data in sessionStorage only."
       },
       {
         "object": "globalThis",
         "property": "localStorage",
-        "message": "Lexiplay keeps browser data in sessionStorage only."
+        "message": "Sokeeable keeps browser data in sessionStorage only."
       }
     ],
     "react/no-array-index-key": "error",

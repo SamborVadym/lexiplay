@@ -9,8 +9,14 @@ describe('settings', () => {
 
   it('saves and loads from sessionStorage', () => {
     saveSettings({ theme: 'light', language: 'en', level: 'intermediate', dailyGoal: 3 });
-    expect(sessionStorage.getItem('lexiplay:settings')).toContain('light');
+    expect(sessionStorage.getItem('sokeeable:settings')).toContain('light');
     expect(loadSettings()).toEqual({ theme: 'light', language: 'en', level: 'intermediate', dailyGoal: 3 });
+  });
+
+  it('keeps settings saved in this tab under the old name (Lexiplay)', () => {
+    sessionStorage.setItem('lexiplay:settings', JSON.stringify({ theme: 'light', language: 'en' }));
+    expect(loadSettings()).toMatchObject({ theme: 'light', language: 'en' });
+    expect(sessionStorage.getItem('lexiplay:settings')).toBeNull();
   });
 
   it('never uses localStorage', () => {
@@ -19,7 +25,7 @@ describe('settings', () => {
   });
 
   it('survives broken or blocked storage', () => {
-    sessionStorage.setItem('lexiplay:settings', '{not json');
+    sessionStorage.setItem('sokeeable:settings', '{not json');
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
     const blocked = { setItem: () => { throw new Error('full'); } } as unknown as Storage;
     expect(() => saveSettings(DEFAULT_SETTINGS, blocked)).not.toThrow();

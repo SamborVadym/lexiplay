@@ -2,10 +2,10 @@ import { isLoadError, pageErrorKind, RELOAD_KEY, RELOAD_WINDOW_MS, shouldReload 
 
 describe('isLoadError', () => {
   it.each([
-    'Failed to fetch dynamically imported module: https://x/lexiplay/assets/word-builder-abc.js',
+    'Failed to fetch dynamically imported module: https://x/sokeeable/assets/word-builder-abc.js',
     'error loading dynamically imported module: https://x/a.js',
     'Importing a module script failed.',
-    'Unable to preload CSS for /lexiplay/assets/a.css',
+    'Unable to preload CSS for /sokeeable/assets/a.css',
   ])('knows a file that could not be downloaded: %s', (message) => {
     expect(isLoadError(new Error(message))).toBe(true);
   });

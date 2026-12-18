@@ -9,7 +9,7 @@ import { useApp } from './hooks/useApp';
 import { CollectionContext } from './hooks/useCollection';
 import { SavedWordsContext } from './hooks/useSavedWords';
 
-/** Word Builder as a Lexiplay module: the theme and the interface language come from Lexiplay. */
+/** Word Builder as a Sokeeable module: the theme and the interface language come from Sokeeable. */
 export const WordBuilder = () => {
   const app = useApp();
   const { dictionary, settings } = app;

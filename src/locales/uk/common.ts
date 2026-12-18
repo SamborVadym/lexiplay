@@ -2,7 +2,7 @@ import type { common as english } from '../en/common';
 
 /** Header, footer, dialogs, level names, the not-found page and the message shown when a page fails. (Ukrainian) */
 export const common = {
-  'header.home': 'Lexiplay, головна',
+  'header.home': 'Sokeeable, головна',
   'header.themeToLight': 'Увімкнути світлу тему',
   'header.themeToDark': 'Увімкнути темну тему',
   'header.language': 'Мова',
@@ -10,7 +10,7 @@ export const common = {
   'notFound.text': 'Такої сторінки немає. Обери гру на головній.',
   'notFound.home': 'На головну',
   'pageError.loadTitle': 'Сторінка не завантажилася',
-  'pageError.loadText': 'Мабуть, Lexiplay щойно оновився. Перезавантаж сторінку, щоб отримати нову версію.',
+  'pageError.loadText': 'Мабуть, Sokeeable щойно оновився. Перезавантаж сторінку, щоб отримати нову версію.',
   'pageError.crashTitle': 'Щось пішло не так',
   'pageError.crashText': 'Ця сторінка перестала працювати. Перезавантаж її і спробуй ще раз.',
   'pageError.reload': 'Перезавантажити сторінку',
@@ -21,5 +21,5 @@ export const common = {
   'level.intermediate': 'Середній (B1)',
   'level.upper-intermediate': 'Вище середнього (B2)',
   'level.advanced': 'Просунутий (C1–C2)',
-  'footer.text': 'Lexiplay: практикуй англійську із задоволенням.',
+  'footer.text': 'Sokeeable: практикуй англійську із задоволенням.',
 } as const satisfies Record<keyof typeof english, string>;

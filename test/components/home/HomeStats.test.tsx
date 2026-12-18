@@ -41,7 +41,7 @@ beforeEach(() => useAppStore.getState().adoptSettings({ language: 'en' }));
 describe('statistics on the home page', () => {
   it('shows the platform’s numbers to everyone, with a link to Statistics', async () => {
     renderApp('/');
-    const block = await screen.findByRole('region', { name: 'Lexiplay in numbers' });
+    const block = await screen.findByRole('region', { name: 'Sokeeable in numbers' });
     expect(within(block).getByText('Players')).toBeInTheDocument();
     expect(within(block).getByText('1,234')).toBeInTheDocument();
     expect(within(block).queryByText(/Days in a row/)).not.toBeInTheDocument();
@@ -60,7 +60,7 @@ describe('statistics on the home page', () => {
   it('shows nothing when there are no numbers', async () => {
     renderApp('/', { summary: null });
     expect(await screen.findByRole('heading', { name: 'Games' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Lexiplay in numbers' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Sokeeable in numbers' })).not.toBeInTheDocument();
   });
 });
 

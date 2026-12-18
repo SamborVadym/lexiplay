@@ -1,4 +1,4 @@
-# Lexiplay
+# Sokeeable
 
 Fun games and learning tools for practicing English.
 

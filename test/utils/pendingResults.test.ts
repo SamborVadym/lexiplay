@@ -12,6 +12,12 @@ describe('pending results', () => {
     removePending(['a']);
     expect(readPending()).toEqual([{ kind: 'typing-test', result: TEST }]);
     removePending(['t-1']);
+    expect(sessionStorage.getItem('sokeeable:unsent-results')).toBeNull();
+  });
+
+  it('keeps results that waited in this tab under the old name (Lexiplay)', () => {
+    sessionStorage.setItem('lexiplay:unsent-results', JSON.stringify([round('old')]));
+    expect(readPending().map(({ result }) => result.clientId)).toEqual(['old']);
     expect(sessionStorage.getItem('lexiplay:unsent-results')).toBeNull();
   });
 
@@ -23,11 +29,11 @@ describe('pending results', () => {
   });
 
   it('ignores broken or foreign values, and blocked storage', () => {
-    sessionStorage.setItem('lexiplay:unsent-results', '{oops');
+    sessionStorage.setItem('sokeeable:unsent-results', '{oops');
     expect(readPending()).toEqual([]);
-    sessionStorage.setItem('lexiplay:unsent-results', JSON.stringify([{ kind: 'chess', result: {} }, 3, { kind: 'typing-test', result: null }]));
+    sessionStorage.setItem('sokeeable:unsent-results', JSON.stringify([{ kind: 'chess', result: {} }, 3, { kind: 'typing-test', result: null }]));
     expect(readPending()).toEqual([]);
-    sessionStorage.setItem('lexiplay:unsent-results', JSON.stringify({}));
+    sessionStorage.setItem('sokeeable:unsent-results', JSON.stringify({}));
     expect(readPending()).toEqual([]);
 
     const blocked = { getItem: () => '[]', setItem: () => { throw new Error('full'); }, removeItem: () => undefined } as unknown as Storage;

@@ -5,7 +5,7 @@ import { usePreference } from '../../../hooks/usePreference';
 import { useSessionState } from './useSessionState';
 import type { TextSize } from '../types/appearance';
 
-/** The text size (the theme is Lexiplay's). */
+/** The text size (the theme is Sokeeable's). */
 export const useAppearance = () => {
   const [appearance, setAppearance] = useSessionState(
     APPEARANCE_KEY,

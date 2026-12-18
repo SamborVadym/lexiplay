@@ -9,13 +9,13 @@ const wrap = (language: Language) => ({ children }: { children: ReactNode }) => 
 );
 
 describe('useI18n', () => {
-  it('is English where Lexiplay provides no language', () => {
+  it('is English where Sokeeable provides no language', () => {
     const { result } = renderHook(() => useI18n());
     expect(result.current.language).toBe('en');
     expect(result.current.t('start.start')).toBe('Start');
   });
 
-  it("translates into Lexiplay's interface language", () => {
+  it("translates into Sokeeable's interface language", () => {
     const { result } = renderHook(() => useI18n(), { wrapper: wrap('uk') });
     expect(result.current.t('start.start')).toBe('Старт');
     expect(result.current.t('unit.days', { count: 3 })).toBe('дні');

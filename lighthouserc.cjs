@@ -2,9 +2,9 @@
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: 'node node_modules/vite/bin/vite.js preview --base /lexiplay/ --port 4174 --strictPort',
+      startServerCommand: 'node node_modules/vite/bin/vite.js preview --base /sokeeable/ --port 4174 --strictPort',
       startServerReadyPattern: 'Local',
-      url: ['http://localhost:4174/lexiplay/', 'http://localhost:4174/lexiplay/word-builder', 'http://localhost:4174/lexiplay/stats'],
+      url: ['http://localhost:4174/sokeeable/', 'http://localhost:4174/sokeeable/word-builder', 'http://localhost:4174/sokeeable/stats'],
       numberOfRuns: 1,
       settings: { chromeFlags: '--no-sandbox --headless=new --no-proxy-server' },
     },

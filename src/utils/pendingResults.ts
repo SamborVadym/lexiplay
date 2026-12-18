@@ -1,6 +1,9 @@
 import type { PendingResult } from '../types/results';
+import { storageKey } from './storageKeys';
 
-const KEY = 'lexiplay:unsent-results';
+/** Results waiting to reach the account (`sokeeable:unsent-results`). */
+const NAME = 'unsent-results';
+
 /** The database takes at most 50 sent-later results a day; older ones beyond that are dropped first. */
 export const PENDING_LIMIT = 50;
 
@@ -18,7 +21,7 @@ const isPending = (value: unknown): value is PendingResult => {
 /** Results waiting to reach the account, oldest first. Kept in sessionStorage, like everything in the browser. */
 export const readPending = (storage: Storage = sessionStorage): PendingResult[] => {
   try {
-    const value: unknown = JSON.parse(storage.getItem(KEY) ?? '[]');
+    const value: unknown = JSON.parse(storage.getItem(storageKey(NAME, storage)) ?? '[]');
     return Array.isArray(value) ? value.filter(isPending) : [];
   } catch {
     return [];
@@ -27,8 +30,8 @@ export const readPending = (storage: Storage = sessionStorage): PendingResult[] 
 
 const write = (pending: readonly PendingResult[], storage: Storage): void => {
   try {
-    if (pending.length === 0) storage.removeItem(KEY);
-    else storage.setItem(KEY, JSON.stringify(pending));
+    if (pending.length === 0) storage.removeItem(storageKey(NAME, storage));
+    else storage.setItem(storageKey(NAME, storage), JSON.stringify(pending));
   } catch {
     // Storage blocked or full: the result just can't wait for later.
   }

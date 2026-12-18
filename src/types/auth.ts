@@ -1,7 +1,10 @@
 import type { MessageKey } from './i18n';
 
-/** `loading` until Supabase has said whether a session exists. */
-export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
+/**
+ * `loading` until Supabase has said whether a session exists. `guest`: a Supabase anonymous user who opened a duel link
+ * (they can only play duels; everywhere else the app treats them as signed out).
+ */
+export type AuthStatus = 'loading' | 'signedOut' | 'signedIn' | 'guest';
 
 export type Account = { id: string; email: string };
 

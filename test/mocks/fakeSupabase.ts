@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-type User = { id: string; email?: string };
+type User = { id: string; email?: string; is_anonymous?: boolean };
 type Session = { user: User } | null;
 type Listener = (event: string, session: Session) => void;
 type Result = { data?: unknown; error: { code?: string; message: string } | null };
@@ -41,6 +41,10 @@ export const fakeSupabase = ({
     updateUser: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     resend: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     signInWithOAuth: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
+    signInAnonymously: jest.fn(async (): Promise<Result> => {
+      emit('SIGNED_IN', { user: { id: 'guest-1', is_anonymous: true } });
+      return { data: {}, error: null };
+    }),
     signOut: jest.fn(async (): Promise<Result> => {
       emit('SIGNED_OUT', null);
       return { error: null };

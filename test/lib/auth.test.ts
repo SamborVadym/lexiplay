@@ -2,10 +2,12 @@ import type { User } from '@supabase/supabase-js';
 import {
   authErrorKey,
   resendConfirmation,
+  signInAsGuest,
   signInWithGoogle,
   signInWithPassword,
   signOut,
   signUpWithPassword,
+  statusOf,
   toAccount,
 } from '../../src/lib/auth';
 import { fakeSupabase } from '../mocks/fakeSupabase';
@@ -24,6 +26,23 @@ describe('auth', () => {
     expect(toAccount(null)).toBeNull();
     expect(toAccount({ id: '1', email: 'a@b.c' } as User)).toEqual({ id: '1', email: 'a@b.c' });
     expect(toAccount({ id: '2' } as User)).toEqual({ id: '2', email: '' });
+  });
+
+  it('tells members, guests and nobody apart', () => {
+    expect(statusOf(null)).toBe('signedOut');
+    expect(statusOf({ id: '1', is_anonymous: true } as User)).toBe('guest');
+    expect(statusOf({ id: '1' } as User)).toBe('signedIn');
+  });
+
+  it('starts a guest session, and says when guests are switched off', async () => {
+    const { client, auth } = fakeSupabase();
+    expect(await signInAsGuest(client)).toBe('ok');
+    auth.signInAnonymously.mockResolvedValueOnce({ error: { code: 'anonymous_provider_disabled', message: 'off' } });
+    expect(await signInAsGuest(client)).toBe('off');
+    auth.signInAnonymously.mockResolvedValueOnce({ error: { code: 'over_request_rate_limit', message: 'slow' } });
+    expect(await signInAsGuest(client)).toBe('failed');
+    auth.signInAnonymously.mockImplementationOnce(boom);
+    expect(await signInAsGuest(client)).toBe('failed');
   });
 
   it('signs in with a password', async () => {

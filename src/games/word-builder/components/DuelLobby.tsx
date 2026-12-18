@@ -7,6 +7,7 @@ import { CancelDuel } from './CancelDuel';
 import { HomeButton } from '../../../components/HomeButton';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
+import { GuestPlay } from './GuestPlay';
 import { InviteByName } from './InviteByName';
 
 const OUTCOME_KEY = {
@@ -63,7 +64,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {stage === 'signIn' && (
         <>
           <p className="text-slate-300">{t('duel.signInText')}</p>
-          <button type="button" onClick={lobby.signIn} className={button}>
+          <GuestPlay />
+          <p className="text-slate-400">{t('duel.guest.or')}</p>
+          <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
             {t('duel.signIn')}
           </button>
         </>
@@ -87,10 +90,13 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       )}
 
       {(stage === 'waitingJoin' || stage === 'waitingTurn') && duel?.mine && (
-        <p className="text-slate-200" data-testid="duel-waiting">
-          {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
-          {waitingText}
-        </p>
+        <>
+          <p className="text-slate-200" data-testid="duel-waiting">
+            {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
+            {waitingText}
+          </p>
+          {stage === 'waitingTurn' && <DuelResult duel={duel} avatarOf={lobby.avatarOf} />}
+        </>
       )}
 
       {duel?.me === 'creator' && duel.status === 'open' && <InviteByName duel={duel} onInvited={lobby.reload} />}
@@ -99,11 +105,26 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
 
       {stage === 'done' && duel && (
         <div className="flex w-full flex-col items-center gap-3" data-testid="duel-outcome">
-          <p className="text-2xl font-extrabold text-amber-400">
+          <p className="text-3xl font-extrabold text-amber-400">
             {t(OUTCOME_KEY[duel.winner ?? 'none'])}
           </p>
+          {duel.me && duel.mine?.turn === 'done' && duel.theirs?.turn === 'done' && (
+            <p className="text-lg font-bold text-slate-100" data-testid="duel-score">
+              {t('duel.score', { mine: duel.mine.score ?? 0, theirs: duel.theirs.score ?? 0, name: otherName })}
+            </p>
+          )}
           {duel.me ? (
-            <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+            <>
+              <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+              {lobby.guest && (
+                <>
+                  <p className="text-slate-300">{t('duel.guest.keep')}</p>
+                  <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
+                    {t('duel.guest.signUp')}
+                  </button>
+                </>
+              )}
+            </>
           ) : (
             <>
               {(duel.winner === 'creator' || duel.winner === 'opponent') && (

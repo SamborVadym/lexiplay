@@ -39,7 +39,7 @@ export const useApp = (client: SupabaseClient | null, landing: AuthLanding | nul
 
   // A dialog that no longer fits (signed in or out meanwhile, e.g. in another tab) just isn't shown.
   const shownDialog: OpenDialog =
-    (dialog === 'signIn' && status === 'signedOut') ||
+    (dialog === 'signIn' && (status === 'signedOut' || status === 'guest')) ||
     // "Email confirmed" only once the session from the link has really arrived.
     (dialog === 'landing' && (storedLanding !== 'confirmed' || status === 'signedIn'))
       ? dialog

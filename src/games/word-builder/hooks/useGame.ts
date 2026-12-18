@@ -90,6 +90,8 @@ export const useGame = ({
   // A server-checked round (the daily challenge): its session, its own length and, once over, its result.
   const [session, setSession] = useState<CheckedStart | null>(null);
   const [checkedResult, setCheckedResult] = useState<CheckedResult | null>(null);
+  // The running checked round is a duel turn: once the database has it, the duel page shows how the duel stands.
+  const [duelTurn, setDuelTurn] = useState(false);
   // The daily word has fixed rules for everyone; other rounds follow the player's settings.
   const [fixedSeconds, setFixedSeconds] = useState<number | null>(null);
   const seconds = session ? session.secondsLeft : (fixedSeconds ?? durationSeconds);
@@ -191,6 +193,7 @@ export const useGame = ({
   /** A normal round, by the player's settings or, for this round only, by `custom` rules (a leaderboard's button). */
   const start = (custom: RoundRules | null = null) => {
     setSession(null);
+    setDuelTurn(false);
     // A finished daily round's result must not be shown on the next (plain) one.
     setCheckedResult(null);
     if (rounds) void startFromDatabase(rounds, null, custom);
@@ -204,6 +207,7 @@ export const useGame = ({
   const startDaily = async () => {
     if (starting) return;
     setSession(null);
+    setDuelTurn(false);
     if (checked && (await startChecked(checked.startDaily))) return;
     const date = dateKey(now());
     if (rounds) await startFromDatabase(rounds, date);
@@ -214,11 +218,14 @@ export const useGame = ({
   const startDuel = async (duel: string) => {
     if (starting || !checked) return;
     setSession(null);
-    if (!(await startChecked(() => checked.startDuel(duel)))) setStartFailed(true);
+    const started = await startChecked(() => checked.startDuel(duel));
+    setDuelTurn(started);
+    if (!started) setStartFailed(true);
   };
 
-  const reset = () => {
+  const reset = useCallback(() => {
     setSession(null);
+    setDuelTurn(false);
     setCheckedResult(null);
     setEntry(EMPTY_ENTRY);
     setDailyDate(null);
@@ -226,7 +233,15 @@ export const useGame = ({
     setConfirmingEnd(false);
     setEndedEarly(false);
     dispatch({ type: 'reset' });
-  };
+  }, []);
+
+  // A duel turn the database has written goes straight back to the duel page, which now shows the result (or that the
+  // other player hasn't played yet), so the player who finishes last sees at once who won. The round reached the
+  // account's stats in the same render (`checkedRound`), before this runs.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the turn is over: back to the duel page
+    if (duelTurn && checkedResult) reset();
+  }, [duelTurn, checkedResult, reset]);
 
   const toggleShowAll = () => setShowAll((value) => !value);
 

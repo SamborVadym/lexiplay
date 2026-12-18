@@ -9,8 +9,8 @@ export const PrivacyPage = lazy(() => import('../pages/PrivacyPage').then((m) =>
 export const StatsPage = lazy(() => import('../pages/StatsPage').then((m) => ({ default: m.StatsPage })));
 export const DuelsPage = lazy(() => import('../pages/DuelsPage').then((m) => ({ default: m.DuelsPage })));
 export const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
-export const SignInDialog = lazy(() => import('../components/SignInDialog').then((m) => ({ default: m.SignInDialog })));
+export const SignInDialog = lazy(() => import('./SignInDialog').then((m) => ({ default: m.SignInDialog })));
 export const AuthLandingDialog = lazy(() =>
-  import('../components/AuthLandingDialog').then((m) => ({ default: m.AuthLandingDialog })),
+  import('./AuthLandingDialog').then((m) => ({ default: m.AuthLandingDialog })),
 );
-export const RoleQuestion = lazy(() => import('../components/role/RoleQuestion').then((m) => ({ default: m.RoleQuestion })));
+export const RoleQuestion = lazy(() => import('./role/RoleQuestion').then((m) => ({ default: m.RoleQuestion })));

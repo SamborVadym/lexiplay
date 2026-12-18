@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router';
 import { AccountButton } from './components/AccountButton';
 import { Layout } from './components/Layout';
 import { GAMES } from './data/games';
-import { AuthLandingDialog, DuelsPage, NotFoundPage, PrivacyPage, ProfilePage, RoleQuestion, SignInDialog, StatsPage } from './data/lazyComponents';
+import { AuthLandingDialog, DuelsPage, NotFoundPage, PrivacyPage, ProfilePage, RoleQuestion, SignInDialog, StatsPage } from './components/lazy';
 import { useApp } from './hooks/useApp';
 import { LanguageContext } from './hooks/useI18n';
 import { SupabaseContext } from './hooks/useSupabase';

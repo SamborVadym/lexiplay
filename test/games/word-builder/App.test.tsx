@@ -1,4 +1,5 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { useRoundsStore } from '../../../src/games/word-builder/store/roundsStore';
 import userEvent from '@testing-library/user-event';
 import { WordBuilder } from '../../../src/games/word-builder/WordBuilder';

@@ -17,7 +17,7 @@ type Props = {
 export const Header = ({ theme, onToggleTheme, onLanguageChange, account }: Props) => {
   const { t } = useI18n();
   return (
-    <header className="flex items-center justify-between gap-3 py-4">
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-slate-900 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4">
       <Link
         to="/"
         aria-label={t('header.home')}

@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { GrammarQuiz } from '../../../src/games/grammar-quiz/GrammarQuiz';
 import { FALLBACK_QUESTIONS } from '../../../src/games/grammar-quiz/data/fallbackQuestions';
 import { LanguageContext } from '../../../src/hooks/useI18n';
@@ -58,6 +59,7 @@ describe('GrammarQuiz (bundled questions, checked in the browser)', () => {
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByTestId('quiz-score')).toHaveTextContent('9 of 10 right');
     expect(within(results).getByTestId('quiz-run-streak')).toHaveTextContent('Streak: 9 · best: 9');
+    expect(within(results).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(within(results).getByText('Review these')).toBeInTheDocument();
     expect(within(results).getByText(/Your answer:/)).toBeInTheDocument();
   });

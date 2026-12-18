@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { TypingSpeedTest } from '../../../src/games/typing-speed-test/TypingSpeedTest';
 import { typingSpeedTest as en } from '../../../src/locales/en/typing-speed-test';
 import { typingSpeedTest as uk } from '../../../src/locales/uk/typing-speed-test';

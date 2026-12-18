@@ -1,3 +1,4 @@
+import { HomeButton } from '../../../components/HomeButton';
 import { useI18n } from '../hooks/useI18n';
 import type { TrapsSummary } from '../types/traps';
 
@@ -50,9 +51,12 @@ export const TrapsResults = ({ summary, onAgain }: Props) => {
           ))}
         </ul>
       </div>
-      <button type="button" onClick={onAgain} className="btn btn-primary self-start rounded-xl px-5 py-2.5 font-semibold">
-        {t('results.again')}
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={onAgain} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+          {t('results.again')}
+        </button>
+        <HomeButton />
+      </div>
     </section>
   );
 };

@@ -1,3 +1,4 @@
+import { HomeButton } from '../../../components/HomeButton';
 import { SpeedChart } from './SpeedChart';
 import type { ChartLayout } from '../types/chart';
 import type { TestStats } from '../types/results';
@@ -51,6 +52,9 @@ export const Results = ({ stats, isNewBest, showRawWpm, chart }: ResultsProps) =
         </div>
       </dl>
       {chart !== null && <SpeedChart layout={chart} />}
+      <div>
+        <HomeButton />
+      </div>
     </section>
   );
 };

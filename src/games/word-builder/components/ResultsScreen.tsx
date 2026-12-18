@@ -14,6 +14,7 @@ import { ShareControls } from './ShareControls';
 import { StatsPanel } from './StatsPanel';
 import { MissedWords } from './MissedWords';
 import { WordList } from './WordList';
+import { HomeButton } from '../../../components/HomeButton';
 import { useI18n } from '../hooks/useI18n';
 
 type Props = {
@@ -138,6 +139,7 @@ export const ResultsScreen = ({
         <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
           {t('results.playAgain')}
         </button>
+        <HomeButton className="rounded-xl px-8 py-3 text-xl" />
       </div>
       {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}
     </section>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { GrammarQuiz } from '../../../src/games/grammar-quiz/GrammarQuiz';
 import { FALLBACK_QUESTIONS } from '../../../src/games/grammar-quiz/data/fallbackQuestions';
 import { LanguageContext } from '../../../src/hooks/useI18n';

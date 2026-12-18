@@ -14,6 +14,7 @@ export const home = {
   'games.more': 'Незабаром з’являться нові ігри та інструменти.',
   'game.loading': 'Завантажуємо гру…',
   'game.back': '← Усі ігри',
+  'game.home': 'На головну',
   'game.play': 'Грати',
   'game.word-builder.title': 'Word Builder',
   'game.word-builder.description':

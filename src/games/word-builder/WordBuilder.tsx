@@ -20,9 +20,12 @@ export const WordBuilder = () => {
     <SavedWordsContext value={app.savedWords}>
     <CollectionContext value={app.collection}>
     <div data-animations={settings.animations ? 'on' : 'off'} className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-8 pt-2 text-slate-100">
-      <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
-      <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
-      <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
+      {/* One row: the title keeps the middle column (also when "My words" is hidden) and wraps before it ever reaches the buttons. */}
+      <header className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
+        <h1 className="col-start-2 text-center text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
+        <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
+      </header>
       {app.page === 'settings' && (
         <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closePage} />
       )}

@@ -65,3 +65,5 @@ create trigger profiles_touch_updated_at
 
 -- Accounts created before this migration get their profile too.
 insert into public.profiles (id) select id from auth.users on conflict (id) do nothing;
+
+select private.record_migration('20261215100000_profiles');

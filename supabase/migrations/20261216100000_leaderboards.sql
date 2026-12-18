@@ -123,3 +123,5 @@ grant execute on function public.leaderboard(text, text, int, int, int) to anon,
 
 comment on function public.leaderboard(text, text, int, int, int) is
   'Public leaderboard: best result per player, never rows sent later, never hidden players (except to themselves), only public names and photos.';
+
+select private.record_migration('20261216100000_leaderboards');

@@ -182,3 +182,5 @@ begin
   );
 end;
 $$;
+
+select private.record_migration('20261217110000_audit_fixes_2');

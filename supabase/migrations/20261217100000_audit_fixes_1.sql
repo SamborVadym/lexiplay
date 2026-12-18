@@ -220,3 +220,5 @@ begin
   return run_id;
 end;
 $$;
+
+select private.record_migration('20261217100000_audit_fixes_1');

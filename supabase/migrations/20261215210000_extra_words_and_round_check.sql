@@ -50,3 +50,5 @@ revoke execute on function public.check_round_words() from public, anon, authent
 
 create trigger word_builder_rounds_words before insert on public.word_builder_rounds
   for each row execute function public.check_round_words();
+
+select private.record_migration('20261215210000_extra_words_and_round_check');

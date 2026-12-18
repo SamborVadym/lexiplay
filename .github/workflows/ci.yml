@@ -22,6 +22,7 @@ jobs:
       - run: npm run test:coverage
       - run: npm run test:sql
       - run: npm run check:rls
+      - run: npm run migrations:check
       - run: npm run build
 
   # Accessibility (axe-core) on the built app. Fails only on problems that are not listed in scripts/a11y-known.json.

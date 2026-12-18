@@ -266,3 +266,5 @@ begin
   end if;
 end;
 $$;
+
+select private.record_migration('20261216200000_weekly_leagues');

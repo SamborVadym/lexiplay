@@ -57,3 +57,5 @@ $$;
 
 revoke execute on function public.random_traps(int) from public;
 grant execute on function public.random_traps(int) to anon, authenticated;
+
+select private.record_migration('20261216180000_english_traps');

@@ -19,3 +19,5 @@ $$;
 
 revoke execute on function public.cancel_duel(uuid) from public, anon;
 grant execute on function public.cancel_duel(uuid) to authenticated;
+
+select private.record_migration('20261216230000_cancel_duel');

@@ -60,3 +60,5 @@ alter table public.grammar_question_reports
   add constraint grammar_question_reports_comment_text check (
     comment is null or (comment = btrim(comment) and comment <> '')
   ) not valid;
+
+select private.record_migration('20261215170000_validation');

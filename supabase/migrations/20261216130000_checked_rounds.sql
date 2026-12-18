@@ -312,3 +312,5 @@ $$;
 
 revoke execute on function public.finish_session(uuid) from public, anon;
 grant execute on function public.finish_session(uuid) to authenticated;
+
+select private.record_migration('20261216130000_checked_rounds');

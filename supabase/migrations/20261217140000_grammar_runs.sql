@@ -340,3 +340,5 @@ begin
   delete from public.typing_tests where user_id = me;
 end;
 $$;
+
+select private.record_migration('20261217140000_grammar_runs');

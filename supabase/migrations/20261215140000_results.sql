@@ -208,3 +208,5 @@ grant insert (client_id, played_at, duration_s, variant, stop_on_error, wpm, raw
 
 grant select, delete on public.saved_words to authenticated;
 grant insert (word) on public.saved_words to authenticated;
+
+select private.record_migration('20261215140000_results');

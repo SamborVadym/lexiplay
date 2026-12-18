@@ -76,3 +76,5 @@ begin
   end if;
 end;
 $$;
+
+select private.record_migration('20261216120000_platform_stats');

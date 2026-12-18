@@ -328,3 +328,5 @@ begin
   delete from public.typing_tests where user_id = me;
 end;
 $$;
+
+select private.record_migration('20261216210000_traps_runs');

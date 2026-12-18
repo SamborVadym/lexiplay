@@ -147,3 +147,5 @@ create policy "Report a question" on public.grammar_question_reports
 
 revoke all on public.grammar_question_reports from anon, authenticated;
 grant insert (question_id, reason, comment) on public.grammar_question_reports to authenticated;
+
+select private.record_migration('20261215150000_grammar_questions');

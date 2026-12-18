@@ -49,3 +49,4 @@ as $$
   );
 $$;
 
+select private.record_migration('20261216190000_duel_list');

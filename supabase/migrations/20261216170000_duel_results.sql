@@ -196,3 +196,5 @@ $$;
 
 revoke execute on function public.my_duel_record() from public, anon;
 grant execute on function public.my_duel_record() to authenticated;
+
+select private.record_migration('20261216170000_duel_results');

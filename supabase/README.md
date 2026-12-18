@@ -9,7 +9,24 @@ Every change to the database is a SQL file in `migrations/`, named `<timestamp>_
 Never edit a migration that has already been applied; add a new one.
 
 To apply one: Supabase dashboard → **SQL Editor** → paste the file → **Run**. (Later this can move to the Supabase CLI,
-`supabase db push`, which reads the same folder.)
+`supabase db push`, which reads the same folder; it keeps its own list, so then drop `private.schema_migrations`.)
+
+### Which migrations have I run?
+
+Every migration ends with `select private.record_migration('<its file name>');`, which writes a row to
+`private.schema_migrations` (a `private` schema the API does not serve, no access for `anon` or `authenticated`).
+Never skip that last line, and every new migration gets its own, with its own file name.
+
+- **See what is pending:** paste `supabase/migration_status.sql` into the SQL Editor and run it. Pending migrations are
+  listed first (`PENDING`), then the applied ones. `unknown` means the database has a version with no file here.
+- **Run all pending at once:** `npm run migrations:combine -- <last applied version>` prints every newer migration as one
+  file in order (use `none` for all of them); paste it into the SQL Editor. Or run the pending files one by one, oldest
+  first (the file names sort in the right order).
+- **First time on an existing database** (this is a one-off): run `migrations/20261215090000_migration_log.sql`, then
+  `backfill_applied.sql` (delete the lines of any migration you did not run), then `migration_status.sql`.
+- `npm run migrations:sync` rewrites `migration_status.sql` after you add a migration; `npm run migrations:check` (in CI)
+  fails when a migration lacks its last line, the status file is stale, or the log of a fresh database differs from the files.
+  None of these touch a real database or need a key.
 
 Every new table must `enable row level security` and have policies in the same migration.
 

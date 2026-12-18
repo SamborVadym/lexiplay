@@ -26,3 +26,5 @@ comment on view public.public_profiles is 'Public part of a profile: nickname (o
 
 revoke all on public.public_profiles from anon, authenticated;
 grant select on public.public_profiles to authenticated;
+
+select private.record_migration('20261215120000_names');

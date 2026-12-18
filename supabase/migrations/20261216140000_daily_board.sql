@@ -67,3 +67,5 @@ begin
   delete from public.typing_tests where user_id = me;
 end;
 $$;
+
+select private.record_migration('20261216140000_daily_board');

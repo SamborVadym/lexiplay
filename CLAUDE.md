@@ -29,6 +29,7 @@ This file holds only what you can't learn from the code. Read `package.json` and
 ## Backend (Supabase)
 
 - Supabase gives auth and Postgres; the site stays static. See `supabase/README.md` for keys and how migrations are applied.
+- Vadym runs migrations by hand in the SQL Editor, so each one records itself: **every migration's last statement is `select private.record_migration('<file name without .sql>');`**, and after adding one run `npm run migrations:sync` (rewrites `supabase/migration_status.sql`, which shows applied/pending). `npm run migrations:check` in CI enforces both. Never rename or edit a migration that may have been applied; always say in the PR which new migrations Vadym must run. See `supabase/README.md`.
 - Every database change is a new SQL file in `supabase/migrations/`. New tables must enable Row Level Security, have policies, and grant privileges explicitly (the project does not grant API access to new tables automatically); nothing for `anon` unless needed.
 - Only the publishable key goes into the app (the `VITE_SUPABASE_*` env vars). The secret / service_role key never goes into the repo, the app or a chat.
 - The app must keep working without Supabase (no env vars) and for signed-out visitors, exactly as before. Signing in adds syncing on top.

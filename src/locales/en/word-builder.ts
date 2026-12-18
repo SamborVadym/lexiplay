@@ -152,6 +152,7 @@ export const wordBuilder = {
   'duel.winnerIs': '{name} won this duel.',
   'duel.signInResult': 'Played in this duel? Sign in to see both players’ words.',
   'duel.noTurn': 'Didn’t play in time',
+  'duel.notYet': 'Hasn’t played yet',
   'duel.bothFound': { one: 'Grey: {count} word you both found.', other: 'Grey: {count} words you both found.' },
   'duel.refresh': 'Refresh',
   'duel.cancel': 'Cancel duel',

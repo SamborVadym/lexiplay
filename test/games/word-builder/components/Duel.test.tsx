@@ -67,14 +67,16 @@ describe('duels in Word Builder', () => {
     expect(rpc).toHaveBeenCalledWith('start_duel_turn', { p_duel: ID });
     await user.type(input, 'rot{Enter}');
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('submit_word', { p_session: 's-1', p_word: 'rot' }));
+    duel = { ...DUEL, mine: { turn: 'done', score: 1, words: ['rot'], longest: 3 }, theirs: { turn: 'ready' } };
     await user.click(screen.getByRole('button', { name: 'End game' }));
     await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('finish_session', { p_session: 's-1' }));
     expect(screen.queryByTestId('challenge')).not.toBeInTheDocument();
 
-    duel = { ...DUEL, mine: { turn: 'done', score: 1, words: ['rot'], longest: 3 }, theirs: { turn: 'ready' } };
-    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    // Once the database has the turn, the duel page is back: your words, and the other side hasn't played yet.
     expect(await screen.findByTestId('duel-waiting')).toHaveTextContent('You found 1 word. Waiting for Ann_A to play.');
+    expect(within(screen.getByTestId('duel-result')).getByText('rot')).toBeInTheDocument();
+    expect(screen.getByText('Hasn’t played yet')).toBeInTheDocument();
     duel = { ...DUEL, status: 'done', mine: { turn: 'done', score: 1 }, theirs: { turn: 'done', score: 3 }, winner: 'them', big_word: 'trouble' };
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(await screen.findByText('You lost this one.')).toBeInTheDocument();
@@ -83,6 +85,35 @@ describe('duels in Word Builder', () => {
     expect(screen.getByRole('region', { name: 'Ann_A' })).toHaveTextContent('3');
     await user.click(screen.getByRole('link', { name: 'Back to Word Builder' }));
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
+  });
+
+  it('shows the player who finishes last who won, with both scores, as soon as the turn is saved', async () => {
+    signIn();
+    const user = userEvent.setup();
+    let duel: unknown = DUEL;
+    const { client } = clientWith({
+      join_duel: () => duel,
+      start_duel_turn: () => START,
+      submit_word: () => 'ok',
+      finish_session: () => RESULT,
+    });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    await user.click(await screen.findByRole('button', { name: 'Start your turn' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Your word' }), 'rot{Enter}');
+    duel = {
+      ...DUEL,
+      status: 'done',
+      mine: { turn: 'done', score: 4, words: ['rot'], longest: 3 },
+      theirs: { turn: 'done', score: 2, words: ['tub'], longest: 3 },
+      winner: 'me',
+      big_word: 'trouble',
+    };
+    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
+    expect(await screen.findByText('You won!')).toBeInTheDocument();
+    expect(screen.getByTestId('duel-score')).toHaveTextContent('You 4 : 2 Ann_A');
+    expect(within(screen.getByRole('region', { name: 'Ann_A' })).getByText('tub')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Play again' })).not.toBeInTheDocument();
   });
 
   it('shows the creator the link to send, and the outcomes', async () => {

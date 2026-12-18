@@ -87,10 +87,13 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       )}
 
       {(stage === 'waitingJoin' || stage === 'waitingTurn') && duel?.mine && (
-        <p className="text-slate-200" data-testid="duel-waiting">
-          {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
-          {waitingText}
-        </p>
+        <>
+          <p className="text-slate-200" data-testid="duel-waiting">
+            {t('duel.yourScore', { count: duel.mine.score ?? 0 })}{' '}
+            {waitingText}
+          </p>
+          {stage === 'waitingTurn' && <DuelResult duel={duel} avatarOf={lobby.avatarOf} />}
+        </>
       )}
 
       {duel?.me === 'creator' && duel.status === 'open' && <InviteByName duel={duel} onInvited={lobby.reload} />}
@@ -99,9 +102,14 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
 
       {stage === 'done' && duel && (
         <div className="flex w-full flex-col items-center gap-3" data-testid="duel-outcome">
-          <p className="text-2xl font-extrabold text-amber-400">
+          <p className="text-3xl font-extrabold text-amber-400">
             {t(OUTCOME_KEY[duel.winner ?? 'none'])}
           </p>
+          {duel.me && duel.mine?.turn === 'done' && duel.theirs?.turn === 'done' && (
+            <p className="text-lg font-bold text-slate-100" data-testid="duel-score">
+              {t('duel.score', { mine: duel.mine.score ?? 0, theirs: duel.theirs.score ?? 0, name: otherName })}
+            </p>
+          )}
           {duel.me ? (
             <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
           ) : (

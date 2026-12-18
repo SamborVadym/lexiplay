@@ -153,6 +153,7 @@ export const wordBuilder: Record<keyof typeof en, Message> = {
   'duel.winnerIs': 'Перемога в цій дуелі: {name}.',
   'duel.signInResult': 'Грав у цій дуелі? Увійди, щоб побачити слова обох гравців.',
   'duel.noTurn': 'Не зіграв вчасно',
+  'duel.notYet': 'Ще не зіграв',
   'duel.bothFound': {
     one: 'Сірим: {count} слово, яке знайшли ви обоє.',
     few: 'Сірим: {count} слова, які знайшли ви обоє.',

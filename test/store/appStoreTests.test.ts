@@ -15,4 +15,11 @@ describe('tests in the store', () => {
     expect(useAppStore.getState().tests?.[0]).toMatchObject({ clientId: 'new', wpm: 30 });
     expect(useAppStore.getState().tests).toHaveLength(3);
   });
+
+  it('counts up when the database may have a new result, so the totals are read again', () => {
+    const before = useAppStore.getState().resultsVersion;
+    useAppStore.getState().refreshTotals();
+    useAppStore.getState().replaceTest(TEST);
+    expect(useAppStore.getState().resultsVersion).toBe(before + 2);
+  });
 });

@@ -3,6 +3,7 @@ import { useRecordResult } from '../../../hooks/useResults';
 import { useSupabase } from '../../../hooks/useSupabase';
 import { useAppStore } from '../../../store/appStore';
 import { newClientId } from '../../../utils/pendingResults';
+import { sendPending } from '../../../lib/resultQueue';
 import { finishTypingRun } from '../lib/typingRun';
 import { historyFromTests, toTestRecord } from '../utils/accountHistory';
 import { addResult, getBestResult, HISTORY_KEY, HISTORY_LIMIT, isHistory, isNewBest } from '../utils/history';
@@ -29,6 +30,7 @@ export const useHistory = () => {
   const signedIn = useAppStore((state) => state.auth.status === 'signedIn');
   const addTest = useAppStore((state) => state.addTest);
   const replaceTest = useAppStore((state) => state.replaceTest);
+  const refreshTotals = useAppStore((state) => state.refreshTotals);
   const all = useMemo(() => (tests ? historyFromTests(tests) : local), [tests, local]);
   const history = useMemo(() => all.slice(0, HISTORY_LIMIT), [all]);
   const best = useMemo(() => getBestResult(all), [all]);
@@ -50,10 +52,15 @@ export const useHistory = () => {
         const end = { typed: check.typed, keystrokes: check.keystrokes, mistakes: extras.mistakes };
         const checked = (await check.started) ? await finishTypingRun(client, check.id, end) : null;
         if (checked) replaceTest(checked);
-        else await recordResult(item);
+        else {
+          await recordResult(item);
+          // Not checked, so it is sent at once as "sent later": the account's own totals and records count it right
+          // away, instead of when the person next signs in. If that fails too (offline) it keeps waiting.
+          if ((await sendPending(client)) > 0) refreshTotals();
+        }
       })();
     },
-    [local, setLocal, recordResult, client, signedIn, addTest, replaceTest],
+    [local, setLocal, recordResult, client, signedIn, addTest, replaceTest, refreshTotals],
   );
 
   return { history, best, isNewBest: isNewBest(all), record };

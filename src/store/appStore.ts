@@ -43,6 +43,8 @@ export type AppState = {
   rounds: WordBuilderRound[] | null;
   /** The signed-in person's Typing Speed Tests from the account (newest first); null = signed out or not loaded yet. */
   tests: TypingTestRecord[] | null;
+  /** Goes up when the database may have counted a new result, so the totals are read again. */
+  resultsVersion: number;
 
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -69,6 +71,8 @@ export type AppState = {
   addTest: (test: TypingTestRecord) => void;
   /** A test the database checked: its numbers replace the ones shown at once (same client id), or it is added. */
   replaceTest: (test: TypingTestRecord) => void;
+  /** The database may have counted a new result (a test sent later): read the totals again. */
+  refreshTotals: () => void;
   /** A round just finished while signed in: shown in the stats at once, before the account is read again. */
   addRound: (round: WordBuilderRound) => void;
 };
@@ -105,6 +109,7 @@ export const useAppStore = create<AppState>()(
       landing: null,
       rounds: null,
       tests: null,
+      resultsVersion: 0,
 
       toggleTheme: () =>
         set(({ settings }) => ({ settings: { ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' } })),
@@ -139,11 +144,13 @@ export const useAppStore = create<AppState>()(
         set(({ tests }) =>
           tests === null || tests.some(({ clientId }) => clientId === test.clientId) ? {} : { tests: [test, ...tests] },
         ),
+      refreshTotals: () => set(({ resultsVersion }) => ({ resultsVersion: resultsVersion + 1 })),
       replaceTest: (test) =>
-        set(({ tests }) =>
+        set(({ tests, resultsVersion }) =>
           tests === null
-            ? {}
-            : { tests: tests.some(({ clientId }) => clientId === test.clientId) ? tests.map((old) => (old.clientId === test.clientId ? test : old)) : [test, ...tests] },
+            ? { resultsVersion: resultsVersion + 1 }
+            : {
+                resultsVersion: resultsVersion + 1, tests: tests.some(({ clientId }) => clientId === test.clientId) ? tests.map((old) => (old.clientId === test.clientId ? test : old)) : [test, ...tests] },
         ),
       addRound: (round) =>
         set(({ rounds }) =>

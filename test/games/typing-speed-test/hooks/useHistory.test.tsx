@@ -72,27 +72,34 @@ describe('a checked run', () => {
     expect(rpc).toHaveBeenCalledWith('finish_typing_run', { p_run: 'run-1', p_typed: 'The morning', p_keystrokes: 12, p_mistakes: 3 });
     expect(readPending()).toEqual([]);
     expect(fake.upserts).toEqual([]);
+    expect(useAppStore.getState().resultsVersion).toBe(1);
   });
 
   it('keeps the test for later when the run never started', async () => {
     const rpc = jest.fn();
-    const { result } = setup(rpc);
+    const { result, fake } = setup(rpc);
 
     act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS, { id: 'run-1', started: Promise.resolve(false), ...END }));
-    await waitFor(() => expect(readPending()).toHaveLength(1));
+    // Sent at once as "sent later" (the same name, so a test the database did store is never counted twice).
+    await waitFor(() => expect(fake.upserts).toHaveLength(1));
+    expect(fake.upserts[0]).toEqual({ table: 'typing_tests', rows: [expect.objectContaining({ client_id: 'run-1', deferred: true })] });
+    expect(readPending()).toEqual([]);
     expect(rpc).not.toHaveBeenCalled();
-    // The same name, so a test the database did store is never counted twice when it is sent later.
-    expect(readPending()[0]?.result.clientId).toBe('run-1');
     expect(result.current.history.map(({ wpm }) => wpm)).toEqual([50]);
+    // The totals are read again, so the profile counts it now.
+    await waitFor(() => expect(useAppStore.getState().resultsVersion).toBe(1));
   });
 
   it('keeps the test for later when the database refuses it', async () => {
     const rpc = jest.fn(async () => ({ data: null, error: { message: 'too fast' } }));
-    const { result } = setup(rpc);
+    const { result, fake } = setup(rpc);
+    fake.from.mockImplementation((() => ({ upsert: async () => ({ error: { message: 'offline' } }) })) as never);
 
     act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS, { id: 'run-1', started: Promise.resolve(true), ...END }));
+    // Offline too: it keeps waiting in the tab for the next sign-in or when the connection comes back.
     await waitFor(() => expect(readPending()).toHaveLength(1));
     expect(readPending()[0]?.result).toMatchObject({ clientId: 'run-1', wpm: 50 });
+    expect(useAppStore.getState().resultsVersion).toBe(0);
   });
 
   it('records without a check when signed out, even if a run is passed', async () => {

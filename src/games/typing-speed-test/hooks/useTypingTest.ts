@@ -20,6 +20,7 @@ import { defaultSettings, isSettings, SETTINGS_KEY } from '../utils/settings';
 import { computeStats } from '../utils/stats';
 import { generateText } from '../utils/text';
 import { useHistory } from './useHistory';
+import { useTypingRun } from './useTypingRun';
 import { usePreference } from '../../../hooks/usePreference';
 import { useSessionState } from './useSessionState';
 import type { TestSession } from '../types/session';
@@ -45,6 +46,7 @@ export const useTypingTest = () => {
   const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const { history, best, isNewBest, record } = useHistory();
+  const typingRun = useTypingRun();
   const inputRef = useRef<HTMLInputElement>(null);
   const recordedRef = useRef<TestSession | null>(null);
 
@@ -120,6 +122,7 @@ export const useTypingTest = () => {
     }
 
     recordedRef.current = session;
+    const run = typingRun.take();
     record({
       wpm: stats.wpm,
       rawWpm: stats.rawWpm,
@@ -127,8 +130,12 @@ export const useTypingTest = () => {
       duration: settings.duration,
       variant: settings.variant,
       finishedAt: session.endedAt ?? Date.now(),
-    }, { stopOnError: settings.stopOnError, mistakes: session.typing.mistakes });
-  }, [isFinished, isPractice, session, stats, settings, record]);
+    }, { stopOnError: settings.stopOnError, mistakes: session.typing.mistakes }, run && {
+      ...run,
+      typed: session.typing.typed,
+      keystrokes: session.typing.keystrokes,
+    });
+  }, [isFinished, isPractice, session, stats, settings, record, typingRun]);
 
   useEffect(() => {
     if (session.status === 'idle') {
@@ -155,8 +162,9 @@ export const useTypingTest = () => {
   const reset = useCallback(() => {
     setSession(createSession());
     setCountdownEndsAt(null);
+    typingRun.cancel();
     inputRef.current?.focus();
-  }, []);
+  }, [typingRun]);
 
   /** Starts the countdown; the timer and typing begin when it ends. */
   const start = useCallback(() => {
@@ -167,8 +175,15 @@ export const useTypingTest = () => {
     const time = Date.now();
     setNow(time);
     setCountdownEndsAt(time + COUNTDOWN_MS);
+    // The database keeps the clock of a signed-in test from here (the countdown is part of what it expects).
+    // A practice text is made of your own mistakes, so it is never checked or saved.
+    if (isPractice) {
+      typingRun.cancel();
+    } else {
+      typingRun.begin({ duration: settings.duration, variant: settings.variant, stopOnError: settings.stopOnError, text });
+    }
     inputRef.current?.focus();
-  }, [session.status, countdownEndsAt]);
+  }, [session.status, countdownEndsAt, isPractice, typingRun, settings, text]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {

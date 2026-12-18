@@ -32,20 +32,19 @@ select count(*) from public.typing_tests
 -- case: FAIL client sets user_id
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
-insert into public.typing_tests (user_id, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy) values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97)
--- case: a played_at sent with a live row is replaced by the server time
+insert into public.typing_tests (user_id, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred) values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97, true)
+-- case: FAIL a live typing test written by the browser (only a checked run writes one)
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
-insert into public.typing_tests (played_at, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy) values (now() - interval '9 days', gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97);
-select played_at = now() as server_time from public.typing_tests
+insert into public.typing_tests (client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy) values (gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97)
 -- case: FAIL implausible wpm
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
-insert into public.typing_tests (client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy) values (gen_random_uuid(), 30, 'paragraphs', true, 400, 400, 97)
+insert into public.typing_tests (client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred) values (gen_random_uuid(), 30, 'paragraphs', true, 400, 400, 97, true)
 -- case: FAIL update a result
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
-insert into public.typing_tests (client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy) values (gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97);
+insert into public.typing_tests (client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred) values (gen_random_uuid(), 30, 'paragraphs', true, 50, 55, 97, true);
 update public.typing_tests set wpm = 200
 -- case: others' rows are invisible, own saved words add and remove
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('33333333-3333-3333-3333-333333333333');

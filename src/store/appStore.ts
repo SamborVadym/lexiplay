@@ -67,6 +67,8 @@ export type AppState = {
   setTests: (tests: TypingTestRecord[] | null) => void;
   /** A test just finished while signed in: shown at once, before the account is read again. */
   addTest: (test: TypingTestRecord) => void;
+  /** A test the database checked: its numbers replace the ones shown at once (same client id), or it is added. */
+  replaceTest: (test: TypingTestRecord) => void;
   /** A round just finished while signed in: shown in the stats at once, before the account is read again. */
   addRound: (round: WordBuilderRound) => void;
 };
@@ -136,6 +138,12 @@ export const useAppStore = create<AppState>()(
       addTest: (test) =>
         set(({ tests }) =>
           tests === null || tests.some(({ clientId }) => clientId === test.clientId) ? {} : { tests: [test, ...tests] },
+        ),
+      replaceTest: (test) =>
+        set(({ tests }) =>
+          tests === null
+            ? {}
+            : { tests: tests.some(({ clientId }) => clientId === test.clientId) ? tests.map((old) => (old.clientId === test.clientId ? test : old)) : [test, ...tests] },
         ),
       addRound: (round) =>
         set(({ rounds }) =>

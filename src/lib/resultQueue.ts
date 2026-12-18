@@ -6,9 +6,11 @@ import { saveResults } from './results';
 /**
  * The one way games store a finished result. Signed in, it goes to the account at once; signed out, or when that write
  * fails (offline), it waits in the browser and is sent later by `sendPending`. Never throws.
+ * A typing test is never written live from here: the database accepts a live one only from a checked run
+ * (`finish_typing_run`), so what reaches this function waits and is sent as "sent later".
  */
 export const recordResult = async (client: SupabaseClient | null, signedIn: boolean, item: PendingResult): Promise<void> => {
-  if (client && signedIn && (await saveResults(client, [item], false))) return;
+  if (client && signedIn && item.kind === 'word-builder' && (await saveResults(client, [item], false))) return;
   addPending(item);
 };
 

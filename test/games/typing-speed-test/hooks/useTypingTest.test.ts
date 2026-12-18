@@ -1,5 +1,9 @@
-import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
+import type { ChangeEvent, ClipboardEvent, KeyboardEvent, ReactNode } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { SupabaseContext } from '../../../../src/hooks/useSupabase';
+import { useAppStore } from '../../../../src/store/appStore';
 import { TICK_MS, useTypingTest } from '../../../../src/games/typing-speed-test/hooks/useTypingTest';
 import { COUNTDOWN_MS } from '../../../../src/games/typing-speed-test/utils/session';
 import { SETTINGS_KEY } from '../../../../src/games/typing-speed-test/utils/settings';
@@ -222,5 +226,56 @@ describe('useTypingTest', () => {
     act(() => jest.advanceTimersByTime(5000));
     expect(result.current.status).toBe('idle');
     expect(result.current.remainingSeconds).toBe(60);
+  });
+
+  describe('signed in', () => {
+    const run = (rpc: jest.Mock) => {
+      act(() => useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'olena@example.com' }));
+      act(() => useAppStore.getState().setTests([]));
+      const wrapper = ({ children }: { children: ReactNode }) =>
+        createElement(SupabaseContext, { value: { rpc } as unknown as SupabaseClient }, children);
+      return renderHook(() => useTypingTest(), { wrapper });
+    };
+
+    it('starts a checked run with the countdown and sends what was typed when the time is up', async () => {
+      jest.useRealTimers();
+      jest.useFakeTimers();
+      const rpc = jest.fn(async (name: string) => ({ data: name === 'start_typing_run' ? 'x' : null, error: name === 'start_typing_run' ? null : { message: 'refused' } }));
+      const { result } = run(rpc);
+      const text = result.current.text;
+
+      act(() => result.current.start());
+      expect(rpc).toHaveBeenCalledWith(
+        'start_typing_run',
+        expect.objectContaining({ p_duration: 60, p_variant: 'paragraphs', p_stop_on_error: true, p_text: text }),
+      );
+      act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
+      typeText(result, text.slice(0, 5));
+      act(() => jest.advanceTimersByTime(60_000 + TICK_MS));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(rpc).toHaveBeenCalledWith('finish_typing_run', expect.objectContaining({ p_typed: text.slice(0, 5), p_keystrokes: 5, p_mistakes: 0 }));
+    });
+
+    it('cancels the run with the countdown, and makes none for practice', async () => {
+      jest.useRealTimers();
+      jest.useFakeTimers();
+      const rpc = jest.fn(async () => ({ data: 'x', error: null }));
+      const { result } = run(rpc);
+
+      act(() => result.current.start());
+      act(() => result.current.restart());
+      act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
+      expect(result.current.status).toBe('idle');
+
+      startTest(result);
+      typeText(result, 'x');
+      act(() => jest.advanceTimersByTime(60_000 + TICK_MS));
+      rpc.mockClear();
+      act(() => result.current.practiceMissedWords());
+      act(() => result.current.start());
+      expect(rpc).not.toHaveBeenCalled();
+    });
   });
 });

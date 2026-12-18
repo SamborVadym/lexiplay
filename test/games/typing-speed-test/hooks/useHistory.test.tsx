@@ -30,7 +30,7 @@ describe('useHistory', () => {
     expect(readPending()[0]).toMatchObject({ kind: 'typing-test', result: { wpm: 40, mistakes: 3, stopOnError: false } });
   });
 
-  it('shows the account’s tests when signed in, and saves a new one there', async () => {
+  it('shows the account’s tests when signed in, and keeps a test without a checked run for later', async () => {
     const fake = fakeSupabase();
     act(() => useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'olena@example.com' }));
     act(() => useAppStore.getState().setTests([{ ...TEST, clientId: 'old', wpm: 70, rawWpm: 72 }]));
@@ -41,11 +41,70 @@ describe('useHistory', () => {
     expect(result.current.best?.wpm).toBe(70);
 
     act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS));
-    await waitFor(() => expect(fake.upserts).toHaveLength(1));
-    expect(fake.upserts[0]).toEqual({ table: 'typing_tests', rows: [expect.objectContaining({ wpm: 50, deferred: false })] });
+    await waitFor(() => expect(readPending()).toHaveLength(1));
+    // A live typing test is written only by the database, from a checked run: this one waits to be sent later.
+    expect(fake.upserts).toEqual([]);
     expect(result.current.history.map(({ wpm }) => wpm)).toEqual([50, 70]);
     expect(result.current.best?.wpm).toBe(70);
     expect(result.current.isNewBest).toBe(false);
+  });
+});
+
+describe('a checked run', () => {
+  const END = { typed: 'The morning', keystrokes: 12 };
+  const setup = (rpc: jest.Mock) => {
+    const fake = fakeSupabase();
+    act(() => useAppStore.getState().setAuth('signedIn', { id: 'u1', email: 'olena@example.com' }));
+    act(() => useAppStore.getState().setTests([]));
+    const client = { ...fake.client, rpc } as unknown as SupabaseClient;
+    const wrapper = ({ children }: { children: ReactNode }) => <SupabaseContext value={client}>{children}</SupabaseContext>;
+    return { fake, ...renderHook(() => useHistory(), { wrapper }) };
+  };
+  const checked = { client_id: 'run-1', played_at: '2026-12-18T10:00:00Z', duration_s: 60, variant: 'paragraphs', stop_on_error: true, wpm: 41, raw_wpm: 44, accuracy: 96, mistakes: 3 };
+
+  it('shows the test at once, then the numbers the database worked out', async () => {
+    const rpc = jest.fn(async () => ({ data: checked, error: null }));
+    const { result, fake } = setup(rpc);
+
+    act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS, { id: 'run-1', started: Promise.resolve(true), ...END }));
+    expect(result.current.history.map(({ wpm }) => wpm)).toEqual([50]);
+    await waitFor(() => expect(result.current.history.map(({ wpm }) => wpm)).toEqual([41]));
+    expect(rpc).toHaveBeenCalledWith('finish_typing_run', { p_run: 'run-1', p_typed: 'The morning', p_keystrokes: 12, p_mistakes: 3 });
+    expect(readPending()).toEqual([]);
+    expect(fake.upserts).toEqual([]);
+  });
+
+  it('keeps the test for later when the run never started', async () => {
+    const rpc = jest.fn();
+    const { result } = setup(rpc);
+
+    act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS, { id: 'run-1', started: Promise.resolve(false), ...END }));
+    await waitFor(() => expect(readPending()).toHaveLength(1));
+    expect(rpc).not.toHaveBeenCalled();
+    // The same name, so a test the database did store is never counted twice when it is sent later.
+    expect(readPending()[0]?.result.clientId).toBe('run-1');
+    expect(result.current.history.map(({ wpm }) => wpm)).toEqual([50]);
+  });
+
+  it('keeps the test for later when the database refuses it', async () => {
+    const rpc = jest.fn(async () => ({ data: null, error: { message: 'too fast' } }));
+    const { result } = setup(rpc);
+
+    act(() => result.current.record(makeResult({ wpm: 50 }), EXTRAS, { id: 'run-1', started: Promise.resolve(true), ...END }));
+    await waitFor(() => expect(readPending()).toHaveLength(1));
+    expect(readPending()[0]?.result).toMatchObject({ clientId: 'run-1', wpm: 50 });
+  });
+
+  it('records without a check when signed out, even if a run is passed', async () => {
+    const rpc = jest.fn();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <SupabaseContext value={{ rpc } as unknown as SupabaseClient}>{children}</SupabaseContext>
+    );
+    const { result } = renderHook(() => useHistory(), { wrapper });
+
+    act(() => result.current.record(makeResult(), EXTRAS, { id: 'run-1', started: Promise.resolve(true), ...END }));
+    await waitFor(() => expect(readPending()).toHaveLength(1));
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

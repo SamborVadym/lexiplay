@@ -20,6 +20,13 @@ describe('recording results', () => {
     expect(readPending()).toEqual([]);
   });
 
+  it('never writes a typing test live: only a checked run does, so it waits to be sent later', async () => {
+    save.mockResolvedValue(true);
+    await recordResult(client, true, test);
+    expect(save).not.toHaveBeenCalled();
+    expect(readPending()).toEqual([test]);
+  });
+
   it('keeps it in the browser when signed out, without Supabase, or when sending fails', async () => {
     save.mockResolvedValue(false);
     await recordResult(client, false, round);

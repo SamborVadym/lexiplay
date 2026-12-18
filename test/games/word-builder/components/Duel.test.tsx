@@ -183,6 +183,10 @@ describe('duels in Word Builder', () => {
     renderAt('/word-builder?play=duel', client);
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`/word-builder/duel/${ID}`));
     expect(rpc.mock.calls.filter(([name]) => name === 'create_duel')).toHaveLength(1);
+    // The new duel's lobby shows, with the invite cards at the lobby's full width (they don't change size).
+    expect(await screen.findByRole('button', { name: 'Start your turn' })).toBeInTheDocument();
+    expect(screen.getByTestId('duel-invite-by-name')).toHaveClass('w-full');
+    expect(screen.getByTestId('duel-invite')).toHaveClass('w-full');
   });
 
   it('starts today’s daily word at once when opened from a “Play today’s challenge” button', async () => {

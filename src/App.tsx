@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { AccountButton } from './components/AccountButton';
 import { Layout } from './components/Layout';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { GAMES } from './data/games';
 import { AuthLandingDialog, DuelsPage, NotFoundPage, PrivacyPage, ProfilePage, RoleQuestion, SignInDialog, StatsPage } from './components/lazy';
 import { useApp } from './hooks/useApp';
@@ -43,6 +44,8 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
+        {/* A dialog whose code can't be downloaded shows the message instead of taking the whole page down. */}
+        <PageErrorBoundary>
         <Suspense fallback={null}>
           {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
           {client && app.askRole && <RoleQuestion />}
@@ -50,6 +53,7 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
             <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
           )}
         </Suspense>
+        </PageErrorBoundary>
       </LanguageContext.Provider>
     </SupabaseContext.Provider>
   );

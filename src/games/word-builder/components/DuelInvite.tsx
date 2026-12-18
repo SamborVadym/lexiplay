@@ -7,7 +7,7 @@ export const DuelInvite = ({ duel }: { duel: DuelView }) => {
   const { t } = useI18n();
   const invite = useDuelInvite(duel);
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="duel-invite">
+    <div className="flex w-full flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="duel-invite">
       <p className="font-semibold text-slate-100">{t('duel.inviteTitle')}</p>
       <label className="flex flex-col gap-1 text-sm text-slate-300">
         {t('duel.linkLabel')}

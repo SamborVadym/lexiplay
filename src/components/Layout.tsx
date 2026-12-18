@@ -5,6 +5,7 @@ import type { Language } from '../types/i18n';
 import type { Theme } from '../types/settings';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { PageErrorBoundary } from './PageErrorBoundary';
 
 type Props = {
   theme: Theme;
@@ -23,9 +24,11 @@ export const Layout = ({ theme, onToggleTheme, onLanguageChange, account }: Prop
     <div className="flex flex-1 flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 pb-[env(safe-area-inset-bottom)]">
         <main className="flex flex-1 flex-col gap-10">
-          <Suspense fallback={<p className="text-slate-400">{t('game.loading')}</p>}>
-            <Outlet />
-          </Suspense>
+          <PageErrorBoundary>
+            <Suspense fallback={<p className="text-slate-400">{t('game.loading')}</p>}>
+              <Outlet />
+            </Suspense>
+          </PageErrorBoundary>
         </main>
         <Footer />
       </div>

@@ -1,15 +1,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState, type FormEvent } from 'react';
 import { resendConfirmation, signInWithGoogle, signInWithPassword, signUpWithPassword } from '../lib/auth';
-import type { AuthMode, AuthOutcome } from '../types/auth';
-import type { Role } from '../types/role';
-import { DEFAULT_ROLE } from '../utils/role';
+import { isNicknameAvailable } from '../lib/identity';
+import type { AuthMode, AuthOutcome, SignUpDetails, SignUpField } from '../types/auth';
 import type { MessageKey } from '../types/i18n';
 import { credentialField, emailError, newPasswordError, passwordStrength } from '../utils/credentials';
+import { checkSignUpFields } from '../utils/signUp';
 import { authRedirectUrl } from '../utils/supabaseConfig';
+import { useSignUpDetails } from './useSignUpDetails';
 
 /**
- * The sign-in dialog: sign in or create an account with email and password, or go to Google. After creating an account
+ * The sign-in dialog: sign in or create an account with email and password, or go to Google. Creating an account also
+ * asks for the profile (nickname, names, level, language, role, daily goal, leaderboards); the nickname is checked
+ * before the account is made. After creating an account
  * (or signing in before confirming the email) it switches to a "check your email" view that can send the link again.
  */
 export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
@@ -17,9 +20,11 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   /** Asked only when creating an account. */
-  const [role, setRole] = useState<Role>(DEFAULT_ROLE);
+  const details = useSignUpDetails();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  /** The sign-up field the error is about, when it is about one of them (the email and password are found from the key). */
+  const [detailField, setDetailField] = useState<SignUpField | null>(null);
   /** The address the confirmation link went to; set = show the "check your email" view. */
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
@@ -30,14 +35,26 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     setPassword('');
   };
 
-  const run = async (address: string, attempt: () => Promise<AuthOutcome>) => {
+  const fail = (key: MessageKey | null, field: SignUpField | null = null) => {
+    setError(key);
+    setDetailField(field);
+  };
+
+  const run = async (address: string, attempt: () => Promise<AuthOutcome | MessageKey>) => {
     setBusy(true);
-    setError(null);
+    fail(null);
     const outcome = await attempt();
     setBusy(false);
-    if (!outcome.ok) setError(outcome.error);
+    if (typeof outcome === 'string') fail(outcome, 'nickname');
+    else if (!outcome.ok) fail(outcome.error);
     else if (outcome.awaitingEmail) awaitEmail(address);
     else onSignedIn();
+  };
+
+  /** A nickname someone already has stops here, before the account is made; if it can't be checked, sign-up goes on. */
+  const signUp = async (address: string, profile: SignUpDetails): Promise<AuthOutcome | MessageKey> => {
+    if ((await isNicknameAvailable(client, profile.nickname)) === false) return 'identity.error.taken';
+    return signUpWithPassword(client, address, password, authRedirectUrl(window.location), profile);
   };
 
   const submit = (event: FormEvent) => {
@@ -46,26 +63,31 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     // Signing in checks only the email: older accounts may have passwords from before the current rule.
     const problem = emailError(address) ?? (mode === 'signUp' ? newPasswordError(password) : null);
     if (problem) {
-      setError(problem);
+      fail(problem);
       return;
     }
-    void run(address, () =>
-      mode === 'signIn'
-        ? signInWithPassword(client, address, password)
-        : signUpWithPassword(client, address, password, authRedirectUrl(window.location), role),
-    );
+    if (mode === 'signIn') {
+      void run(address, () => signInWithPassword(client, address, password));
+      return;
+    }
+    const checked = checkSignUpFields(details.fields);
+    if (!checked.ok) {
+      fail(checked.problem.key, checked.problem.field);
+      return;
+    }
+    void run(address, () => signUp(address, checked.details));
   };
 
   /** From the "check your email" view (again), or from the form after "confirm your email first". */
   const resend = async () => {
     const address = sentTo ?? email.trim();
     setBusy(true);
-    setError(null);
+    fail(null);
     setResent(false);
     const outcome = await resendConfirmation(client, address, authRedirectUrl(window.location));
     setBusy(false);
     if (!outcome.ok) {
-      setError(outcome.error);
+      fail(outcome.error);
       return;
     }
     setResent(sentTo !== null);
@@ -75,11 +97,11 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
   /** On success the browser is already on its way to Google, so the dialog stays as it is. */
   const continueWithGoogle = async () => {
     setBusy(true);
-    setError(null);
+    fail(null);
     const outcome = await signInWithGoogle(client, authRedirectUrl(window.location));
     if (!outcome.ok) {
       setBusy(false);
-      setError(outcome.error);
+      fail(outcome.error);
     }
   };
 
@@ -88,8 +110,8 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     setMode(next);
     setEmail('');
     setPassword('');
-    setRole(DEFAULT_ROLE);
-    setError(null);
+    details.reset();
+    fail(null);
     setSentTo(null);
     setResent(false);
     setBusy(false);
@@ -104,18 +126,18 @@ export const useSignIn = (client: SupabaseClient, onSignedIn: () => void) => {
     mode,
     email,
     password,
-    role,
+    details: details.fields,
     busy,
     error,
     sentTo,
     resent,
     canResend: error === 'auth.error.emailNotConfirmed',
-    errorField: credentialField(error),
+    errorField: credentialField(error) ?? detailField,
     /** Shown while a new password is typed. */
     strength: mode === 'signUp' && password !== '' ? passwordStrength(password) : null,
     setEmail,
     setPassword,
-    setRole,
+    changeDetail: details.change,
     submit,
     resend,
     continueWithGoogle,

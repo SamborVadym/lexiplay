@@ -21,6 +21,7 @@ export const profile = {
   'identity.save': 'Save',
   'identity.error.nameLength': 'A name can be at most 40 characters.',
   'identity.error.nameChars': 'A name can only have letters, spaces, apostrophes and hyphens.',
+  'identity.error.nicknameMissing': 'Choose a nickname.',
   'identity.error.nicknameReserved': 'This nickname is reserved. Choose another one.',
   'identity.error.nicknameLength': 'A nickname needs 3 to 20 characters.',
   'identity.error.nicknameChars': 'A nickname can only have letters, digits, "_", "." and "-".',

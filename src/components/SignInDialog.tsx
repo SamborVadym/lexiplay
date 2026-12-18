@@ -7,7 +7,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useSignIn } from '../hooks/useSignIn';
 import { CheckEmail } from './CheckEmail';
 import { Dialog } from './Dialog';
-import { RolePicker } from './role/RolePicker';
+import { SignUpFields } from './SignUpFields';
 
 const HINT_ID = 'sign-in-password-hint';
 const ERROR_ID = 'sign-in-error';
@@ -88,7 +88,15 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
               />
             </label>
             {signingUp && <PasswordHint id={HINT_ID} strength={form.strength} />}
-            {signingUp && <RolePicker legend={t('role.question')} value={form.role} onChange={form.setRole} disabled={form.busy} />}
+            {signingUp && (
+              <SignUpFields
+                fields={form.details}
+                onChange={form.changeDetail}
+                errorField={form.errorField}
+                errorId={ERROR_ID}
+                disabled={form.busy}
+              />
+            )}
             {form.error && (
               <p id={ERROR_ID} role="alert" className="text-red-400">
                 {t(form.error)}

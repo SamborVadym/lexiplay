@@ -1,8 +1,20 @@
-import type { Settings, Theme } from '../types/settings';
+import type { DailyGoal, Settings, Theme } from '../types/settings';
 import { DEFAULT_LANGUAGE, parseLanguage } from './i18n';
 import { DEFAULT_LEVEL, parseLevel } from './learner';
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', language: DEFAULT_LANGUAGE, level: DEFAULT_LEVEL };
+/** The daily goals people can pick. Keep in step with `handle_new_user` in the database (sign-up). */
+export const DAILY_GOALS: readonly DailyGoal[] = [1, 3, 5];
+
+/** A daily goal the app offers. */
+export const isDailyGoal = (value: unknown): value is DailyGoal => DAILY_GOALS.includes(value as DailyGoal);
+
+/** A daily goal from a form's value; anything else is the default. */
+export const parseDailyGoal = (value: unknown): DailyGoal => {
+  const goal = typeof value === 'string' ? Number(value) : value;
+  return isDailyGoal(goal) ? goal : DEFAULT_SETTINGS.dailyGoal;
+};
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', language: DEFAULT_LANGUAGE, level: DEFAULT_LEVEL, dailyGoal: 3 };
 
 const KEY = 'lexiplay:settings';
 
@@ -10,7 +22,8 @@ const KEY = 'lexiplay:settings';
 export const parseSettings = (raw: unknown): Settings => {
   const value = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const theme = value['theme'] === 'light' || value['theme'] === 'dark' ? value['theme'] : DEFAULT_SETTINGS.theme;
-  return { theme, language: parseLanguage(value['language']), level: parseLevel(value['level']) };
+  const dailyGoal = isDailyGoal(value['dailyGoal']) ? value['dailyGoal'] : DEFAULT_SETTINGS.dailyGoal;
+  return { theme, language: parseLanguage(value['language']), level: parseLevel(value['level']), dailyGoal };
 };
 
 /** Browser storage is sessionStorage only (it is gone when the tab closes). */

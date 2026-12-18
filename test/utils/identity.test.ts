@@ -25,9 +25,14 @@ describe('identity', () => {
 
   it('reports the first problem of the form', () => {
     expect(identityError({ firstName: 'Olena', lastName: null, nickname: 'olena' })).toBeNull();
-    expect(identityError({ firstName: null, lastName: 'a'.repeat(41), nickname: 'x' })).toEqual({
+    expect(identityError({ firstName: null, lastName: 'a'.repeat(41), nickname: 'olena' })).toEqual({
       field: 'lastName',
       key: 'identity.error.nameLength',
+    });
+    // The nickname is required, and checked first.
+    expect(identityError({ firstName: 'Olena', lastName: 'a'.repeat(41), nickname: null })).toEqual({
+      field: 'nickname',
+      key: 'identity.error.nicknameMissing',
     });
     expect(identityError({ firstName: null, lastName: null, nickname: 'x' })).toEqual({
       field: 'nickname',

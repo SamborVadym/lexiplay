@@ -1,8 +1,6 @@
 import type { TypingTestRecord, WordBuilderRound } from '../types/results';
 import type { ActivityDay, DailyProgress, PersonalRecords } from '../types/stats';
 
-/** Results to play a day for the daily goal. */
-const DAILY_GOAL = 3;
 /** Weeks in the profile's activity chart. */
 const ACTIVITY_WEEKS = 12;
 
@@ -28,7 +26,7 @@ const countByDay = (results: readonly Played[]): ReadonlyMap<string, number> => 
 /**
  * Days in a row with at least one result, up to today; a streak that reached yesterday still counts until today ends.
  */
-export const dailyProgress = (results: readonly Played[], now: Date, goal = DAILY_GOAL): DailyProgress => {
+export const dailyProgress = (results: readonly Played[], now: Date, goal: number): DailyProgress => {
   const counts = countByDay(results);
   const today = counts.get(dayKey(now)) ?? 0;
   let streak = 0;

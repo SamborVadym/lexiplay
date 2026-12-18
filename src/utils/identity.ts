@@ -40,11 +40,18 @@ export const nicknameError = (nickname: string | null): MessageKey | null => {
   return RESERVED_NICKNAMES.has(nickname.toLowerCase()) ? 'identity.error.nicknameReserved' : null;
 };
 
-/** The first problem with the whole form and the field it is in, or null. */
+/** A nickname is needed (sign-up, the profile form, the one-time question); then the usual rule. */
+export const requiredNicknameError = (nickname: string | null): MessageKey | null =>
+  nickname === null ? 'identity.error.nicknameMissing' : nicknameError(nickname);
+
+/**
+ * The first problem with the name and nickname, and the field it is in, or null. The nickname is required; an account
+ * that has none yet is asked for one.
+ */
 export const identityError = (identity: Identity): FieldError<keyof Identity> | null => {
-  for (const field of ['firstName', 'lastName', 'nickname'] as const) {
+  for (const field of ['nickname', 'firstName', 'lastName'] as const) {
     const value = identity[field];
-    const key = field === 'nickname' ? nicknameError(value) : nameError(value);
+    const key = field === 'nickname' ? requiredNicknameError(value) : nameError(value);
     if (key) return { field, key };
   }
   return null;

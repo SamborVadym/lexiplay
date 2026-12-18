@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '../types/supabase';
 import { Link } from 'react-router';
 import { EMAIL_MAX, PASSWORD_MAX } from '../utils/credentials';
 import { PasswordHint } from './PasswordHint';

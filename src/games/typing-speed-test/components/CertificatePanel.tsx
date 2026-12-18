@@ -1,5 +1,5 @@
 import { NAME_MAX_LENGTH } from '../utils/certificate';
-import type { Certificate } from '../types/certificate';
+import type { Certificate } from '../hooks/useCertificate';
 import { useI18n } from '../hooks/useI18n';
 
 type CertificatePanelProps = Certificate;

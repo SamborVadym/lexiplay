@@ -1,4 +1,5 @@
-import type { Message, MessageKey } from '../../games/grammar-quiz/types/i18n';
+import type { Message } from '../../types/i18n';
+import type { grammarQuiz as en } from '../en/grammar-quiz';
 
 export const grammarQuiz = {
   'intro.level': 'Твій рівень: {level}',
@@ -29,4 +30,4 @@ export const grammarQuiz = {
   'results.yourAnswer': 'Твоя відповідь: {answer}',
   'results.rightAnswer': 'Правильна відповідь: {answer}',
   'results.newQuestions': 'Нові запитання',
-} as const satisfies Record<MessageKey, Message>;
+} as const satisfies Record<keyof typeof en, Message>;

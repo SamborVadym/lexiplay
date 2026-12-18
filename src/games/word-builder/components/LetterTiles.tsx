@@ -1,4 +1,4 @@
-import { keepInputFocus } from '../utils/focus';
+import { keepInputFocus } from '../hooks/focus';
 import { usedTiles } from '../utils/letters';
 import { useI18n } from '../hooks/useI18n';
 

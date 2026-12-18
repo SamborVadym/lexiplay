@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent, type Ref } from 'react';
 import type { ValidationError } from '../types/game';
 import { useTranslationNote } from '../hooks/useTranslationNote';
-import { keepInputFocus } from '../utils/focus';
+import { keepInputFocus } from '../hooks/focus';
 import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
 import { DefinitionHint } from './DefinitionHint';

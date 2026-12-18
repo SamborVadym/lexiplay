@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '../../types/supabase';
 import { useSignOut } from '../../hooks/useAuth';
 import { useI18n } from '../../hooks/useI18n';
 import { usePasswordChange } from '../../hooks/usePasswordChange';

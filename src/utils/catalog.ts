@@ -1,8 +1,8 @@
 import { fill } from './i18n';
-import type { Language, MessageParams } from '../types/i18n';
+import type { Language, Message, MessageParams } from '../types/i18n';
 
-/** A game's message: plain text, or a plural message with a form per `Intl.PluralRules` category (taken from `count`). */
-export type CatalogMessage = string | ({ other: string } & Partial<Record<Intl.LDMLPluralRule, string>>);
+/** A game's message (see `Message`). */
+export type CatalogMessage = Message;
 
 /** The translate functions for one game's catalogs (`en` is the reference; `uk` has the same keys). */
 export const createCatalog = <Key extends string>(catalogs: Readonly<Record<Language, Readonly<Record<Key, CatalogMessage>>>>) => {

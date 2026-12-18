@@ -167,3 +167,6 @@ export const useCertificate = (result: TestResult | null) => {
     onSubmit,
   };
 };
+
+/** Everything useCertificate gives the certificate panel. */
+export type Certificate = ReturnType<typeof useCertificate>;

@@ -18,15 +18,17 @@ type Props = {
 export const Layout = ({ theme, onToggleTheme, onLanguageChange, account }: Props) => {
   const { t } = useI18n();
   return (
-  <div className="min-h-dvh bg-slate-900 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-100">
-    <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-5 pb-[env(safe-area-inset-bottom)]">
-      <Header theme={theme} onToggleTheme={onToggleTheme} onLanguageChange={onLanguageChange} account={account} />
-      <main className="flex flex-1 flex-col gap-10">
-        <Suspense fallback={<p className="text-slate-400">{t('game.loading')}</p>}>
-          <Outlet />
-        </Suspense>
-      </main>
-      <Footer />
+  <div className="flex min-h-dvh flex-col bg-slate-900 text-slate-100">
+    <Header theme={theme} onToggleTheme={onToggleTheme} onLanguageChange={onLanguageChange} account={account} />
+    <div className="flex flex-1 flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 pb-[env(safe-area-inset-bottom)]">
+        <main className="flex flex-1 flex-col gap-10">
+          <Suspense fallback={<p className="text-slate-400">{t('game.loading')}</p>}>
+            <Outlet />
+          </Suspense>
+        </main>
+        <Footer />
+      </div>
     </div>
   </div>  );
 };

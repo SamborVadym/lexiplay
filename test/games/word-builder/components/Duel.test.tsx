@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { WordBuilder } from '../../../../src/games/word-builder/WordBuilder';
 import { SupabaseContext } from '../../../../src/hooks/useSupabase';
 import { useAppStore } from '../../../../src/store/appStore';
@@ -84,8 +84,38 @@ describe('duels in Word Builder', () => {
     const mine = screen.getByRole('region', { name: 'You' });
     expect(mine).toHaveTextContent('1');
     expect(screen.getByRole('region', { name: 'Ann_A' })).toHaveTextContent('3');
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to Word Builder' }));
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/word-builder$/);
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+  });
+
+  it('has no settings on a duel’s pages, even when they were left open', async () => {
+    signIn();
+    const user = userEvent.setup();
+    const { client } = clientWith({ join_duel: () => DUEL });
+    const Go = () => {
+      const navigate = useNavigate();
+      return (
+        <button type="button" onClick={() => void navigate(`/word-builder/duel/${ID}`)}>
+          open duel
+        </button>
+      );
+    };
+    render(
+      <MemoryRouter initialEntries={['/word-builder']}>
+        <SupabaseContext value={client}>
+          <Routes>
+            <Route path="/word-builder/*" element={<WordBuilder />} />
+          </Routes>
+          <Go />
+        </SupabaseContext>
+      </MemoryRouter>,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'open duel' }));
+    expect(await screen.findByText('Ann_A challenges you!')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
   it('shows the player who finishes last who won, with both scores, as soon as the turn is saved', async () => {

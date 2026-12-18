@@ -21,7 +21,7 @@ export const WordBuilder = () => {
     <CollectionContext value={app.collection}>
     <div data-animations={settings.animations ? 'on' : 'off'} className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-8 pt-2 text-slate-100">
       <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
-      <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
+      {app.showSettings && <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />}
       <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
       {app.page === 'settings' && (
         <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closePage} />

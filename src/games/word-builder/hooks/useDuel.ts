@@ -15,7 +15,9 @@ type Loaded = { key: string; duel: DuelView | 'missing' | null };
 /** A duel's lobby: the duel as the viewer sees it (joining it when signed in), read again with `reload`. */
 export const useDuel = (id: string) => {
   const client = useSupabase();
-  const signedIn = useAppStore((state) => state.auth.status === 'signedIn');
+  const status = useAppStore((state) => state.auth.status);
+  // A guest session plays duels like an account.
+  const signedIn = status === 'signedIn' || status === 'guest';
   const openSignIn = useAppStore((state) => state.openDialog);
   const key = `${id}:${signedIn ? 'in' : 'out'}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -43,6 +45,7 @@ export const useDuel = (id: string) => {
   return {
     available: client !== null,
     signedIn,
+    guest: status === 'guest',
     loading: client !== null && fresh === undefined,
     missing: fresh === 'missing',
     failed: fresh === null,

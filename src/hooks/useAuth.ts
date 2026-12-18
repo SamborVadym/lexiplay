@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { signOut, toAccount } from '../lib/auth';
+import { signOut, statusOf, toAccount } from '../lib/auth';
 import { useAppStore } from '../store/appStore';
 import type { Account, AuthStatus } from '../types/auth';
 import { useSupabase } from './useSupabase';
@@ -19,8 +19,7 @@ export const useAuthSync = (client: SupabaseClient | null): void => {
       return undefined;
     }
     const { data } = client.auth.onAuthStateChange((_event, session) => {
-      const account = toAccount(session?.user);
-      setAuth(account ? 'signedIn' : 'signedOut', account);
+      setAuth(statusOf(session?.user), toAccount(session?.user));
     });
     return () => data.subscription.unsubscribe();
   }, [client, setAuth]);

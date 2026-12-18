@@ -5,7 +5,10 @@ import { duelColumns, personName } from '../utils/duel';
 
 type Props = { duel: DuelView; avatarOf: (path: string | null) => string | null };
 
-/** A decided duel: both players side by side with their scores and words; words both found are marked. */
+/**
+ * Both players side by side with their scores and words; words both found are marked. Before the duel is decided the
+ * other side says only that it hasn't played yet.
+ */
 export const DuelResult = ({ duel, avatarOf }: Props) => {
   const { t } = useI18n();
   const columns = duelColumns(duel);
@@ -35,7 +38,7 @@ export const DuelResult = ({ duel, avatarOf }: Props) => {
               </ul>
             </>
           ) : (
-            <p className="text-slate-400">{t('duel.noTurn')}</p>
+            <p className="text-slate-400">{t(duel.status === 'done' ? 'duel.noTurn' : 'duel.notYet')}</p>
           )}
         </section>
       ))}

@@ -84,4 +84,4 @@ $$;
 
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
-select private.record_migration('20261218140000_signup_profile');
+select private.record_migration('20261218160000_signup_profile');

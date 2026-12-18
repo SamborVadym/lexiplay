@@ -1,4 +1,4 @@
--- Cases for sign-up fields (20261218140000_signup_profile), run by `npm run test:sql` (see scripts/test-sql.mjs).
+-- Cases for sign-up fields (20261218160000_signup_profile), run by `npm run test:sql` (see scripts/test-sql.mjs).
 
 -- case: a new account takes the nickname, names, level, language, daily goal and leaderboard choice from sign-up
 insert into auth.users (id, raw_user_meta_data) values

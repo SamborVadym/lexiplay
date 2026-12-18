@@ -411,3 +411,26 @@ insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('2
 insert into public.duels (id, creator, invited, big_word) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'trouble');
 delete from auth.users where id = '22222222-2222-2222-2222-222222222222';
 select invited is null as open_again, (select count(*) from public.duels) as duels from public.duels
+-- case: a duel shows the other player's nickname, else their first name even when it isn't public; never the last name
+insert into public.words (word, is_answer, is_big) values ('trouble', false, true);
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set first_name = 'Anna', last_name = 'Koval' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set first_name = 'Bohdan', nickname = 'Bob_B' where id = '22222222-2222-2222-2222-222222222222';
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+create temporary table duel on commit drop as select public.create_duel() as id;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', true);
+create temporary table seen on commit drop as select public.join_duel((select id from duel)) as view;
+do $$
+declare
+  view jsonb := (select view from seen);
+  listed jsonb := public.my_duels('all');
+begin
+  if view -> 'creator' ->> 'name' <> 'Anna' or view -> 'opponent' ->> 'name' <> 'Bob_B' or view::text like '%Koval%' then
+    raise exception 'unexpected names: %', view;
+  end if;
+  if listed -> 'items' -> 0 -> 'opponent' ->> 'name' <> 'Anna' then
+    raise exception 'the duel list must name the creator: %', listed;
+  end if;
+end;
+$$;
+select 'checked' as names

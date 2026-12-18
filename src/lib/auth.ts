@@ -1,5 +1,5 @@
 import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js';
-import type { Account, AuthOutcome, SignUpDetails } from '../types/auth';
+import type { Account, AuthOutcome, AuthStatus, SignUpDetails } from '../types/auth';
 import type { MessageKey } from '../types/i18n';
 
 /** The few Supabase Auth error codes worth their own message; everything else gets the generic one. */
@@ -19,6 +19,26 @@ export const authErrorKey = (error: Pick<AuthError, 'code'>): MessageKey =>
   (error.code ? ERROR_KEYS[error.code] : undefined) ?? 'auth.error.generic';
 
 export const toAccount = (user: User | null | undefined): Account | null => (user ? { id: user.id, email: user.email ?? '' } : null);
+
+/** Who the session belongs to: nobody, a guest (an anonymous user, see `signInAsGuest`) or a member. */
+export const statusOf = (user: User | null | undefined): AuthStatus => {
+  if (!user) return 'signedOut';
+  return user.is_anonymous ? 'guest' : 'signedIn';
+};
+
+/**
+ * A guest session (Supabase anonymous sign-in) for playing a duel without an account: `ok`, `off` when anonymous
+ * sign-ins are switched off in Supabase, or `failed`.
+ */
+export const signInAsGuest = async (client: SupabaseClient): Promise<'ok' | 'off' | 'failed'> => {
+  try {
+    const { error } = await client.auth.signInAnonymously();
+    if (!error) return 'ok';
+    return error.code === 'anonymous_provider_disabled' ? 'off' : 'failed';
+  } catch {
+    return 'failed';
+  }
+};
 
 const failed = (error: unknown): AuthOutcome => ({
   ok: false,

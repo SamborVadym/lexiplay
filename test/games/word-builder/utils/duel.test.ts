@@ -37,8 +37,8 @@ describe('duels', () => {
       status: 'ready',
       me: 'opponent',
       deadline: '2026-12-17T10:00:00Z',
-      creator: { name: 'Ann_A', avatar: null, deleted: false },
-      opponent: { name: null, avatar: 'u2/a.webp', deleted: false },
+      creator: { name: 'Ann_A', avatar: null, deleted: false, guest: false },
+      opponent: { name: null, avatar: 'u2/a.webp', deleted: false, guest: false },
       mine: { turn: 'ready', score: null, words: [], longest: null },
       theirs: { turn: 'done', score: null, words: [], longest: null },
       bigWord: null,
@@ -72,7 +72,7 @@ describe('duels', () => {
     const played = { turn: 'done' as const, score: 3, words: [], longest: 4 };
     expect(duelStage(view({ mine: played }), true)).toBe('waitingTurn');
     expect(duelStage(view({ mine: played, opponent: null }), true)).toBe('waitingJoin');
-    expect(otherPlayer(view())).toEqual({ name: 'Ann_A', avatar: null, deleted: false });
+    expect(otherPlayer(view())).toEqual({ name: 'Ann_A', avatar: null, deleted: false, guest: false });
     expect(otherPlayer(view({ me: 'creator' }))?.avatar).toBe('u2/a.webp');
   });
 
@@ -114,6 +114,12 @@ describe('duels', () => {
     expect(winnerPerson({ ...gone, winner: 'creator' })).toBe(gone.creator);
     expect(winnerPerson({ ...gone, winner: 'opponent' })).toBe(gone.opponent);
     expect(winnerPerson({ ...gone, winner: 'draw' })).toBeNull();
+  });
+
+  it('marks a guest by name, or calls them a guest', () => {
+    const named = parseDuel({ ...RAW, opponent: { name: 'Olena', avatar: null, guest: true } }) as DuelView;
+    expect(personName(named.opponent)).toBe('Olena (guest)');
+    expect(personName({ name: null, avatar: null, deleted: false, guest: true })).toBe('Guest');
   });
 
   it('puts the viewer first in a result, whichever side they are', () => {

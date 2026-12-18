@@ -24,7 +24,7 @@ export const duelPath = (id: string): string => `/word-builder/duel/${id}`;
 export const duelUrl = (id: string, base = SHARE_URL): string => `${base}/duel/${id}`;
 
 const parsePerson = (raw: unknown): DuelPerson | null =>
-  isRecord(raw) ? { name: text(raw['name']), avatar: text(raw['avatar']), deleted: raw['deleted'] === true } : null;
+  isRecord(raw) ? { name: text(raw['name']), avatar: text(raw['avatar']), deleted: raw['deleted'] === true, guest: raw['guest'] === true } : null;
 
 const TURNS: readonly DuelSide['turn'][] = ['none', 'ready', 'playing', 'done'];
 
@@ -72,9 +72,12 @@ export const duelColumns = (duel: DuelView): [DuelColumn, DuelColumn] => {
   ];
 };
 
-/** How a player is called: their name, "deleted player" once they left, else a friend. */
-export const personName = (person: DuelPerson | null | undefined, t: Translate = defaultTranslate): string =>
-  person?.deleted ? t('duel.deletedPlayer') : (person?.name ?? t('duel.friend'));
+/** How a player is called: their name ("(guest)" after a guest's), "deleted player" once they left, else a guest or a friend. */
+export const personName = (person: DuelPerson | null | undefined, t: Translate = defaultTranslate): string => {
+  if (person?.deleted) return t('duel.deletedPlayer');
+  if (person?.guest) return person.name ? t('duel.guestName', { name: person.name }) : t('duel.guest');
+  return person?.name ?? t('duel.friend');
+};
 
 /** For someone who isn't one of the players: the winner's (null: a draw or no winner), as `get_duel` names them. */
 export const winnerPerson = (duel: DuelView): DuelPerson | null => {
@@ -89,7 +92,7 @@ export const otherPlayer = (duel: DuelView): DuelPerson | null => (duel.me === '
 
 /** What the lobby shows the viewer. */
 export type DuelStage =
-  | 'signIn' // signed out: sign in to accept
+  | 'signIn' // signed out: play as a guest or sign in to accept
   | 'taken' // two other players
   | 'reserved' // waiting for another, invited player
   | 'expired'
@@ -99,6 +102,7 @@ export type DuelStage =
   | 'waitingTurn' // you played; the other player hasn't
   | 'done';
 
+/** `signedIn`: the viewer has a session (an account or a guest one). */
 export const duelStage = (duel: DuelView, signedIn: boolean): DuelStage => {
   if (duel.status === 'done') return 'done';
   if (!duel.me) {

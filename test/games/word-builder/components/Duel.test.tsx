@@ -160,6 +160,53 @@ describe('duels in Word Builder', () => {
     expect(rpc).toHaveBeenCalledWith('cancel_duel', { p_duel: ID });
   });
 
+  it('lets a visitor play as a guest under their name', async () => {
+    const user = userEvent.setup();
+    let guestsOn = false;
+    const { rpc, client } = clientWith({
+      get_duel: () => ({ ...DUEL, me: null, mine: null, theirs: null }),
+      join_duel: () => DUEL,
+      set_guest_name: () => ({ name: 'Olena', avatar: null, guest: true }),
+    });
+    const signInAnonymously = jest.fn(async () => {
+      if (!guestsOn) return { data: {}, error: { code: 'anonymous_provider_disabled', message: 'off' } };
+      act(() => useAppStore.getState().setAuth('guest', { id: 'g1', email: '' }));
+      return { data: {}, error: null };
+    });
+    Object.assign(client, { auth: { signInAnonymously } });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    const play = await screen.findByRole('button', { name: 'Play as a guest' });
+    await user.click(play);
+    expect(screen.getByRole('alert')).toHaveTextContent('Type your name');
+    expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveAttribute('aria-invalid', 'true');
+    await user.type(screen.getByRole('textbox', { name: 'Your name' }), '<b>');
+    await user.click(play);
+    expect(screen.getByRole('alert')).toHaveTextContent('Use letters');
+    await user.clear(screen.getByRole('textbox', { name: 'Your name' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your name' }), ' Olena ');
+    await user.click(play);
+    expect(await screen.findByRole('alert')).toHaveTextContent('isn’t available right now');
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+
+    guestsOn = true;
+    await user.click(play);
+    expect(await screen.findByRole('button', { name: 'Start your turn' })).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith('set_guest_name', { p_name: 'Olena' });
+    expect(rpc).toHaveBeenCalledWith('join_duel', { p_duel: ID });
+  });
+
+  it('offers a guest an account once the duel is over', async () => {
+    act(() => useAppStore.getState().setAuth('guest', { id: 'g1', email: '' }));
+    const user = userEvent.setup();
+    const { client } = clientWith({
+      join_duel: () => ({ ...DUEL, status: 'done', winner: 'me', mine: { turn: 'done', score: 3 }, theirs: { turn: 'done', score: 1 } }),
+    });
+    renderAt(`/word-builder/duel/${ID}`, client);
+    expect(await screen.findByText('You won!')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(useAppStore.getState().dialog).toBe('signIn');
+  });
+
   it('asks a visitor to sign in, and says when a duel is taken, expired, missing or unreadable', async () => {
     const user = userEvent.setup();
     const { rpc, client } = clientWith({ get_duel: () => ({ ...DUEL, me: null, mine: null, theirs: null }) });

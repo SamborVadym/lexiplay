@@ -43,7 +43,8 @@ with files (version, name) as (
     ('20261218110000', '20261218110000_keep_duels_on_delete_results'),
     ('20261218120000', '20261218120000_duel_invites'),
     ('20261218130000', '20261218130000_typing_runs'),
-    ('20261218143000', '20261218143000_duel_names')
+    ('20261218143000', '20261218143000_duel_names'),
+    ('20261218150000', '20261218150000_duel_guests')
 )
 select
   coalesce(f.version, a.version) as version,

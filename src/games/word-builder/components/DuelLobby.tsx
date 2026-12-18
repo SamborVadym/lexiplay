@@ -7,6 +7,7 @@ import { CancelDuel } from './CancelDuel';
 import { HomeButton } from '../../../components/HomeButton';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
+import { GuestPlay } from './GuestPlay';
 import { InviteByName } from './InviteByName';
 
 const OUTCOME_KEY = {
@@ -63,7 +64,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {stage === 'signIn' && (
         <>
           <p className="text-slate-300">{t('duel.signInText')}</p>
-          <button type="button" onClick={lobby.signIn} className={button}>
+          <GuestPlay />
+          <p className="text-slate-400">{t('duel.guest.or')}</p>
+          <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
             {t('duel.signIn')}
           </button>
         </>
@@ -111,7 +114,17 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
             </p>
           )}
           {duel.me ? (
-            <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+            <>
+              <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
+              {lobby.guest && (
+                <>
+                  <p className="text-slate-300">{t('duel.guest.keep')}</p>
+                  <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
+                    {t('duel.guest.signUp')}
+                  </button>
+                </>
+              )}
+            </>
           ) : (
             <>
               {(duel.winner === 'creator' || duel.winner === 'opponent') && (

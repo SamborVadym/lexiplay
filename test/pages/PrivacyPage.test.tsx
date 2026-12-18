@@ -25,10 +25,10 @@ describe('privacy', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
     expect(screen.queryByText(/Результати ігор зберігаються/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Ще немає акаунта? Створи його' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ще немає акаунта? Створи його' }));
     expect(screen.getByText(/Результати ігор зберігаються/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Як ми це використовуємо' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Конфіденційність' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Конфіденційність' })).toBeInTheDocument();
   });
 });

@@ -28,9 +28,9 @@ const typePasswords = async (password: string, repeat: string) => {
 };
 
 describe('the profile page', () => {
-  it('says accounts are unavailable without Supabase', () => {
+  it('says accounts are unavailable without Supabase', async () => {
     renderProfile();
-    expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
     expect(screen.getByText('Акаунти зараз недоступні.')).toBeInTheDocument();
   });
 

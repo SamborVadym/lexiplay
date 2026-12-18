@@ -74,7 +74,7 @@ describe('routing', () => {
 
   it('shows a page for an unknown route, with a way home', async () => {
     renderAt('/nope');
-    expect(screen.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Сторінку не знайдено' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'На головну' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
   });

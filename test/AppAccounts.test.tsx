@@ -25,7 +25,7 @@ describe('accounts', () => {
     renderApp({ client: fake.client });
     await userEvent.click(await screen.findByRole('button', { name: 'Увійти' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Вхід у Lexiplay' });
+    const dialog = await screen.findByRole('dialog', { name: 'Вхід у Lexiplay' });
     expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Продовжити з Google' })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Email'), ' olena@example.com ');
@@ -48,7 +48,7 @@ describe('accounts', () => {
     renderApp({ client: fake.client });
     await userEvent.click(await screen.findByRole('link', { name: 'Твій профіль (olena@example.com)' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Твій профіль' })).toBeInTheDocument();
     expect(screen.getByText('olena@example.com')).toBeInTheDocument();
     const level = screen.getByRole('combobox', { name: 'Твій рівень англійської' });
     await waitFor(() => expect(level).toHaveValue('beginner'));

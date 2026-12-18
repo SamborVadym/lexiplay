@@ -46,7 +46,7 @@ describe('statistics on the home page', () => {
     expect(within(block).getByText('1,234')).toBeInTheDocument();
     expect(within(block).queryByText(/Days in a row/)).not.toBeInTheDocument();
     await userEvent.click(within(block).getByRole('link', { name: 'All statistics and leaderboards →' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Statistics' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Statistics' })).toBeInTheDocument();
     expect(await screen.findByText('Played in the last 24 hours')).toBeInTheDocument();
   });
 

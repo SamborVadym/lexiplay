@@ -1,21 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { AccountButton } from './components/AccountButton';
-import { AuthLandingDialog } from './components/AuthLandingDialog';
 import { Layout } from './components/Layout';
-import { RoleQuestion } from './components/role/RoleQuestion';
-import { SignInDialog } from './components/SignInDialog';
 import { GAMES } from './data/games';
+import { AuthLandingDialog, DuelsPage, NotFoundPage, PrivacyPage, ProfilePage, RoleQuestion, SignInDialog, StatsPage } from './components/lazy';
 import { useApp } from './hooks/useApp';
 import { LanguageContext } from './hooks/useI18n';
 import { SupabaseContext } from './hooks/useSupabase';
 import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { PrivacyPage } from './pages/PrivacyPage';
-import { StatsPage } from './pages/StatsPage';
-import { DuelsPage } from './pages/DuelsPage';
-import { ProfilePage } from './pages/ProfilePage';
 import type { AuthLanding } from './types/auth';
 
 /** `client` is null where Supabase isn't configured: the site then works as before, without sign-in. */
@@ -49,11 +43,13 @@ export const App = ({ client = null, google = false, landing = null }: Props) =>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
-        {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
-        {client && app.askRole && <RoleQuestion />}
-        {app.dialog === 'landing' && app.landing && (
-          <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
-        )}
+        <Suspense fallback={null}>
+          {client && app.dialog === 'signIn' && <SignInDialog client={client} google={google} onClose={app.closeDialog} />}
+          {client && app.askRole && <RoleQuestion />}
+          {app.dialog === 'landing' && app.landing && (
+            <AuthLandingDialog landing={app.landing} onSignIn={app.openSignIn} onClose={app.closeDialog} />
+          )}
+        </Suspense>
       </LanguageContext.Provider>
     </SupabaseContext.Provider>
   );

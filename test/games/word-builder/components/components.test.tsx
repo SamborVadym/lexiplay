@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from '../../../mocks/renderInRouter';
 import userEvent from '@testing-library/user-event';
 import { EndGameButton } from '../../../../src/games/word-builder/components/EndGameButton';
 import { GameScreen } from '../../../../src/games/word-builder/components/GameScreen';

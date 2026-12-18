@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { EnglishTraps } from '../../../src/games/english-traps/EnglishTraps';
 import { FALLBACK_TRAPS } from '../../../src/games/english-traps/data/fallbackTraps';
 import { LanguageContext } from '../../../src/hooks/useI18n';

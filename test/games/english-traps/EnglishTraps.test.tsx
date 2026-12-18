@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../../mocks/renderInRouter';
 import { EnglishTraps } from '../../../src/games/english-traps/EnglishTraps';
 import { FALLBACK_TRAPS } from '../../../src/games/english-traps/data/fallbackTraps';
 import type { Trap } from '../../../src/games/english-traps/types/traps';
@@ -39,6 +40,7 @@ describe('English Traps', () => {
     }
 
     expect(screen.getByTestId('traps-score')).toHaveTextContent('9 of 10 right');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     const review = screen.getByRole('heading', { name: 'Review these' }).parentElement as HTMLElement;
     expect(within(review).getByText(first.prompt)).toBeInTheDocument();
     expect(within(review).getByText(`Right answer: ${first.options[first.correctIndex]}`)).toBeInTheDocument();

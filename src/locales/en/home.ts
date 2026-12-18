@@ -12,6 +12,7 @@ export const home = {
   'games.more': 'More games and tools are on the way.',
   'game.loading': 'Loading the game…',
   'game.back': '← All games',
+  'game.home': 'Home',
   'game.play': 'Play',
   'game.word-builder.title': 'Word Builder',
   'game.word-builder.description':

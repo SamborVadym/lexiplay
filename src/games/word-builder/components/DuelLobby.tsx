@@ -4,6 +4,7 @@ import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
 import { otherPlayer, personName, waitingKey, winnerPerson } from '../utils/duel';
 import { CancelDuel } from './CancelDuel';
+import { HomeButton } from '../../../components/HomeButton';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
 import { InviteByName } from './InviteByName';
@@ -131,6 +132,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           {t('duel.refresh')}
         </button>
       )}
+      {stage === 'done' && <HomeButton />}
       <Link to="/word-builder" className="text-amber-400 underline-offset-4 hover:underline">
         {t('duel.back')}
       </Link>

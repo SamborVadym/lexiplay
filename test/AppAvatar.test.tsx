@@ -19,6 +19,7 @@ const openAccount = async (profile: Record<string, unknown> = {}) => {
     </MemoryRouter>,
   );
   await userEvent.click(await screen.findByRole('link', { name: 'Твій профіль (olena.k@example.com)' }));
+  await screen.findByRole('heading', { level: 1, name: 'Твій профіль' });
   return fake;
 };
 

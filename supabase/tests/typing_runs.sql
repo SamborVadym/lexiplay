@@ -1,4 +1,4 @@
--- Cases for server-checked Typing Speed Test runs (20261218120000_typing_runs.sql), run by `npm run test:sql`.
+-- Cases for server-checked Typing Speed Test runs (20261218130000_typing_runs.sql), run by `npm run test:sql`.
 -- Every case builds its texts with `words(n)`: n distinct words like "wab12" (about 6 letters each), so 150 words is
 -- about 1,000 letters and 400 words about 2,800.
 

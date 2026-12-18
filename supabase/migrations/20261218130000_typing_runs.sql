@@ -9,7 +9,7 @@
 -- that it looks like real text (see `typing_text_ok`), and a script that types the text at a human speed still gets a score
 -- (about 180 wpm at most counts on the boards). It removes the cheap cheats: a made-up result, an easy text, a test that
 -- took no time.
--- Run once in the SQL Editor, after 20261218110000_keep_duels_on_delete_results.sql.
+-- Run once in the SQL Editor, after 20261218120000_duel_invites.sql (PR 87).
 
 create table public.typing_runs (
   id uuid primary key default gen_random_uuid(),

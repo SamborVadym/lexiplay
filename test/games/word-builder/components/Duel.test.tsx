@@ -200,8 +200,8 @@ describe('duels in Word Builder', () => {
     await user.click(screen.getByRole('button', { name: 'End game' }));
     await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
     await user.click(screen.getByRole('button', { name: 'Play again' }));
-    await user.click(screen.getByRole('button', { name: 'Start' }));
-    expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+    // A new round starts at once, by the player's own settings.
+    expect(await screen.findByRole('timer')).toHaveTextContent('3:00');
   });
 
   it('shows both players side by side, with no rematch or refresh once the duel is over', async () => {

@@ -191,6 +191,8 @@ export const useGame = ({
   /** A normal round, by the player's settings or, for this round only, by `custom` rules (a leaderboard's button). */
   const start = (custom: RoundRules | null = null) => {
     setSession(null);
+    // A finished daily round's result must not be shown on the next (plain) one.
+    setCheckedResult(null);
     if (rounds) void startFromDatabase(rounds, null, custom);
     else begin(pickRandom(bigWords, random), null, null, rulesFor(null, custom));
   };
@@ -341,6 +343,11 @@ export const useGame = ({
     starting,
     startFailed,
     reset,
+    /**
+     * "Play again": a plain round starts at once with a new random big word. The daily word and duel turns can't be
+     * played twice, so those go back to the start screen (or the duel page).
+     */
+    playAgain: () => (session !== null || dailyDate !== null ? reset() : start()),
     handleChange,
     handleSubmit,
     tap,

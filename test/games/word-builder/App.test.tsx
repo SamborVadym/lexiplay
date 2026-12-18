@@ -68,7 +68,9 @@ describe('WordBuilder', () => {
 
     await user.click(screen.getByRole('button', { name: 'Show all words' }));
     await user.click(screen.getByRole('button', { name: 'Play again' }));
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    // A new round starts at once, with no stop at the start screen.
+    expect(await screen.findByRole('timer')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
   });
 });
 
@@ -153,7 +155,7 @@ describe('WordBuilder extras', () => {
     expect(screen.getByText('Game played')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
-    expect(screen.getByText('Average words')).toBeInTheDocument();
+    expect(await screen.findByRole('timer')).toBeInTheDocument();
     jest.useRealTimers();
   });
 });

@@ -111,7 +111,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         stats={stats}
         showAll={game.showAll}
         onToggleShowAll={game.toggleShowAll}
-        onPlayAgain={game.reset}
+        onPlayAgain={game.playAgain}
       />
     );
   }

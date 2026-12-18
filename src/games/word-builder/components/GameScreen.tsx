@@ -99,7 +99,8 @@ export const GameScreen = ({
               autoCorrect="off"
               spellCheck={false}
               placeholder={t('game.placeholder')}
-              className="w-full rounded-lg bg-slate-800 py-3 pr-11 pl-4 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 focus:ring-amber-400"
+              // Room for the clear button only while it shows, so the placeholder isn't cut off.
+              className={`w-full rounded-lg bg-slate-800 py-3 pl-4 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 text-ellipsis placeholder:text-sm sm:placeholder:text-base focus:ring-amber-400 ${input === '' ? 'pr-4' : 'pr-11'}`}
             />
             {onClear && input !== '' && (
               <button

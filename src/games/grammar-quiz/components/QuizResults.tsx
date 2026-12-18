@@ -58,7 +58,7 @@ export const QuizResults = ({ summary, explainIn, onNewQuestions }: Props) => {
         </ul>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onNewQuestions} className="rounded-xl bg-violet-500 px-5 py-2.5 font-semibold text-white">
+        <button type="button" onClick={onNewQuestions} className="rounded-xl bg-violet-600 px-5 py-2.5 font-semibold text-white">
           {t('results.newQuestions')}
         </button>
       </div>

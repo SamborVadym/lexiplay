@@ -1,0 +1,17 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { fetchAchievements } from '../../src/lib/achievements';
+
+const withRpc = (rpc: () => Promise<unknown>) => ({ rpc }) as unknown as SupabaseClient;
+
+describe('fetchAchievements', () => {
+  it('reads the counts from my_achievements', async () => {
+    const rpc = jest.fn(async () => ({ data: { results: 1, games: 1, streak: 1, early: 0, night: 0, photo: 0, duel_wins: 0, words: 3, long_word: 3, daily: 0, typing_wpm: 0, typing_perfect: 0, traps_best: 0, grammar_best: 0, sentences: 0, memory_boards: 0, memory_clean: 0, memory_fastest_ms: null }, error: null }));
+    await expect(fetchAchievements(withRpc(rpc))).resolves.toEqual(expect.objectContaining({ results: 1, words: 3 }));
+    expect(rpc).toHaveBeenCalledWith('my_achievements');
+  });
+
+  it('gives null when they can’t be read', async () => {
+    await expect(fetchAchievements(withRpc(async () => ({ data: null, error: { message: 'no' } })))).resolves.toBeNull();
+    await expect(fetchAchievements(withRpc(async () => Promise.reject(new Error('offline'))))).resolves.toBeNull();
+  });
+});

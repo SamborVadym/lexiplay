@@ -1,0 +1,77 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { App } from '../src/App';
+import { useAppStore } from '../src/store/appStore';
+import { fakeSupabase } from './mocks/fakeSupabase';
+
+const user = { id: 'u1', email: 'olena.k@example.com' };
+const COUNTS = {
+  results: 12, games: 2, streak: 3, early: 0, night: 0, photo: 0, duel_wins: 0, words: 150, long_word: 6, daily: 0,
+  typing_wpm: 31, typing_perfect: 0, traps_best: 0, grammar_best: 0, sentences: 0, memory_boards: 1, memory_clean: 0,
+  memory_fastest_ms: null,
+};
+
+const openProfile = async (counts: unknown = COUNTS, preferences: Record<string, unknown> = {}) => {
+  const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'en', nickname: 'olena', preferences } });
+  fake.rpc.mockImplementation(async (name: string) =>
+    name === 'my_achievements' ? { data: counts, error: null } : { data: null, error: { message: `no function ${name}` } },
+  );
+  render(
+    <MemoryRouter>
+      <App client={fake.client} />
+    </MemoryRouter>,
+  );
+  await userEvent.click(await screen.findByRole('link', { name: 'Your profile (olena.k@example.com)' }));
+  return { fake, section: await screen.findByRole('region', { name: 'Achievements' }) };
+};
+
+const headerLink = () => screen.getByRole('link', { name: 'Your profile (olena.k@example.com)' });
+
+describe('achievements on the profile', () => {
+  it('shows every badge by game with its level and progress, from the server’s counts', async () => {
+    const { fake, section } = await openProfile();
+    // Streak 1, regular 1, explorer 1, word hunter 1, long word 1, speed 1, memory boards 1.
+    expect(await within(section).findByText('Badge levels earned: 7 of 46')).toBeInTheDocument();
+    expect(within(section).getByRole('heading', { name: 'Word Builder' })).toBeInTheDocument();
+    expect(within(section).getByRole('heading', { name: 'All games' })).toBeInTheDocument();
+    const streak = within(section).getByTestId('badge-streak');
+    expect(streak).toHaveAttribute('data-level', '1');
+    expect(streak).toHaveTextContent('Level 1 of 3');
+    expect(streak).toHaveTextContent('3 / 7');
+    expect(within(section).getByTestId('badge-memoryFast')).toHaveTextContent('Next: under 60 s');
+    expect(within(section).getByTestId('badge-photogenic')).toHaveTextContent('0 / 1');
+    // Read on sign-in and again when the profile opened.
+    expect(fake.rpc.mock.calls.filter(([name]) => name === 'my_achievements').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('unlocks frames by the levels earned; the picked one goes round the photo and to the account', async () => {
+    const { fake, section } = await openProfile();
+    await within(section).findByText('Badge levels earned: 7 of 46');
+    expect(within(section).getByTestId('frame-none')).toHaveAttribute('aria-pressed', 'true');
+    expect(within(section).getByTestId('frame-sky')).toBeDisabled();
+    expect(within(section).getByTestId('frame-sky')).toHaveTextContent('Levels needed: 12');
+    expect(headerLink().querySelector('[data-frame]')).toBeNull();
+
+    await userEvent.click(within(section).getByTestId('frame-emerald'));
+    expect(within(section).getByTestId('frame-emerald')).toHaveAttribute('aria-pressed', 'true');
+    expect(headerLink().querySelector('[data-frame]')).toHaveAttribute('data-frame', 'emerald');
+    expect(sessionStorage.getItem('sokeeable:avatar-frame')).toBe('emerald');
+    await waitFor(() => expect(fake.updates).toContainEqual({ preferences: expect.objectContaining({ avatarFrame: 'emerald' }) }));
+  });
+
+  it('takes the account’s frame on sign-in, but shows it only while the badges unlock it', async () => {
+    const { section } = await openProfile({ ...COUNTS, results: 0, games: 0, streak: 0, words: 0, long_word: 0, typing_wpm: 0, memory_boards: 0 }, { avatarFrame: 'amber' });
+    await within(section).findByText('Badge levels earned: 0 of 46');
+    await waitFor(() => expect(useAppStore.getState().avatarFrame).toBe('amber'));
+    expect(within(section).getByTestId('frame-none')).toHaveAttribute('aria-pressed', 'true');
+    expect(headerLink().querySelector('[data-frame]')).toBeNull();
+  });
+
+  it('says it is reading until the counts arrive, and stays that way when they can’t be read', async () => {
+    const { section } = await openProfile(null);
+    await act(async () => {});
+    expect(within(section).getByText('Reading your badges…')).toBeInTheDocument();
+    expect(within(section).getByTestId('badge-streak')).toHaveAttribute('data-level', '0');
+  });
+});

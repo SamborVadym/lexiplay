@@ -1,0 +1,73 @@
+/** The counts `my_achievements` works out on the server from the player's own rows. */
+export type AchievementProgress = {
+  results: number;
+  games: number;
+  streak: number;
+  early: number;
+  night: number;
+  photo: number;
+  duelWins: number;
+  words: number;
+  longWord: number;
+  daily: number;
+  typingWpm: number;
+  typingPerfect: number;
+  trapsBest: number;
+  grammarBest: number;
+  sentences: number;
+  memoryBoards: number;
+  memoryClean: number;
+  /** The fastest Memory Match board at a person's pace, or null before the first one. */
+  memoryFastestMs: number | null;
+};
+
+type AchievementMetric = keyof AchievementProgress;
+
+type AchievementId =
+  | 'streak'
+  | 'regular'
+  | 'explorer'
+  | 'duelist'
+  | 'earlyBird'
+  | 'nightOwl'
+  | 'photogenic'
+  | 'wordHunter'
+  | 'longWord'
+  | 'dailyWord'
+  | 'speed'
+  | 'flawless'
+  | 'trapStreak'
+  | 'grammarStreak'
+  | 'firstTry'
+  | 'memoryBoards'
+  | 'memoryClean'
+  | 'memoryFast';
+
+/** The platform's own badges, or the game a badge belongs to (its id in `src/data/games.ts`). */
+export type AchievementGroup = 'platform' | 'word-builder' | 'typing-speed-test' | 'english-traps' | 'grammar-quiz' | 'sentence-builder' | 'memory-match';
+
+/**
+ * A badge: the count it watches and the goal of each level, easiest first. `lower`: a smaller count is better (a time),
+ * so a level is reached under its goal.
+ */
+export type Achievement = {
+  id: AchievementId;
+  group: AchievementGroup;
+  emoji: string;
+  metric: AchievementMetric;
+  levels: readonly number[];
+  lower?: boolean;
+};
+
+/** A badge as the player has it: the levels reached, and the goal and count of the next one (null once all are reached). */
+export type AchievementState = {
+  achievement: Achievement;
+  level: number;
+  next: number | null;
+  value: number | null;
+};
+
+/** An avatar frame: unlocked by the total of badge levels (`levels`); `none` is always there. */
+export type AvatarFrameId = 'none' | 'amber' | 'emerald' | 'sky' | 'rose' | 'galaxy' | 'gold';
+
+export type AvatarFrame = { id: AvatarFrameId; levels: number; className: string };

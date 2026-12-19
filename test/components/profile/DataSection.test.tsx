@@ -45,7 +45,7 @@ describe('the "Your data" section', () => {
   it('downloads everything as one file', async () => {
     const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const { section } = await setup();
-    await userEvent.click(within(section).getByRole('button', { name: 'Download my data' }));
+    await userEvent.click(within(section).getByRole('button', { name: 'Download data (JSON)' }));
     expect(await within(section).findByText('Your data was downloaded.')).toBeInTheDocument();
     expect(click).toHaveBeenCalledTimes(1);
     const blob = (URL.createObjectURL as jest.Mock).mock.calls[0][0] as Blob;
@@ -61,6 +61,18 @@ describe('the "Your data" section', () => {
       typingTests: [],
       savedWords: [{ word: 'trouble' }],
     });
+    click.mockRestore();
+  });
+
+  it('downloads a readable PDF report next to the JSON file', async () => {
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { section } = await setup();
+    await userEvent.click(within(section).getByRole('button', { name: 'Download report (PDF)' }));
+    expect(await within(section).findByText('Your data was downloaded.')).toBeInTheDocument();
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toMatch(/^sokeeable-report-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const blob = (URL.createObjectURL as jest.Mock).mock.calls[0][0] as Blob;
+    expect(blob.type).toBe('application/pdf');
     click.mockRestore();
   });
 

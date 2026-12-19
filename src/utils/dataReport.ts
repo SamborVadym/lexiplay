@@ -1,0 +1,88 @@
+import type { DataExport, DataReport, ReportProfile, RunTotals, SentenceTotals } from '../types/accountData';
+import type { Language } from '../types/i18n';
+import { personalRecords } from './activity';
+import { parseLanguage } from './i18n';
+import { parseLeagueWeek } from './league';
+import { isLevel } from './learner';
+import { fromRoundRow, fromTestRow } from './resultRows';
+import { parseRole } from './role';
+
+/** How many of the latest tests and rounds the report lists (all of them are in the JSON download). */
+export const RECENT_LIMIT = 20;
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null);
+const count = (value: unknown): number => {
+  const number = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(number) && number > 0 ? number : 0;
+};
+const records = (rows: readonly unknown[]): Record<string, unknown>[] => rows.filter(isRecord);
+const sum = (rows: readonly Record<string, unknown>[], column: string): number => rows.reduce((total, row) => total + count(row[column]), 0);
+const max = (rows: readonly Record<string, unknown>[], column: string): number => Math.max(0, ...rows.map((row) => count(row[column])));
+const newestFirst = <T extends { playedAt: string }>(items: readonly T[]): T[] => [...items].sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt));
+const present = <T,>(item: T | null): item is T => item !== null;
+
+const profileOf = (data: DataExport): ReportProfile => {
+  const row = data.profile ?? {};
+  return {
+    email: data.email,
+    firstName: text(row['first_name']),
+    lastName: text(row['last_name']),
+    nickname: text(row['nickname']),
+    role: parseRole(row['role']),
+    level: isLevel(row['english_level']) ? row['english_level'] : null,
+    language: text(row['ui_language']) ? parseLanguage(row['ui_language']) : null,
+    memberSince: text(row['created_at']),
+    showOnLeaderboards: row['show_on_leaderboards'] !== false,
+  };
+};
+
+const runTotals = (rows: readonly unknown[]): RunTotals => {
+  const runs = records(rows);
+  return { answered: sum(runs, 'answered'), correct: sum(runs, 'correct'), best: max(runs, 'best') };
+};
+
+const sentenceTotals = (rows: readonly unknown[]): SentenceTotals => {
+  const runs = records(rows);
+  return { solved: sum(runs, 'solved'), firstTry: sum(runs, 'correct'), best: max(runs, 'best') };
+};
+
+/** The readable summary of everything the account holds, for the PDF report. */
+export const buildReport = (data: DataExport): DataReport => {
+  const rounds = data.wordBuilderRounds.map(fromRoundRow).filter(present);
+  const tests = data.typingTests.map(fromTestRow).filter(present);
+  const accuracy = tests.length > 0 ? Math.round(tests.reduce((total, test) => total + test.accuracy, 0) / tests.length) : null;
+  return {
+    exportedAt: data.exportedAt,
+    profile: profileOf(data),
+    records: personalRecords(rounds, tests),
+    accuracy,
+    dailyAttempts: data.challengeSessions.length,
+    collectedWords: data.collectedWords.length,
+    duels: data.duels.length,
+    traps: runTotals(data.trapsRuns),
+    grammar: runTotals(data.grammarRuns),
+    sentences: sentenceTotals(data.sentenceRuns),
+    recentTests: newestFirst(tests).slice(0, RECENT_LIMIT),
+    recentRounds: newestFirst(rounds).slice(0, RECENT_LIMIT),
+    leagueWeeks: data.leagueResults
+      .map(parseLeagueWeek)
+      .filter(present)
+      .sort((a, b) => b.week.localeCompare(a.week)),
+    savedWords: records(data.savedWords)
+      .map((row) => text(row['word']))
+      .filter(present)
+      .sort((a, b) => a.localeCompare(b)),
+  };
+};
+
+/** The report's file name, with the day in it. */
+export const reportFileName = (now: Date): string => `sokeeable-report-${now.toISOString().slice(0, 10)}.pdf`;
+
+/** A day as the report prints it, in the interface language (for example "19 Dec 2026" or "19 груд. 2026 р."). */
+export const reportDate = (iso: string, language: Language): string => {
+  // A bare day (a league week) is a calendar day, not midnight in UTC, which would show the day before west of London.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(language === 'uk' ? 'uk-UA' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+};

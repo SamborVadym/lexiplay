@@ -1,8 +1,7 @@
 import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import type { DuelItemState, DuelRecordItem } from '../types/duelRecord';
-import { duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, duelResultKey, duelScores } from '../utils/duelRecord';
-import { GAMES } from '../data/games';
+import { DUEL_GAME_EMOJI, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, duelResultKey, duelScores } from '../utils/duelRecord';
 import { Avatar } from './Avatar';
 import { cardClass } from '../utils/cardClass';
 
@@ -42,7 +41,7 @@ export const DuelList = ({ items, avatarOf }: Props) => {
             <span className="flex flex-1 flex-col text-slate-200">
               <span>{t(duelAgainstKey(item), { name: opponentName(item) })}</span>
               <span className="text-xs text-slate-400">
-                <span aria-hidden="true">{GAMES.find(({ id }) => id === item.game)?.emoji} </span>
+                <span aria-hidden="true">{DUEL_GAME_EMOJI[item.game]} </span>
                 {t(`game.${item.game}.title`)}
               </span>
             </span>

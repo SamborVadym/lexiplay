@@ -84,3 +84,11 @@ describe('the duel record', () => {
     expect(incomingDuels([invited, waiting, yourTurn, playFirst, ITEM as never]).map((item) => item.id)).toEqual(['i', 'y']);
   });
 });
+
+describe('duel game emoji', () => {
+  it('matches the games’ cards', () => {
+    const { GAMES } = jest.requireActual<typeof import('../../src/data/games')>('../../src/data/games');
+    const { DUEL_GAME_EMOJI } = jest.requireActual<typeof import('../../src/utils/duelRecord')>('../../src/utils/duelRecord');
+    for (const [id, emoji] of Object.entries(DUEL_GAME_EMOJI)) expect(GAMES.find((game) => game.id === id)?.emoji).toBe(emoji);
+  });
+});

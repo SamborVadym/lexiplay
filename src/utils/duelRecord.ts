@@ -72,6 +72,12 @@ export const duelItemState = (item: DuelRecordItem): DuelItemState => {
   return 'waitingTurn';
 };
 
+/**
+ * Each duel game's emoji, as on its card in `src/data/games.ts` (not imported from there: the registry loads the games,
+ * and Word Builder shows the duel list, which would make a cycle).
+ */
+export const DUEL_GAME_EMOJI: Readonly<Record<DuelGame, string>> = { 'word-builder': '🧩', 'memory-match': '🃏' };
+
 /** Where a duel of the record opens: its game's duel page. */
 export const duelRecordPath = (item: Pick<DuelRecordItem, 'id' | 'game'>): string =>
   item.game === 'memory-match' ? `/memory-match?duel=${item.id}` : `/word-builder/duel/${item.id}`;

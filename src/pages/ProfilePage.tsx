@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router';
 import { BackButton } from '../components/BackButton';
 import { AccountSection } from '../components/profile/AccountSection';
+import { AchievementsSection } from '../components/profile/AchievementsSection';
 import { DataSection } from '../components/profile/DataSection';
 import { DuelsSection } from '../components/profile/DuelsSection';
 import { LeagueSection } from '../components/profile/LeagueSection';
@@ -51,6 +52,7 @@ export const ProfilePage = () => {
       {/* The form starts from the saved values, so it waits until the profile has been read. */}
       {profileLoaded && <IdentitySection />}
       <StatsSection />
+      <AchievementsSection />
       <DuelsSection />
       <TrapsSection />
       <GrammarSection />

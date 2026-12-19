@@ -1,3 +1,4 @@
+import { useAvatarFrame } from '../../hooks/useAchievements';
 import { useAvatar } from '../../hooks/useAvatar';
 import { useI18n } from '../../hooks/useI18n';
 import { useDisplayName } from '../../hooks/useIdentity';
@@ -14,10 +15,11 @@ export const PhotoSection = () => {
   const { t } = useI18n();
   const avatar = useAvatar();
   const name = useDisplayName();
+  const frame = useAvatarFrame();
   return (
     <ProfileSection title={t('profile.photo')}>
       <div className="flex items-center gap-4">
-        <Avatar url={avatar.url} name={name} className="size-20 shrink-0 text-2xl" />
+        <Avatar url={avatar.url} name={name} className="size-20 shrink-0 text-2xl" frame={frame} />
         <div className="flex flex-col items-start gap-2">
           <label
             className={`${LABEL_BUTTON} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-300/60 ${avatar.busy ? 'pointer-events-none opacity-60' : ''}`}

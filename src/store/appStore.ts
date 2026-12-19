@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
+import type { AchievementProgress, AvatarFrameId } from '../types/achievements';
 import type { Account, AuthLanding, AuthStatus } from '../types/auth';
 import type { Language } from '../types/i18n';
 import type { EnglishLevel } from '../types/learner';
@@ -7,6 +8,7 @@ import type { Identity, Preferences } from '../types/profile';
 import type { TypingTestRecord, WordBuilderRound } from '../types/results';
 import type { Role } from '../types/role';
 import type { Settings } from '../types/settings';
+import { loadFrame } from '../utils/achievements';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../utils/settings';
 
 /** How the last write of the settings to the profile went. */
@@ -50,6 +52,12 @@ export type AppState = {
   tests: TypingTestRecord[] | null;
   /** Goes up when the database may have counted a new result, so the totals are read again. */
   resultsVersion: number;
+  /** The signed-in person's achievement counts from the server, and whose they are; null = not read yet. */
+  achievements: { userId: string; progress: AchievementProgress } | null;
+  /** Goes up when the achievement counts should be read again (the profile was opened). */
+  achievementsVersion: number;
+  /** The avatar frame the person picked (shown only while their badges unlock it). */
+  avatarFrame: AvatarFrameId;
 
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -83,6 +91,10 @@ export type AppState = {
   refreshTotals: () => void;
   /** A round just finished while signed in: shown in the stats at once, before the account is read again. */
   addRound: (round: WordBuilderRound) => void;
+  setAchievements: (userId: string, progress: AchievementProgress) => void;
+  /** Read the achievement counts again. */
+  refreshAchievements: () => void;
+  setAvatarFrame: (frame: AvatarFrameId) => void;
 };
 
 export const NO_IDENTITY: Identity = { firstName: null, lastName: null, nickname: null };
@@ -119,6 +131,9 @@ export const useAppStore = create<AppState>()(
       rounds: null,
       tests: null,
       resultsVersion: 0,
+      achievements: null,
+      achievementsVersion: 0,
+      avatarFrame: loadFrame(),
 
       toggleTheme: () =>
         set(({ settings }) => ({ settings: { ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' } })),
@@ -170,6 +185,9 @@ export const useAppStore = create<AppState>()(
         set(({ rounds }) =>
           rounds === null || rounds.some(({ clientId }) => clientId === round.clientId) ? {} : { rounds: [round, ...rounds] },
         ),
+      setAchievements: (userId, progress) => set({ achievements: { userId, progress } }),
+      refreshAchievements: () => set(({ achievementsVersion }) => ({ achievementsVersion: achievementsVersion + 1 })),
+      setAvatarFrame: (avatarFrame) => set({ avatarFrame }),
     }),
     { name: 'sokeeable:settings', storage: settingsStorage, partialize: ({ settings }) => ({ settings }) },
   ),

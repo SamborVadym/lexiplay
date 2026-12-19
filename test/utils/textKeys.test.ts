@@ -3,7 +3,7 @@ import { boardStatus, climbKey, dailyRankKey } from '../../src/utils/leaderboard
 import { buttonKey } from '../../src/utils/league';
 import type { MyLeague } from '../../src/types/league';
 
-const league = (patch: Partial<MyLeague>): MyLeague => ({ tier: 'silver', place: 2, size: 20, promote: 5, demote: 5, toPromotion: null, ...patch }) as MyLeague;
+const league = (patch: Partial<MyLeague>): MyLeague => ({ tier: 'silver', place: 2, size: 20, promote: 5, demote: 5, toPromotion: null, toSafety: null, ...patch }) as MyLeague;
 
 describe('which text a card shows', () => {
   it('board status', () => {

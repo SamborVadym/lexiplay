@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { avatarUrl } from '../lib/avatars';
-import { fetchMyLeague } from '../lib/league';
+import { fetchMyLeague, seeLeagueResult } from '../lib/league';
 import { useAppStore } from '../store/appStore';
 import type { MyLeague } from '../types/league';
 import { useSupabase } from './useSupabase';
@@ -22,8 +22,19 @@ export const useMyLeague = () => {
     };
   }, [client, userId]);
 
+  const league = loaded && loaded.userId === userId ? loaded.league : null;
+
+  /** Closes last week's results dialog for good. */
+  const closeResult = () => {
+    const week = league?.result?.week;
+    if (!client || !loaded?.league || !week) return;
+    setLoaded({ ...loaded, league: { ...loaded.league, result: null } });
+    void seeLeagueResult(client, week);
+  };
+
   return {
-    league: loaded && loaded.userId === userId ? loaded.league : null,
+    league,
+    closeResult,
     avatarOf: (path: string | null) => (client && path ? avatarUrl(client, path) : null),
   };
 };

@@ -68,3 +68,50 @@ select public.my_league()
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 insert into public.league_members (week, user_id, tier, group_no) values (public.kyiv_week(), '11111111-1111-1111-1111-111111111111', 3, 1)
+-- case: zone sizes follow the tier and the group's size, like Duolingo's (30 players: Bronze 20 up, Silver 15, Gold 10, Sapphire to Pearl 7, Obsidian 5, Diamond 0; 5 down above Bronze)
+do $$ begin
+  if (select array_agg(public.league_promote_count(t, 30) order by t) from generate_series(0, 9) t) <> array[20, 15, 10, 7, 7, 7, 7, 7, 5, 0] then raise exception 'promote counts'; end if;
+  if (select array_agg(public.league_demote_count(t, 30) order by t) from generate_series(0, 9) t) <> array[0, 5, 5, 5, 5, 5, 5, 5, 5, 5] then raise exception 'demote counts'; end if;
+  if public.league_promote_count(1, 1) <> 1 or public.league_demote_count(1, 1) <> 0 then raise exception 'one player'; end if;
+  if public.league_promote_count(2, 3) <> 1 or public.league_demote_count(2, 3) <> 1 then raise exception 'three players'; end if;
+  if public.league_promote_count(0, 3) + public.league_demote_count(0, 3) > 3 then raise exception 'zones overlap'; end if;
+  if public.league_move(9, 1, 30, 500) <> 'stay' or public.league_move(0, 30, 30, 1) <> 'stay' or public.league_move(4, 30, 30, 1) <> 'down' then raise exception 'moves'; end if;
+  if public.league_move(1, 1, 30, 0) <> 'stay' then raise exception 'no points, no promotion'; end if;
+end $$;
+-- case: a player climbs past the old Diamond into the new tiers, sees last week's result once, and the one below is told the points to leave the demotion zone
+insert into auth.users (id) select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid from generate_series(1, 6) n;
+update public.profiles set nickname = 'Player_' || right(id::text, 2);
+insert into public.league_members (week, user_id, tier, group_no, joined_at)
+select public.kyiv_week() - 7, ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, 3, 1, now() - interval '8 days' + n * interval '1 minute'
+from generate_series(1, 6) n;
+alter table public.typing_tests disable trigger user;
+insert into public.typing_tests (user_id, client_id, played_at, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred)
+select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, gen_random_uuid(), ((public.kyiv_week() - 7)::timestamp at time zone 'Europe/Kyiv') + interval '1 hour',
+  60, 'paragraphs', false, 100 - n * 5, 100 - n * 5, 100, false
+from generate_series(1, 6) n;
+-- Of 6 in Sapphire, the top 2 move up and the last one down. This week players 1 and 2 meet again in Ruby.
+insert into public.typing_tests (user_id, client_id, played_at, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy, deferred)
+select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, gen_random_uuid(), (public.kyiv_week()::timestamp at time zone 'Europe/Kyiv') + interval '1 hour',
+  60, 'paragraphs', false, 90 - n * 15, 90 - n * 15, 100, false
+from generate_series(1, 2) n;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+create temporary table first_look on commit drop as select public.my_league() as league;
+select public.see_league_result(public.kyiv_week() - 7);
+create temporary table second_look on commit drop as select public.my_league() as league;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
+create temporary table two on commit drop as select public.my_league() as league;
+reset role;
+do $$ begin
+  if (select league ->> 'tier' from first_look) <> '4' then raise exception 'player 1 should be in Ruby: %', (select league from first_look); end if;
+  if (select league -> 'result' ->> 'move' from first_look) <> 'up' or (select league -> 'result' ->> 'size' from first_look) <> '6' then raise exception 'result: %', (select league -> 'result' from first_look); end if;
+  if (select league -> 'result' from second_look) <> 'null'::jsonb then raise exception 'result shown twice'; end if;
+  if (select string_agg(move, ',' order by place) from public.league_history) <> 'up,up,stay,stay,stay,down' then raise exception 'moves'; end if;
+  if (select league ->> 'tier' from two) <> '4' or (select league ->> 'size' from two) <> '2' then raise exception 'two: %', (select league from two); end if;
+  if (select league ->> 'to_promotion' from second_look) is not null or (select league ->> 'to_safety' from second_look) is not null then raise exception 'one: %', (select league from second_look); end if;
+  if (select league ->> 'demote' from two) <> '1' or (select (league ->> 'to_safety')::int from two) <> 6 or (select (league ->> 'to_promotion')::int from two) <> 6 then raise exception 'two: %', (select league from two); end if;
+  if (select count(*) from public.league_history where seen) <> 1 then raise exception 'only one result seen'; end if;
+end $$;
+-- case: FAIL a signed-out visitor marks a league result seen
+set local role anon;
+select public.see_league_result(public.kyiv_week() - 7)

@@ -11,3 +11,12 @@ export const fetchMyLeague = async (client: SupabaseClient): Promise<MyLeague | 
     return null;
   }
 };
+
+/** Marks how a finished week ended as seen, so its results dialog doesn't show again. Failing quietly only shows it again later. */
+export const seeLeagueResult = async (client: SupabaseClient, week: string): Promise<void> => {
+  try {
+    await client.rpc('see_league_result', { p_week: week });
+  } catch {
+    // The dialog shows again next time; nothing else depends on it.
+  }
+};

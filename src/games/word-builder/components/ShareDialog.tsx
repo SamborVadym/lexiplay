@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
-import { useDialog } from '../hooks/useDialog';
+import { Dialog } from '../../../components/Dialog';
+import { useDialog } from '../../../hooks/useDialog';
 import type { Translate } from '../types/i18n';
 import type { ShareLink, ShareStatus } from '../types/share';
 import { useI18n } from '../hooks/useI18n';
@@ -38,18 +39,10 @@ const messageFor = (t: Translate, copy: ShareStatus, link: ShareStatus, image: S
 /** A modal menu of ways to share the result: network links (they open in a new tab), copy, and a picture for stories. */
 export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveStatus, phone, onFollow, onCopy, onShareImage, onSaveImage, onClose }: Props) => {
   const { t } = useI18n();
-  const dialog = useDialog(onClose);
+  const { dialogRef, focusRef, handleCancel } = useDialog<HTMLButtonElement>(onClose);
   return (
-    <dialog
-      ref={dialog.dialogRef}
-      aria-labelledby="share-title"
-      onCancel={dialog.handleCancel}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-slate-800 p-6 text-center shadow-xl ring-1 ring-slate-700 backdrop:bg-slate-950/70"
-    >
-      <h2 id="share-title" className="text-xl font-bold text-slate-100">
-        {t('share.title')}
-      </h2>
-      <p className="mt-1 text-sm text-slate-400">{t('share.subtitle')}</p>
+    <Dialog title={t('share.title')} titleId="share-title" dialogRef={dialogRef} onCancel={handleCancel} onClose={onClose} hideClose>
+      <p className="text-sm text-slate-400">{t('share.subtitle')}</p>
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {links.map((link) => (
           <li key={link.id} className="contents">
@@ -86,9 +79,9 @@ export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveSt
         {phone ? t('share.hintStories') : ''}
       </p>
       <output className="mt-2 block min-h-6 text-slate-300">{messageFor(t, copyStatus, linkStatus, imageStatus, saveStatus)}</output>
-      <Button ref={dialog.cancelRef} type="button" onClick={onClose} className="mt-3">
+      <Button ref={focusRef} onClick={onClose} className="mt-3">
         {t('share.close')}
       </Button>
-    </dialog>
+    </Dialog>
   );
 };

@@ -1,6 +1,7 @@
 import { useI18n } from '../../hooks/useI18n';
 import type { PlatformSummary } from '../../types/stats';
 import type { MessageKey } from '../../types/i18n';
+import { cardClass } from '../../utils/cardClass';
 
 type Props = { summary: PlatformSummary };
 
@@ -18,7 +19,7 @@ export const PlatformNumbers = ({ summary }: Props) => {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {NUMBERS.map(({ key, label }) => (
-        <div key={key} className="flex flex-col-reverse justify-end gap-1 rounded-2xl bg-slate-900/60 p-4 ring-1 ring-slate-800">
+        <div key={key} className={`${cardClass('soft')} flex flex-col-reverse justify-end gap-1`}>
           <dt className="text-sm leading-snug text-slate-400">{t(label)}</dt>
           <dd className="text-2xl font-extrabold tabular-nums text-slate-100">{summary[key].toLocaleString(language)}</dd>
         </div>

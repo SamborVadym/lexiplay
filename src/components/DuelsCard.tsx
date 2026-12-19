@@ -5,6 +5,7 @@ import { CARD_DUELS } from '../utils/duelRecord';
 import { DuelList } from './DuelList';
 import { DuelTotals } from './DuelTotals';
 import { ButtonLink } from './Button';
+import { cardClass } from '../utils/cardClass';
 
 const QUERY = { filter: 'finished', limit: CARD_DUELS, offset: 0 } as const;
 
@@ -17,7 +18,7 @@ export const DuelsCard = () => {
   const { record, avatarOf } = useDuelRecord(QUERY);
   if (!record) return null;
   return (
-    <section aria-label={t('duels.card')} className="flex w-full flex-col gap-4 rounded-3xl bg-slate-800 p-5 text-left">
+    <section aria-label={t('duels.card')} className={`${cardClass('panel')} flex w-full flex-col gap-4 text-left`}>
       <h2 className="text-lg font-extrabold text-slate-100">{t('duels.card')}</h2>
       <DuelTotals record={record} />
       {record.yourMove > 0 && (

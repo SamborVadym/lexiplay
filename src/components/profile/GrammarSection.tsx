@@ -2,6 +2,7 @@ import { useI18n } from '../../hooks/useI18n';
 import { useTrapsStats } from '../../hooks/useTrapsStats';
 import { trapsAccuracy } from '../../utils/trapsStats';
 import { ProfileSection } from './ProfileSection';
+import { cardClass } from '../../utils/cardClass';
 
 /** Grammar Quiz: the longest streak without mistakes, questions answered and how many right. Hidden until played. */
 export const GrammarSection = () => {
@@ -17,7 +18,7 @@ export const GrammarSection = () => {
     <ProfileSection title={t('grammar.title')}>
       <dl className="grid grid-cols-3 gap-3">
         {totals.map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse rounded-2xl bg-slate-900 p-3">
+          <div key={label} className={`${cardClass('tile')} flex flex-col-reverse`}>
             <dt className="text-sm text-slate-400">{label}</dt>
             <dd className="text-xl font-extrabold">{value}</dd>
           </div>

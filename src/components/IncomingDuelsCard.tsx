@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import { useIncomingDuels } from '../hooks/useIncomingDuels';
 import { DuelList } from './DuelList';
+import { cardClass } from '../utils/cardClass';
 
 /** At the top of the home page, signed in: duels another player invited you to, or that wait for your turn. */
 export const IncomingDuelsCard = () => {
@@ -9,7 +10,7 @@ export const IncomingDuelsCard = () => {
   const { items, more, avatarOf } = useIncomingDuels();
   if (items.length === 0) return null;
   return (
-    <section aria-label={t('duels.incoming')} className="flex w-full flex-col gap-3 rounded-3xl bg-slate-800 p-5 text-left ring-2 ring-amber-400">
+    <section aria-label={t('duels.incoming')} className={`${cardClass('panel')} flex w-full flex-col gap-3 text-left ring-2 ring-amber-400`}>
       <h2 className="text-lg font-extrabold text-amber-400">{t('duels.incoming')}</h2>
       <DuelList items={items} avatarOf={avatarOf} />
       {more && (

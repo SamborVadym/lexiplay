@@ -7,6 +7,7 @@ import { ButtonLink } from '../Button';
 import { Alert } from '../Alert';
 import { Chip } from '../Chip';
 import { Select } from '../Field';
+import { cardClass } from '../../utils/cardClass';
 
 type Props = { game: BoardGame };
 
@@ -20,7 +21,7 @@ export const LeaderboardCard = ({ game }: Props) => {
   const titleId = `board-${game}`;
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-3xl bg-slate-900/60 p-5 ring-1 ring-slate-800">
+    <section aria-labelledby={titleId} className={`${cardClass('board')} flex flex-col gap-4`}>
       <h2 id={titleId} className="text-xl font-extrabold text-slate-100">
         {t(`stats.board.${game}`)}
       </h2>

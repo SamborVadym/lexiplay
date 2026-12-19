@@ -4,6 +4,7 @@ import type { LeagueZone } from '../types/league';
 import { buttonKey, daysLeft, TIER_KEYS, zoneOf } from '../utils/league';
 import { Avatar } from './Avatar';
 import { ButtonLink } from './Button';
+import { cardClass } from '../utils/cardClass';
 
 type Props = { id: string };
 
@@ -22,7 +23,7 @@ export const LeagueCard = ({ id }: Props) => {
   const days = daysLeft(league.endsAt);
 
   return (
-    <section aria-labelledby={titleId} className="flex w-full flex-col gap-3 rounded-3xl bg-slate-800 p-5">
+    <section aria-labelledby={titleId} className={`${cardClass('panel')} flex w-full flex-col gap-3`}>
       <h2 id={titleId} className="text-lg font-extrabold text-slate-100">
         {league.tier === null ? t('league.title') : t('league.tierTitle', { tier: t(TIER_KEYS[league.tier]) })}
         {league.place !== null && league.size !== null && (

@@ -6,6 +6,7 @@ import { personName } from '../utils/duel';
 import { Button } from '../../../components/Button';
 import { Alert } from '../../../components/Alert';
 import { TextInput } from '../../../components/Field';
+import { cardClass } from '../../../utils/cardClass';
 
 type Props = { duel: DuelView; onInvited: () => void };
 
@@ -17,7 +18,7 @@ export const InviteByName = ({ duel, onInvited }: Props) => {
   const message = invite.messageKey ? t(invite.messageKey) : null;
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="duel-invite-by-name">
+    <div className={`${cardClass('note')} flex w-full flex-col gap-3 text-left`} data-testid="duel-invite-by-name">
       <p className="font-semibold text-slate-100">{t('duel.invite.title')}</p>
       {duel.invited && (
         <p className="text-emerald-400" data-testid="duel-invited">

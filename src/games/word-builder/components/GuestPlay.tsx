@@ -5,6 +5,7 @@ import { guestProblemKey } from '../utils/guest';
 import { Button } from '../../../components/Button';
 import { Alert } from '../../../components/Alert';
 import { TextInput } from '../../../components/Field';
+import { cardClass } from '../../../utils/cardClass';
 
 const PROBLEM_ID = 'guest-problem';
 
@@ -13,7 +14,7 @@ export const GuestPlay = () => {
   const { t } = useI18n();
   const guest = useGuestPlay();
   return (
-    <form onSubmit={guest.submit} noValidate className="flex w-full flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="guest-play">
+    <form onSubmit={guest.submit} noValidate className={`${cardClass('note')} flex w-full flex-col gap-3 text-left`} data-testid="guest-play">
       <label className="flex flex-col gap-1 font-semibold text-slate-100">
         {t('duel.guest.label')}
         <TextInput

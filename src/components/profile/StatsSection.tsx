@@ -3,6 +3,7 @@ import { useMyStats } from '../../hooks/useMyStats';
 import { ActivityGrid } from './ActivityGrid';
 import { ProfileSection } from './ProfileSection';
 import { SpeedChart } from './SpeedChart';
+import { cardClass } from '../../utils/cardClass';
 
 /** Your records, typing speed over the last tests, and the last 12 weeks of play. */
 export const StatsSection = () => {
@@ -21,7 +22,7 @@ export const StatsSection = () => {
       <div className="flex flex-col gap-6">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {totals.map(({ label, value }) => (
-            <div key={label} className="flex flex-col-reverse rounded-2xl bg-slate-900 p-3">
+            <div key={label} className={`${cardClass('tile')} flex flex-col-reverse`}>
               <dt className="text-sm text-slate-400">{label}</dt>
               <dd className="text-xl font-extrabold">{value.toLocaleString(language)}</dd>
             </div>

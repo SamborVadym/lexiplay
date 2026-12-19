@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import type { DuelItemState, DuelRecordItem } from '../types/duelRecord';
 import { duelAgainstKey, duelItemState, duelListPerson, duelRecordPath } from '../utils/duelRecord';
 import { Avatar } from './Avatar';
+import { cardClass } from '../utils/cardClass';
 
 type Props = { items: readonly DuelRecordItem[]; avatarOf: (path: string | null) => string | null };
 
@@ -35,7 +36,7 @@ export const DuelList = ({ items, avatarOf }: Props) => {
     <ul className="flex flex-col gap-2">
       {items.map((item) => (
         <li key={item.id}>
-          <Link to={duelRecordPath(item.id)} className="flex items-center gap-3 rounded-2xl bg-slate-900 p-3 hover:bg-slate-700">
+          <Link to={duelRecordPath(item.id)} className={`${cardClass('tile')} flex items-center gap-3 hover:bg-slate-700`}>
             <Avatar url={avatarOf(duelListPerson(item)?.avatar ?? null)} name={duelListPerson(item)?.name ?? ''} className="h-8 w-8 text-xs" />
             <span className="flex-1 text-slate-200">
               {t(duelAgainstKey(item), { name: opponentName(item) })}

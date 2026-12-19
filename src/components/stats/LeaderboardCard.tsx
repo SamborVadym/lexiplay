@@ -85,7 +85,7 @@ export const LeaderboardCard = ({ game }: Props) => {
             <p className="text-slate-400">{board.signedIn ? t('stats.noResult') : t('stats.signIn')}</p>
           )}
           <ButtonLink to={boardPlayLink(query)} className="self-start">
-            {t(climbKey(me !== null, above !== null), { count: board.toPass ?? 0, place: above ?? 0 })}
+            {t(climbKey(me !== null, above !== null, game), { count: board.toPass ?? 0, place: above ?? 0 })}
           </ButtonLink>
         </div>
       )}

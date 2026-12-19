@@ -29,6 +29,9 @@ export const home = {
   'game.sentence-builder.title': 'Sentence Builder',
   'game.sentence-builder.description':
     'Put the mixed-up words of an English sentence in the right order. Good for grammar, and easy to play by tapping on your phone.',
+  'game.memory-match.title': 'Memory Match',
+  'game.memory-match.description':
+    'Flip the cards to match English words with their Ukrainian translations. Race the clock, or challenge a friend to the same board.',
   'homeStats.title': 'Sokeeable in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',

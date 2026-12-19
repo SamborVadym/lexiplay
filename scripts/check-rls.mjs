@@ -36,6 +36,10 @@ const ANON_FUNCTIONS = new Set([
   'next_sentences',
   'answer_sentence',
   'end_sentence_run',
+  // Memory Match: signed-out boards, and a shared memory duel link (the board is never in its reply).
+  'start_memory_run',
+  'flip_memory_card',
+  'get_memory_duel',
   // Pure date helpers: nothing to leak.
   'kyiv_today',
   'kyiv_week',

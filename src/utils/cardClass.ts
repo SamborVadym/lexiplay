@@ -7,6 +7,7 @@ const TONES: Record<CardTone, string> = {
   tile: 'rounded-2xl bg-slate-900 p-3',
   soft: 'rounded-2xl bg-slate-900/60 p-4 ring-1 ring-slate-800',
   note: 'rounded-2xl bg-slate-800/60 p-4',
+  stat: 'rounded-2xl bg-slate-800 px-2 py-2',
 };
 
 export const cardClass = (tone: CardTone = 'panel') => TONES[tone];

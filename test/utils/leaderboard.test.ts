@@ -28,6 +28,8 @@ describe('leaderboard replies', () => {
     expect(scoreToPass('typing-test', { place: 3, score: 60.2, above: 61.5, change: null })).toBe(1.4);
     expect(scoreToPass('typing-test', { place: 1, score: 70, above: null, change: null })).toBeNull();
     expect(scoreToPass('english-traps', { place: 2, score: 12, above: 12, change: null })).toBe(1);
+    // Memory Match: lower is better, so 0.1 s under the player above.
+    expect(scoreToPass('memory-match', { place: 2, score: 33.4, above: 30.1, change: null })).toBe(3.4);
     expect(boardPlayLink({ game: 'english-traps', a: 0, b: 0 })).toBe('/english-traps');
   });
 });

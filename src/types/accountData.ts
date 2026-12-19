@@ -24,6 +24,10 @@ export type DataExport = {
   sentenceRuns: unknown[];
   /** Every Sentence Builder sentence finished: which one, solved, right on the first try, and the time. */
   sentenceAnswers: unknown[];
+  /** Memory Match boards: flips, wrong pairs, the time and whether it counted (never the board's layout). */
+  memoryRuns: unknown[];
+  /** Memory Match duels the person played (the boards and results stay in the duel's page). */
+  memoryDuels: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

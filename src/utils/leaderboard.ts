@@ -11,6 +11,8 @@ export const BOARD_GAMES: Readonly<Record<BoardGame, { path: string; a: readonly
   'english-traps': { path: '/english-traps', a: [0], b: [0] },
   'grammar-quiz': { path: '/grammar-quiz', a: [0], b: [0] },
   'sentence-builder': { path: '/sentence-builder', a: [0], b: [0] },
+  // One board: the fastest time (lower is better).
+  'memory-match': { path: '/memory-match', a: [0], b: [0] },
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -50,10 +52,11 @@ export const parseBoard = (raw: unknown): Board | null => {
 
 /**
  * How much more the player needs to pass the next one (a tie keeps the earlier result ahead, so it takes more):
- * one more word, or 0.1 wpm more. Null at the top.
+ * one more word, or 0.1 wpm more; on Memory Match (lower is better) 0.1 s faster. Null at the top.
  */
 export const scoreToPass = (game: BoardGame, me: BoardMe): number | null => {
   if (me.above === null) return null;
+  if (game === 'memory-match') return Math.round((me.score - me.above) * 10 + 1) / 10;
   return game !== 'typing-test' ? me.above - me.score + 1 : Math.round((me.above - me.score) * 10 + 1) / 10;
 };
 
@@ -82,9 +85,14 @@ export const boardStatus = (fresh: boolean, board: unknown): BoardStatus => {
 };
 
 /** Which text the board's button shows: climb to the place above, to the top, or start playing. */
-export const climbKey = (hasResult: boolean, hasAbove: boolean): 'stats.climb' | 'stats.climbTop' | 'stats.climbStart' => {
+export const climbKey = (
+  hasResult: boolean,
+  hasAbove: boolean,
+  game?: BoardGame,
+): 'stats.climb' | 'stats.climbFaster' | 'stats.climbTop' | 'stats.climbStart' => {
   if (!hasResult) return 'stats.climbStart';
-  return hasAbove ? 'stats.climb' : 'stats.climbTop';
+  if (!hasAbove) return 'stats.climbTop';
+  return game === 'memory-match' ? 'stats.climbFaster' : 'stats.climb';
 };
 
 /** What the daily board says about the viewer's place. */

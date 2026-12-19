@@ -7,7 +7,7 @@ describe('cardClass', () => {
   });
 
   it('gives each kind of card its own look', () => {
-    const tones = ['panel', 'board', 'tile', 'soft', 'note'] as const;
-    expect(new Set(tones.map((tone) => cardClass(tone))).size).toBe(5);
+    const tones = ['panel', 'board', 'tile', 'soft', 'note', 'stat'] as const;
+    expect(new Set(tones.map((tone) => cardClass(tone))).size).toBe(tones.length);
   });
 });

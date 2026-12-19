@@ -43,6 +43,9 @@ export type RunTotals = { answered: number; correct: number; best: number };
 /** Sentence Builder runs, added up. */
 export type SentenceTotals = { solved: number; firstTry: number; best: number };
 
+/** Memory Match boards cleared, and the fastest one that counted (ms; null when none did). */
+export type MemoryTotals = { boards: number; fastestMs: number | null };
+
 /** The profile as the report shows it; null = not set. */
 export type ReportProfile = {
   email: string;
@@ -69,6 +72,7 @@ export type DataReport = {
   traps: RunTotals;
   grammar: RunTotals;
   sentences: SentenceTotals;
+  memory: MemoryTotals;
   /** The latest tests and rounds, newest first. */
   recentTests: TypingTestRecord[];
   recentRounds: WordBuilderRound[];

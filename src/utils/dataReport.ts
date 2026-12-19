@@ -1,4 +1,4 @@
-import type { DataExport, DataReport, ReportProfile, RunTotals, SentenceTotals } from '../types/accountData';
+import type { DataExport, DataReport, MemoryTotals, ReportProfile, RunTotals, SentenceTotals } from '../types/accountData';
 import type { Language } from '../types/i18n';
 import { personalRecords } from './activity';
 import { parseLanguage } from './i18n';
@@ -47,6 +47,12 @@ const sentenceTotals = (rows: readonly unknown[]): SentenceTotals => {
   return { solved: sum(runs, 'solved'), firstTry: sum(runs, 'correct'), best: max(runs, 'best') };
 };
 
+const memoryTotals = (rows: readonly unknown[]): MemoryTotals => {
+  const finished = records(rows).filter((row) => count(row['ms']) > 0 || row['ms'] === 0);
+  const counted = finished.filter((row) => row['paced'] === true && row['duel'] !== true).map((row) => count(row['ms']));
+  return { boards: finished.length, fastestMs: counted.length > 0 ? Math.min(...counted) : null };
+};
+
 /** The readable summary of everything the account holds, for the PDF report. */
 export const buildReport = (data: DataExport): DataReport => {
   const rounds = data.wordBuilderRounds.map(fromRoundRow).filter(present);
@@ -63,6 +69,7 @@ export const buildReport = (data: DataExport): DataReport => {
     traps: runTotals(data.trapsRuns),
     grammar: runTotals(data.grammarRuns),
     sentences: sentenceTotals(data.sentenceRuns),
+    memory: memoryTotals(data.memoryRuns),
     recentTests: newestFirst(tests).slice(0, RECENT_LIMIT),
     recentRounds: newestFirst(rounds).slice(0, RECENT_LIMIT),
     leagueWeeks: data.leagueResults

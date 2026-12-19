@@ -168,6 +168,8 @@ export const profile = {
   'report.hidden': 'No (hidden)',
   'report.dailyAttempts': 'Daily challenge attempts',
   'report.collectedWords': 'Words in your collection',
+  'report.memoryBoards': 'Boards cleared',
+  'report.memoryFastest': 'Fastest counted board',
   'report.averageAccuracy': 'Average accuracy',
   'report.percent': '{value}%',
   'report.recentTests': 'Latest typing tests ({count})',

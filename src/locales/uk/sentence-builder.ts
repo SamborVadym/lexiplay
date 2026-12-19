@@ -1,0 +1,45 @@
+import type { Message } from '../../types/i18n';
+import type { sentenceBuilder as en } from '../en/sentence-builder';
+
+export const sentenceBuilder = {
+  'intro.level': 'Твій рівень: {level}',
+  'intro.text': '{count} речень із переплутаними словами. Натискай слова в правильному порядку (або перетягуй їх) і перевіряй. На кожне речення є дві спроби.',
+  'intro.start': 'Почати',
+  'intro.loading': 'Завантажуємо речення…',
+
+  'board.progress': 'Речення {current} з {total}',
+  'board.practice': 'Тренування: твої складні речення',
+  'board.translation': 'Українською',
+  'board.showTranslation': 'Показати переклад',
+  'board.hideTranslation': 'Сховати переклад',
+  'board.answer': 'Твоє речення',
+  'board.answerEmpty': 'Натискай слова внизу в правильному порядку.',
+  'board.pool': 'Слова',
+  'board.check': 'Перевірити',
+  'board.clear': 'Очистити',
+  'board.checking': 'Перевіряємо…',
+  'board.failed': 'Не вдалося перевірити речення. Спробуй ще раз.',
+  'board.tryAgain': 'Не зовсім. Переставляй слова і спробуй ще раз.',
+  'board.correct': 'Правильно!',
+  'board.correctSecond': 'Правильно з другої спроби.',
+  'board.wrong': 'Цього разу ні. Правильне речення:',
+  'board.next': 'Наступне речення',
+  'board.finish': 'Побачити результати',
+  'board.keys': 'Клавіатура: 1–9 обирає слово, Backspace повертає останнє, Enter перевіряє.',
+
+  'streak.now': 'Серія: {count}',
+  'streak.best': 'рекорд: {count}',
+  'streak.carry': 'Речення, складені правильно з першої спроби, рахуються поспіль через набори, поки ти граєш. Помилка починає серію заново, як і вихід із гри.',
+
+  'results.title': 'Результати',
+  'results.solved': '{solved} з {total} складено',
+  'results.firstTry': 'Правильно з першої спроби: {count}',
+  'results.time': 'Час',
+  'results.average': 'У середньому на речення: {seconds} с',
+  'results.perfect': 'Усі речення правильні з першої спроби. Чудова робота!',
+  'results.missed': 'Подивися на них ще раз',
+  'results.topics': 'Теми',
+  'results.again': 'Нові речення',
+  'results.practise': 'Потренувати складні речення',
+  'results.practiceDone': 'Тренування завершено. Речення, складене правильно з першої спроби, зникає зі списку складних. Тренування не враховується в рейтингах.',
+} as const satisfies Record<keyof typeof en, Message>;

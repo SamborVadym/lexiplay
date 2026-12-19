@@ -26,6 +26,9 @@ export const home = {
   'game.english-traps.title': 'English Traps',
   'game.english-traps.description':
     'False friends, word-for-word translations and other traps of English. Ten quick questions, each with a short explanation.',
+  'game.sentence-builder.title': 'Sentence Builder',
+  'game.sentence-builder.description':
+    'Put the mixed-up words of an English sentence in the right order. Good for grammar, and easy to play by tapping on your phone.',
   'homeStats.title': 'Sokeeable in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',

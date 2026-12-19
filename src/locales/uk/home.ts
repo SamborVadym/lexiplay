@@ -28,6 +28,9 @@ export const home = {
   'game.english-traps.title': 'English Traps',
   'game.english-traps.description':
     'Хибні друзі перекладача, дослівний переклад та інші пастки англійської. Десять коротких запитань, кожне з поясненням.',
+  'game.sentence-builder.title': 'Sentence Builder',
+  'game.sentence-builder.description':
+    'Склади англійське речення з переплутаних слів у правильному порядку. Корисно для граматики, і зручно грати дотиками на телефоні.',
   'homeStats.title': 'Sokeeable у цифрах',
   'homeStats.more': 'Уся статистика й рейтинги →',
   'daily.streak': 'Днів поспіль: {count}',

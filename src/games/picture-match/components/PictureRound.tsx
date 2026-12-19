@@ -4,6 +4,7 @@ import type { ButtonVariant } from '../../../types/button';
 import { cardClass } from '../../../utils/cardClass';
 import { useI18n } from '../hooks/useI18n';
 import type { NamedPicture, Picture } from '../types/picture';
+import { wrongHint } from '../utils/results';
 
 type Props = {
   picture: Picture;
@@ -30,6 +31,7 @@ const variantOf = (option: string, wrong: readonly string[], answer: NamedPictur
 export const PictureRound = ({ picture, step, total, stars, wrong, answer, checking, failed, canListen, onPick, onListen, onNext, onNewRound }: Props) => {
   const { t } = useI18n();
   const isLast = step + 1 >= total;
+  const hint = answer === null && !checking ? wrongHint(step, wrong) : null;
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
       <div className="flex items-center justify-between gap-3 text-sm font-semibold">
@@ -70,7 +72,12 @@ export const PictureRound = ({ picture, step, total, stars, wrong, answer, check
       </fieldset>
       <output aria-live="polite" className="min-h-6 text-center font-semibold">
         {checking && <span className="text-slate-400">{t('round.checking')}</span>}
-        {!checking && answer === null && wrong.length > 0 && <span className="text-rose-300">{t('round.tryAgain')}</span>}
+        {hint && (
+          <span className="flex flex-col gap-1">
+            <span className="text-rose-300">{t(...hint)}</span>
+            {canListen && wrong.length === 1 && <span className="text-sm font-normal text-slate-400">{t('round.listenTip')}</span>}
+          </span>
+        )}
         {answer !== null && <span className="text-emerald-400">{answer.firstTry ? t('round.great') : t('round.good')}</span>}
       </output>
       {failed && (

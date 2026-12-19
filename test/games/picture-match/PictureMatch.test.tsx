@@ -104,7 +104,9 @@ describe('Picture Match', () => {
 
     await click(word('dog'));
     expect(word('dog')).toBeDisabled();
-    expect(screen.getByText('Not this one. Try again!')).toBeInTheDocument();
+    expect(screen.getByText('“dog” is a different word. Look at the picture again and pick another one!')).toBeInTheDocument();
+    await click(word('cow'));
+    expect(screen.getByText('Only one word is left, and it’s the right one. Tap it to hear it!')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next picture' })).not.toBeInTheDocument();
 
     await click(word('cat'));
@@ -115,7 +117,7 @@ describe('Picture Match', () => {
     expect(word('cow')).toBeDisabled();
     // Another tap once it's named does nothing.
     await click(word('cat'));
-    expect(rpc.mock.calls.filter(([name]) => name === 'answer_picture')).toHaveLength(2);
+    expect(rpc.mock.calls.filter(([name]) => name === 'answer_picture')).toHaveLength(3);
 
     await click(screen.getByRole('button', { name: 'Next picture' }));
     expect(screen.getByText('Picture 2 of 10')).toBeInTheDocument();
@@ -249,6 +251,7 @@ describe('Picture Match', () => {
       await click(screen.getByRole('button', { name: 'Listen: dog' }));
       expect(utterances.at(-1)).toMatchObject({ text: 'dog', lang: 'en-GB' });
       await click(word('dog'));
+      expect(screen.getByText('Tip: tap 🔊 to hear how each word sounds.')).toBeInTheDocument();
       await click(word('cat'));
       expect(utterances.at(-1)).toMatchObject({ text: 'cat' });
       expect(oscillator.start).toHaveBeenCalled();

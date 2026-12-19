@@ -2,6 +2,7 @@ import { NAME_MAX } from '../../../utils/identity';
 import { useGuestPlay } from '../hooks/useGuestPlay';
 import { useI18n } from '../hooks/useI18n';
 import { guestProblemKey } from '../utils/guest';
+import { Button } from '../../../components/Button';
 
 const PROBLEM_ID = 'guest-problem';
 
@@ -29,9 +30,9 @@ export const GuestPlay = () => {
           {t(guestProblemKey(guest.problem))}
         </p>
       )}
-      <button type="submit" disabled={guest.busy} className="btn btn-primary rounded-xl px-8 py-3 text-xl">
+      <Button type="submit" disabled={guest.busy} size="lg">
         {t('duel.guest.play')}
-      </button>
+      </Button>
     </form>
   );
 };

@@ -1,5 +1,6 @@
 import { useCancelDuel } from '../hooks/useCancelDuel';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = { id: string };
 
@@ -9,21 +10,21 @@ export const CancelDuel = ({ id }: Props) => {
   const cancel = useCancelDuel(id);
   if (!cancel.confirming) {
     return (
-      <button type="button" onClick={cancel.ask} className="btn btn-secondary rounded-lg px-4 py-2">
+      <Button type="button" onClick={cancel.ask} variant="secondary">
         {t('duel.cancel')}
-      </button>
+      </Button>
     );
   }
   return (
     <div className="flex flex-col items-center gap-3">
       <p className="text-slate-200">{t('duel.cancelSure')}</p>
       <div className="flex gap-3">
-        <button type="button" disabled={cancel.busy} onClick={cancel.confirm} className="btn btn-primary rounded-lg px-4 py-2">
+        <Button type="button" disabled={cancel.busy} onClick={cancel.confirm}>
           {t('duel.cancelYes')}
-        </button>
-        <button type="button" onClick={cancel.keep} className="btn btn-secondary rounded-lg px-4 py-2">
+        </Button>
+        <Button type="button" onClick={cancel.keep} variant="secondary">
           {t('duel.cancelNo')}
-        </button>
+        </Button>
       </div>
       {cancel.failed && (
         <p role="alert" className="text-rose-400">

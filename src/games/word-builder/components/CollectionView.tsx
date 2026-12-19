@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useSavedWords } from '../hooks/useSavedWords';
 import type { CollectionSort, Rarity } from '../types/collection';
 import { COLLECTION_LENGTHS } from '../utils/collection';
+import { Button } from '../../../components/Button';
 
 const SORTS: readonly CollectionSort[] = ['newest', 'rarest', 'az'];
 
@@ -94,15 +95,17 @@ export const CollectionView = () => {
                   <span className={`rounded-full px-2 text-xs font-bold ${RARITY_CLASS[rarity]}`}>{t(`collection.rarity.${rarity}`)}</span>
                   <span className="text-xs text-slate-400">{t('collection.times', { count: item.timesFound })}</span>
                 </span>
-                <button
+                <Button
                   type="button"
                   aria-pressed={saved.isSaved(item.word)}
                   aria-label={t('collection.saveLabel', { word: item.word })}
                   onClick={() => saved.toggle(item.word)}
-                  className="btn btn-secondary shrink-0 rounded-lg px-3 py-1 text-sm"
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0"
                 >
                   {saved.isSaved(item.word) ? t('collection.saved') : t('collection.save')}
-                </button>
+                </Button>
               </li>
             );
           })}

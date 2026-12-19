@@ -1,6 +1,7 @@
 import type { Settings } from '../types/settings';
 import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS } from '../utils/settings';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = {
   settings: Settings;
@@ -71,13 +72,13 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => {
 
       <p className="text-sm text-slate-400">{t('settings.saved')}</p>
 
-      <button
+      <Button
         type="button"
         onClick={onBack}
-        className="btn btn-primary self-start rounded-xl px-6 py-2"
+        className="self-start"
       >
         {t('settings.back')}
-      </button>
+      </Button>
     </section>
   );
 };

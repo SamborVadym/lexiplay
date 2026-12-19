@@ -1,8 +1,8 @@
-import { Link } from 'react-router';
 import { useDailyBoard } from '../../hooks/useDailyBoard';
 import { useI18n } from '../../hooks/useI18n';
 import { dailyRankKey } from '../../utils/leaderboard';
 import { BoardRows } from './BoardRows';
+import { ButtonLink } from '../Button';
 
 type Props = {
   /** How many players to list. */
@@ -36,9 +36,9 @@ export const DailyBoardCard = ({ limit, id }: Props) => {
             {t(dailyRankKey(board.me !== null, daily.signedIn), { place: board.me?.place ?? 0, total: board.total })}
           </p>
           {!board.me && (
-            <Link to="/word-builder?play=daily" className="btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
+            <ButtonLink to="/word-builder?play=daily" className="self-start">
               {t('dailyBoard.play')}
-            </Link>
+            </ButtonLink>
           )}
         </div>
       )}

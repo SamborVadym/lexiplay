@@ -1,14 +1,15 @@
-import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
+import type { ButtonSize } from '../types/button';
+import { ButtonLink } from './Button';
 
-type Props = { className?: string };
+type Props = { size?: ButtonSize };
 
 /** A secondary "Home" button for the end of a game, so nobody has to scroll up to leave. */
-export const HomeButton = ({ className = 'rounded-xl px-5 py-2.5 font-semibold' }: Props) => {
+export const HomeButton = ({ size }: Props) => {
   const { t } = useI18n();
   return (
-    <Link to="/" className={`btn btn-secondary text-center ${className}`}>
+    <ButtonLink to="/" variant="secondary" size={size}>
       {t('game.home')}
-    </Link>
+    </ButtonLink>
   );
 };

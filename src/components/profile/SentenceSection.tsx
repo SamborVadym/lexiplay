@@ -1,8 +1,8 @@
-import { Link } from 'react-router';
 import { useI18n } from '../../hooks/useI18n';
 import { useSentenceStats } from '../../hooks/useSentenceStats';
 import { percent, seconds, topicName, weakestFirst } from '../../utils/sentenceStats';
 import { ProfileSection } from './ProfileSection';
+import { ButtonLink } from '../Button';
 
 /**
  * Sentence Builder: sentences solved, the share right on the first try, times, streaks, accuracy by topic (weakest
@@ -60,9 +60,9 @@ export const SentenceSection = () => {
                 </li>
               ))}
             </ul>
-            <Link to="/sentence-builder?practice=1" className="btn btn-primary self-start rounded-xl px-5 py-2.5 font-semibold">
+            <ButtonLink to="/sentence-builder?practice=1" className="self-start">
               {t('sentences.practise')}
-            </Link>
+            </ButtonLink>
           </div>
         )}
       </div>

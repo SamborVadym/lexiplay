@@ -9,6 +9,7 @@ import { EndGameButton } from './EndGameButton';
 import { LetterTiles } from './LetterTiles';
 import { WordList } from './WordList';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = {
   bigWord: string;
@@ -100,7 +101,7 @@ export const GameScreen = ({
               spellCheck={false}
               placeholder={t('game.placeholder')}
               // Room for the clear button only while it shows, so the placeholder isn't cut off.
-              className={`w-full rounded-lg bg-slate-800 py-3 pl-4 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 text-ellipsis placeholder:text-sm sm:placeholder:text-base focus:ring-amber-400 ${input === '' ? 'pr-4' : 'pr-11'}`}
+              className={`h-11 w-full rounded-xl bg-slate-800 pl-4 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 text-ellipsis placeholder:text-sm sm:placeholder:text-base focus:ring-amber-400 ${input === '' ? 'pr-4' : 'pr-11'}`}
             />
             {onClear && input !== '' && (
               <button
@@ -117,21 +118,21 @@ export const GameScreen = ({
           </div>
           {onBackspace && (
             // Only on touch screens: a keyboard already has Backspace.
-            <button
-              type="button"
+            <Button
               onClick={onBackspace}
               onMouseDown={keepInputFocus}
               disabled={input === ''}
               aria-label={t('game.backspace')}
               title={t('game.backspace')}
-              className="btn btn-secondary hidden rounded-lg px-4 text-xl ring-1 ring-slate-700 pointer-coarse:inline-flex"
+              variant="secondary"
+              className="hidden text-xl ring-1 ring-slate-700 pointer-coarse:inline-flex"
             >
               <span aria-hidden="true">⌫</span>
-            </button>
+            </Button>
           )}
-          <button type="submit" onMouseDown={keepInputFocus} className="btn btn-primary rounded-lg px-5">
+          <Button type="submit" onMouseDown={keepInputFocus}>
             {t('game.add')}
-          </button>
+          </Button>
         </div>
         <p role="alert" className="min-h-6 text-rose-400">
           {error === null ? '' : errorMessage(error, minLength, t)}

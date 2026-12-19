@@ -1,6 +1,8 @@
 import { useDuelInvite } from '../hooks/useDuelInvite';
 import { useI18n } from '../hooks/useI18n';
 import type { DuelView } from '../types/duel';
+import { Button } from '../../../components/Button';
+import { buttonClass } from '../../../utils/buttonClass';
 
 /** Sharing a duel's link: chat apps, and "Copy link". The message names who challenges, never the word. */
 export const DuelInvite = ({ duel }: { duel: DuelView }) => {
@@ -14,15 +16,15 @@ export const DuelInvite = ({ duel }: { duel: DuelView }) => {
         <input readOnly value={invite.url} onFocus={(event) => event.target.select()} className="rounded-lg bg-slate-900 px-2 py-1 text-slate-100" />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={invite.copy} className="btn btn-primary rounded-lg px-4 py-2">
+        <Button type="button" onClick={invite.copy}>
           {t('duel.copy')}
-        </button>
+        </Button>
         {invite.links.map((link) => (
           <a
             key={link.id}
             href={link.href}
             {...(link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="btn btn-secondary rounded-lg px-4 py-2"
+            className={buttonClass({ variant: 'secondary' })}
           >
             {link.label}
           </a>

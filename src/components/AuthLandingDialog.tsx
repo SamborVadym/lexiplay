@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import type { AuthLanding } from '../types/auth';
 import type { MessageKey } from '../types/i18n';
 import { Dialog } from './Dialog';
+import { Button } from './Button';
 
 type Props = { landing: AuthLanding; onSignIn: () => void; onClose: () => void };
 
@@ -25,13 +26,13 @@ export const AuthLandingDialog = ({ landing, onSignIn, onClose }: Props) => {
         </span>
         <p className="text-slate-300">{t(text)}</p>
         {landing === 'confirmed' ? (
-          <button ref={focusRef} type="button" onClick={onClose} className="btn h-11 w-full rounded-full bg-amber-400 text-slate-900">
+          <Button ref={focusRef} type="button" onClick={onClose} className="w-full">
             {t('auth.landing.ok')}
-          </button>
+          </Button>
         ) : (
-          <button ref={focusRef} type="button" onClick={onSignIn} className="btn h-11 w-full rounded-full bg-amber-400 text-slate-900">
+          <Button ref={focusRef} type="button" onClick={onSignIn} className="w-full">
             {t('auth.landing.signIn')}
-          </button>
+          </Button>
         )}
       </div>
     </Dialog>

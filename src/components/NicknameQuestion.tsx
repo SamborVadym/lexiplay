@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useNicknameQuestion } from '../hooks/useNicknameQuestion';
 import { NICKNAME_MAX } from '../utils/identity';
 import { Dialog } from './Dialog';
+import { Button } from './Button';
 
 const HINT_ID = 'nickname-question-hint';
 const ERROR_ID = 'nickname-question-error';
@@ -52,16 +53,12 @@ export const NicknameQuestion = () => {
           </p>
         )}
         <div className="mt-1 flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={question.busy}
-            className="btn h-11 rounded-full bg-amber-400 px-6 text-slate-900 disabled:opacity-60"
-          >
+          <Button type="submit" disabled={question.busy}>
             {t('nicknameAsk.save')}
-          </button>
-          <button type="button" onClick={question.later} className="btn h-11 rounded-full bg-slate-700 px-6">
+          </Button>
+          <Button type="button" onClick={question.later} variant="quiet">
             {t('nicknameAsk.later')}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

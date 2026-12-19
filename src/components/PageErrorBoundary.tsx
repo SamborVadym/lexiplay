@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import type { Translate } from '../types/i18n';
 import { pageErrorKind, shouldReload, type PageErrorKind } from '../utils/pageError';
+import { Button } from './Button';
 
 type Props = {
   children: ReactNode;
@@ -21,9 +22,9 @@ const PageError = ({ kind, t, reload }: { kind: PageErrorKind; t: Translate; rel
   <section role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
     <h1 className="text-2xl font-bold text-amber-400">{t(kind === 'load' ? 'pageError.loadTitle' : 'pageError.crashTitle')}</h1>
     <p className="text-slate-300">{t(kind === 'load' ? 'pageError.loadText' : 'pageError.crashText')}</p>
-    <button type="button" onClick={reload} className="btn btn-primary rounded-xl px-6 py-3 font-bold">
+    <Button type="button" onClick={reload}>
       {t('pageError.reload')}
-    </button>
+    </Button>
     <Link to="/" className="text-amber-400 underline-offset-4 hover:underline">
       {t('notFound.home')}
     </Link>

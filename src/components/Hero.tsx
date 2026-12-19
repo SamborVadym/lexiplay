@@ -1,4 +1,5 @@
 import { useI18n } from '../hooks/useI18n';
+import { buttonClass } from '../utils/buttonClass';
 
 const POINTS = ['hero.point1', 'hero.point2', 'hero.point3'] as const;
 
@@ -23,7 +24,7 @@ export const Hero = () => {
       </ul>
       <a
         href="#games"
-        className="btn btn-primary rounded-2xl px-6 py-3 text-lg"
+        className={buttonClass({ size: 'lg' })}
       >
         {t('hero.cta')}
       </a>

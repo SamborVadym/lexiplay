@@ -6,6 +6,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useMyWordsTab } from '../hooks/useMyWordsTab';
 import type { MyWordsTab } from '../hooks/useMyWordsTab';
 import { CollectionView } from './CollectionView';
+import { Button } from '../../../components/Button';
 
 const TABS: readonly MyWordsTab[] = ['saved', 'collection'];
 
@@ -45,22 +46,24 @@ export const MyWordsScreen = ({ onBack }: Props) => {
                 <strong className="text-slate-100">{word}</strong>
                 <span className="text-slate-400"> · {definitionLine(translations[word], t)}</span>
               </span>
-              <button
+              <Button
                 type="button"
                 onClick={() => remove(word)}
                 aria-label={t('myWords.removeLabel', { word })}
-                className="btn btn-secondary shrink-0 rounded-lg px-3 py-1 text-sm"
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
               >
                 {t('myWords.remove')}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
       {tab === 'saved' && <p className="text-sm text-slate-400">{t('myWords.note')}</p>}
-      <button type="button" onClick={onBack} className="btn btn-primary self-start rounded-xl px-6 py-2">
+      <Button type="button" onClick={onBack} className="self-start">
         {t('settings.back')}
-      </button>
+      </Button>
     </section>
   );
 };

@@ -19,8 +19,11 @@ export const dayKey = (date: Date): string => `${date.getFullYear()}-${pad(date.
 
 const shiftDays = (date: Date, days: number): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
+/** How many results were played on each local day (YYYY-MM-DD). */
+export type DayCounts = ReadonlyMap<string, number>;
+
 /** How many results were played on each local day. */
-const countByDay = (results: readonly Played[]): ReadonlyMap<string, number> => {
+export const countByDay = (results: readonly Played[]): DayCounts => {
   const counts = new Map<string, number>();
   results.forEach(({ playedAt }) => {
     const key = dayKey(new Date(playedAt));
@@ -29,11 +32,21 @@ const countByDay = (results: readonly Played[]): ReadonlyMap<string, number> => 
   return counts;
 };
 
+/** Per day, the larger of two counts: the database's may be a moment behind a result just played, the loaded rows may not reach back. */
+export const mergeCounts = (a: DayCounts, b: DayCounts): DayCounts => {
+  const merged = new Map(a);
+  b.forEach((count, day) => merged.set(day, Math.max(count, merged.get(day) ?? 0)));
+  return merged;
+};
+
+/** Results, or the per-day counts the database already made of them. */
+const asCounts = (source: readonly Played[] | DayCounts): DayCounts => (source instanceof Map ? source : countByDay(source as readonly Played[]));
+
 /**
  * Days in a row with at least one result, up to today; a streak that reached yesterday still counts until today ends.
  */
-export const dailyProgress = (results: readonly Played[], now: Date, goal: number): DailyProgress => {
-  const counts = countByDay(results);
+export const dailyProgress = (results: readonly Played[] | DayCounts, now: Date, goal: number): DailyProgress => {
+  const counts = asCounts(results);
   const today = counts.get(dayKey(now)) ?? 0;
   let streak = 0;
   for (let day = today > 0 ? now : shiftDays(now, -1); counts.has(dayKey(day)); day = shiftDays(day, -1)) streak += 1;
@@ -41,8 +54,8 @@ export const dailyProgress = (results: readonly Played[], now: Date, goal: numbe
 };
 
 /** The last `weeks` whole weeks (Monday to Sunday) up to this week, day by day, oldest first. */
-export const activityDays = (results: readonly Played[], now: Date, weeks = ACTIVITY_WEEKS): ActivityDay[] => {
-  const counts = countByDay(results);
+export const activityDays = (results: readonly Played[] | DayCounts, now: Date, weeks = ACTIVITY_WEEKS): ActivityDay[] => {
+  const counts = asCounts(results);
   const sinceMonday = (now.getDay() + 6) % 7;
   const start = shiftDays(now, -sinceMonday - (weeks - 1) * 7);
   return Array.from({ length: weeks * 7 }, (_, index) => {

@@ -85,3 +85,25 @@ values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragrap
        ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 30, 'paragraphs', false, 60, 61, 97);
 set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
 select public.my_totals() as totals
+
+-- case: the activity days count a player's own rounds and tests per local day
+alter table public.word_builder_rounds disable trigger user;
+alter table public.typing_tests disable trigger user;
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+insert into public.word_builder_rounds (user_id, client_id, duration_minutes, min_word_length, big_word, found_words, played_at)
+values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 3, 3, 'trouble', array['rot'], now() - interval '1 hour'),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 3, 3, 'trouble', array['rot'], now() - interval '2 hours'),
+       ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 3, 3, 'trouble', array['rot'], now() - interval '500 days'),
+       ('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 3, 3, 'trouble', array['rot'], now());
+insert into public.typing_tests (user_id, client_id, duration_s, variant, stop_on_error, wpm, raw_wpm, accuracy)
+values ('11111111-1111-1111-1111-111111111111', gen_random_uuid(), 60, 'paragraphs', false, 70, 72, 98);
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.my_activity('UTC') as activity
+
+-- case: FAIL the activity days refuse an unknown time zone
+set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111', true);
+select public.my_activity('Mars/Olympus')
+
+-- case: FAIL the activity days refuse a signed-out visitor
+set local role anon;
+select public.my_activity('UTC')

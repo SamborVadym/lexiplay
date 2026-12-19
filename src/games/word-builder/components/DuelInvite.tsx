@@ -4,13 +4,14 @@ import type { DuelView } from '../types/duel';
 import { Button } from '../../../components/Button';
 import { buttonClass } from '../../../utils/buttonClass';
 import { TextInput } from '../../../components/Field';
+import { cardClass } from '../../../utils/cardClass';
 
 /** Sharing a duel's link: chat apps, and "Copy link". The message names who challenges, never the word. */
 export const DuelInvite = ({ duel }: { duel: DuelView }) => {
   const { t } = useI18n();
   const invite = useDuelInvite(duel);
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="duel-invite">
+    <div className={`${cardClass('note')} flex w-full flex-col gap-3 text-left`} data-testid="duel-invite">
       <p className="font-semibold text-slate-100">{t('duel.inviteTitle')}</p>
       <label className="flex flex-col gap-1 text-sm text-slate-300">
         {t('duel.linkLabel')}

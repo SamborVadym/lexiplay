@@ -6,6 +6,7 @@ import { COLLECTION_LENGTHS } from '../utils/collection';
 import { Button } from '../../../components/Button';
 import { Alert } from '../../../components/Alert';
 import { TextInput, Select } from '../../../components/Field';
+import { cardClass } from '../../../utils/cardClass';
 
 const SORTS: readonly CollectionSort[] = ['newest', 'rarest', 'az'];
 
@@ -25,7 +26,7 @@ export const CollectionView = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-xl bg-slate-800/60 p-4" data-testid="collector-level">
+      <div className={`${cardClass('note')} flex flex-col gap-2`} data-testid="collector-level">
         <p className="font-semibold text-amber-400">
           {t('collection.level', { level: level.level })} · {t('collection.count', { count: level.count })}
         </p>

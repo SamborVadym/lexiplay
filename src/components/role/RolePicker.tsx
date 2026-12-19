@@ -1,6 +1,7 @@
 import { useI18n } from '../../hooks/useI18n';
 import type { Role } from '../../types/role';
 import { ROLES } from '../../utils/role';
+import { cardClass } from '../../utils/cardClass';
 
 type Props = { value: Role; onChange: (role: Role) => void; disabled?: boolean; legend: string };
 
@@ -16,7 +17,7 @@ export const RolePicker = ({ value, onChange, disabled = false, legend }: Props)
         {ROLES.map((role) => (
           <label
             key={role}
-            className="flex cursor-pointer items-start gap-3 rounded-2xl bg-slate-900 p-3 ring-2 ring-transparent has-checked:ring-amber-400 has-focus-visible:ring-amber-300/60"
+            className={`${cardClass('tile')} flex cursor-pointer items-start gap-3 ring-2 ring-transparent has-checked:ring-amber-400 has-focus-visible:ring-amber-300/60`}
           >
             <input
               type="radio"

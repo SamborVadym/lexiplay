@@ -1,5 +1,6 @@
 import { useI18n } from '../../hooks/useI18n';
 import type { DailyProgress } from '../../types/stats';
+import { cardClass } from '../../utils/cardClass';
 
 type Props = { progress: DailyProgress };
 
@@ -8,7 +9,7 @@ export const DailyGoal = ({ progress }: Props) => {
   const { t } = useI18n();
   const done = Math.min(progress.today, progress.goal);
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-slate-900/60 p-4 ring-1 ring-slate-800 sm:flex-row sm:items-center sm:gap-6">
+    <div className={`${cardClass('soft')} flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6`}>
       <p className="text-slate-200">
         <span aria-hidden="true">🔥 </span>
         {t('daily.streak', { count: progress.streak })}

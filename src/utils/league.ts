@@ -18,7 +18,8 @@ const parseEntry = (raw: unknown): LeagueEntry | null => {
 
 const MOVES: readonly LeagueWeek['move'][] = ['up', 'down', 'stay'];
 
-const parseWeek = (raw: unknown): LeagueWeek | null => {
+/** A finished league week (a `league_history` row or an entry of `my_league()`'s history); null when it isn't one. */
+export const parseLeagueWeek = (raw: unknown): LeagueWeek | null => {
   if (!isRecord(raw)) return null;
   const week = text(raw['week']);
   const tier = tierOf(raw['tier']);
@@ -51,7 +52,7 @@ export const parseMyLeague = (raw: unknown): MyLeague | null => {
     demote: count(raw['demote']) ?? 0,
     toPromotion: count(raw['to_promotion']),
     group: list(raw['group'], parseEntry),
-    history: list(raw['history'], parseWeek),
+    history: list(raw['history'], parseLeagueWeek),
   };
 };
 

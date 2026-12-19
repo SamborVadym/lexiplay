@@ -2,12 +2,13 @@ import { Link } from 'react-router';
 import { Avatar } from '../../../components/Avatar';
 import { useDuel } from '../hooks/useDuel';
 import { useI18n } from '../hooks/useI18n';
+import { useI18n as useShellI18n } from '../../../hooks/useI18n';
 import { inviteTools, otherPlayer, personName, waitingKey, winnerPerson } from '../utils/duel';
 import { CancelDuel } from './CancelDuel';
 import { HomeButton } from '../../../components/HomeButton';
 import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
-import { GuestPlay } from './GuestPlay';
+import { GuestPlay } from '../../../components/GuestPlay';
 import { InviteByName } from './InviteByName';
 import { Button } from '../../../components/Button';
 import { Alert } from '../../../components/Alert';
@@ -33,6 +34,7 @@ type Props = {
 /** A duel's page before and between turns: who challenges whom, the player's turn, waiting, and the outcome. */
 export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
   const { t } = useI18n();
+  const { t: tShell } = useShellI18n();
   const lobby = useDuel(id);
   const { duel, stage } = lobby;
   const other = duel ? otherPlayer(duel) : null;
@@ -67,7 +69,7 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
         <>
           <p className="text-slate-300">{t('duel.signInText')}</p>
           <GuestPlay />
-          <p className="text-slate-400">{t('duel.guest.or')}</p>
+          <p className="text-slate-400">{tShell('guest.or')}</p>
           <Button type="button" onClick={lobby.signIn} variant="secondary">
             {t('duel.signIn')}
           </Button>
@@ -139,9 +141,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
               <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
               {lobby.guest && (
                 <>
-                  <p className="text-slate-300">{t('duel.guest.keep')}</p>
+                  <p className="text-slate-300">{tShell('guest.keep')}</p>
                   <Button type="button" onClick={lobby.signIn} variant="secondary">
-                    {t('duel.guest.signUp')}
+                    {tShell('guest.signUp')}
                   </Button>
                 </>
               )}

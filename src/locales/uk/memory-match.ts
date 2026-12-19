@@ -62,6 +62,8 @@ export const memoryMatch = {
   'backs.galaxy.name': 'Галактика',
   'backs.galaxy.goal': 'Заверши 50 ігор',
 
+  'duel.guest': 'Гість',
+  'duel.guestName': '{name} (гість)',
   'duel.challenge': 'Кинути виклик другові',
   'duel.creating': 'Створюємо дуель…',
   'duel.createFailed': 'Не вдалося створити дуель. Спробуй пізніше.',

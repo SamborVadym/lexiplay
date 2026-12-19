@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { signInAsGuest } from '../../../lib/auth';
-import { useSupabase } from '../../../hooks/useSupabase';
-import { cleanText } from '../../../utils/identity';
-import { setGuestName } from '../lib/duels';
+import { signInAsGuest } from '../lib/auth';
+import { setGuestName } from '../lib/guest';
+import { useSupabase } from './useSupabase';
+import { cleanText } from '../utils/identity';
 import type { GuestProblem } from '../types/guest';
 import { guestNameError } from '../utils/guest';
 
 /**
  * "Play as a guest" on a duel link: the visitor types a name, gets a guest session (Supabase anonymous sign-in) and
- * the name is saved for the duel. The session change makes the lobby join the duel.
+ * the name is saved for the duel. The session change makes the duel page (Word Builder's or Memory Match's) join the duel.
  */
 export const useGuestPlay = () => {
   const client = useSupabase();

@@ -9,6 +9,7 @@ type Props = { duel: MemoryDuel };
 const Side = ({ player, side, you }: { player: DuelPlayer | null; side: DuelSide | null; you: boolean }) => {
   const { t, language } = useI18n();
   let name = player?.name ?? t('duel.player');
+  if (player?.guest) name = player.name ? t('duel.guestName', { name: player.name }) : t('duel.guest');
   if (player?.deleted) name = t('duel.deleted');
   if (!player) name = t('duel.nobody');
   let result: string | null = side && side.turn !== 'none' ? t('duel.notPlayed') : null;

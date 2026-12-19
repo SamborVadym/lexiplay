@@ -40,9 +40,6 @@ export const startDuelTurn = async (client: SupabaseClient, id: string): Promise
 export const cancelDuel = async (client: SupabaseClient, id: string): Promise<boolean> => (await call(client, 'cancel_duel', { p_duel: id })).ok;
 
 /** A guest's name for their duels (the first-name rule); whether it was saved. */
-export const setGuestName = async (client: SupabaseClient, name: string): Promise<boolean> =>
-  (await call(client, 'set_guest_name', { p_name: name })).ok;
-
 /** Players whose nickname starts with the text (a few, name and photo only); null when it can't be read. */
 export const searchPlayers = async (client: SupabaseClient, query: string): Promise<PlayerSearch | null> => {
   const { ok, data } = await call(client, 'find_players', { p_query: query });

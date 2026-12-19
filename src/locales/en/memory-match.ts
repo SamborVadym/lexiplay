@@ -62,6 +62,8 @@ export const memoryMatch = {
   'backs.galaxy.name': 'Galaxy',
   'backs.galaxy.goal': 'Finish 50 boards',
 
+  'duel.guest': 'Guest',
+  'duel.guestName': '{name} (guest)',
   'duel.challenge': 'Challenge a friend',
   'duel.creating': 'Making a duel…',
   'duel.createFailed': 'The duel couldn’t be made. Try again later.',

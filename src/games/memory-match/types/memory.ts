@@ -54,7 +54,8 @@ export type MemoryAction =
 /** A memory duel as the server shows it to the viewer (`get_memory_duel`). */
 type DuelStatus = 'open' | 'ready' | 'done' | 'expired';
 type DuelRole = 'creator' | 'opponent';
-export type DuelPlayer = { name: string | null; avatar: string | null; deleted: boolean };
+/** `guest`: played without an account ("Name (guest)"). */
+export type DuelPlayer = { name: string | null; avatar: string | null; deleted: boolean; guest: boolean };
 export type DuelSide = { turn: 'none' | 'ready' | 'playing' | 'done'; finished: boolean | null; ms: number | null; wrong: number | null };
 type DuelWinner = 'me' | 'them' | 'creator' | 'opponent' | 'draw';
 export type MemoryDuel = {

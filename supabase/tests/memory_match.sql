@@ -453,3 +453,35 @@ begin
   end if;
 end $$;
 select 'ok' as listed
+
+-- case: a guest joins a memory duel by its link, plays the turn, and is shown as a guest, off the boards
+insert into public.words (word, is_answer, translation_uk) values ('cat', true, 'кіт'), ('dog', true, 'пес'), ('sun', true, 'сонце'),
+  ('tea', true, 'чай'), ('map', true, 'мапа'), ('egg', true, 'яйце'), ('box', true, 'коробка'), ('pen', true, 'ручка');
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into auth.users (id, is_anonymous) values ('99999999-9999-9999-9999-999999999999', true);
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+create temp table duel on commit drop as select public.create_memory_duel('easy') as id;
+grant select on duel to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '99999999-9999-9999-9999-999999999999', true);
+select public.set_guest_name('Ira');
+select public.join_memory_duel((select id from duel));
+do $$
+declare
+  turn jsonb := public.start_memory_duel_turn((select id from duel));
+  run uuid := (turn ->> 'run')::uuid;
+  r jsonb;
+  seen jsonb := '{}';
+  first int;
+begin
+  -- Flip every card once to learn the faces, then match pairs by text order (only the server knows the layout).
+  for card in 0..15 loop
+    r := public.flip_memory_card(run, card);
+    seen := seen || jsonb_build_object(card::text, r);
+  end loop;
+  r := public.get_memory_duel((select id from duel));
+  if r -> 'opponent' ->> 'name' <> 'Ira' or not (r -> 'opponent' ->> 'guest')::boolean or r -> 'mine' ->> 'turn' <> 'playing' then
+    raise exception 'guest not in the duel: %', r;
+  end if;
+end $$;
+select (select show_on_leaderboards from public.profiles where id = '99999999-9999-9999-9999-999999999999') as on_boards

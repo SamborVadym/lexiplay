@@ -46,7 +46,7 @@ export const parseTurn = (raw: unknown): { run: string; found: FoundCard[] } | n
 
 const parsePlayer = (raw: unknown): DuelPlayer | null => {
   if (!isRecord(raw)) return null;
-  return { name: isText(raw['name']) ? raw['name'] : null, avatar: isText(raw['avatar']) ? raw['avatar'] : null, deleted: raw['deleted'] === true };
+  return { name: isText(raw['name']) ? raw['name'] : null, avatar: isText(raw['avatar']) ? raw['avatar'] : null, deleted: raw['deleted'] === true, guest: raw['guest'] === true };
 };
 
 const TURNS = ['none', 'ready', 'playing', 'done'] as const;

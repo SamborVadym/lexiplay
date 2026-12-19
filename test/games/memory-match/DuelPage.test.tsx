@@ -162,6 +162,50 @@ describe('a memory duel', () => {
     expect(useAppStore.getState().dialog).toBe('signIn');
   });
 
+  it('lets a visitor play as a guest, shows guests as guests, and offers an account after the turn', async () => {
+    as('signedOut');
+    let joined = false;
+    let mine: unknown = ready;
+    const { client, rpc } = server(
+      () =>
+        joined
+          ? { id: ID, status: 'ready', me: 'opponent', creator: olena, opponent: { name: 'Ira', avatar: null, guest: true }, mine, theirs: { turn: 'ready' } }
+          : { id: ID, status: 'open', me: null, creator: olena, opponent: null },
+      {
+        set_guest_name: () => ({ name: 'Ira', avatar: null, guest: true }),
+        join_memory_duel: () => {
+          joined = true;
+          return { id: ID, status: 'ready', me: 'opponent', creator: olena, opponent: { name: 'Ira', avatar: null, guest: true }, mine, theirs: { turn: 'ready' } };
+        },
+      },
+    );
+    const signInAnonymously = jest.fn(async () => {
+      act(() => useAppStore.getState().setAuth('guest', { id: 'g1', email: '' }));
+      return { data: {}, error: null };
+    });
+    Object.assign(client, { auth: { signInAnonymously } });
+    await renderDuel(client);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ira' } });
+    await click('Play as a guest');
+    await act(async () => {});
+    expect(rpc).toHaveBeenCalledWith('set_guest_name', { p_name: 'Ira' });
+    expect(rpc).toHaveBeenCalledWith('join_memory_duel', { p_duel: ID });
+    expect(screen.getByText('Ira (guest)')).toBeInTheDocument();
+    expect(screen.queryByText('Create an account')).not.toBeInTheDocument();
+
+    mine = done(31000, 0);
+    await click('Play your turn');
+    for (let card = 0; card < 16; card += 1) {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(`card-${card}`));
+      });
+    }
+    await act(async () => {});
+    expect(await screen.findByText(/Want to keep your results/)).toBeInTheDocument();
+    await click('Create an account');
+    expect(useAppStore.getState().dialog).toBe('signIn');
+  });
+
   it('shows a visitor the result of a played duel, with a deleted player', async () => {
     as('signedOut');
     const { client } = server(() => ({

@@ -89,6 +89,8 @@ export const useMemoryDuel = (id: string) => {
     /** The board is on the page (being loaded, played, or lost). */
     playing: phase === 'loading' || phase === 'playing' || phase === 'failed',
     signedIn,
+    /** Playing as a guest (no account): offered one after the turn. */
+    guest: authStatus === 'guest',
     end,
     turnFailed,
     link,

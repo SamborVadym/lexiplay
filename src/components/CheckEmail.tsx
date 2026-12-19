@@ -1,6 +1,7 @@
 import { useI18n } from '../hooks/useI18n';
 import type { MessageKey } from '../types/i18n';
 import { Button } from './Button';
+import { Alert } from './Alert';
 
 type Props = {
   email: string;
@@ -29,9 +30,9 @@ export const CheckEmail = ({ email, busy, resent, error, onResend, onBack }: Pro
       </ol>
       <p className="text-sm text-slate-400">{t('auth.sent.spam')}</p>
       {error && (
-        <p role="alert" className="text-red-400">
+        <Alert>
           {t(error)}
-        </p>
+        </Alert>
       )}
       {resent && <output className="block text-emerald-400">{t('auth.sent.resent')}</output>}
       <Button

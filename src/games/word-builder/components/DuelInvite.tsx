@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import type { DuelView } from '../types/duel';
 import { Button } from '../../../components/Button';
 import { buttonClass } from '../../../utils/buttonClass';
+import { TextInput } from '../../../components/Field';
 
 /** Sharing a duel's link: chat apps, and "Copy link". The message names who challenges, never the word. */
 export const DuelInvite = ({ duel }: { duel: DuelView }) => {
@@ -13,7 +14,7 @@ export const DuelInvite = ({ duel }: { duel: DuelView }) => {
       <p className="font-semibold text-slate-100">{t('duel.inviteTitle')}</p>
       <label className="flex flex-col gap-1 text-sm text-slate-300">
         {t('duel.linkLabel')}
-        <input readOnly value={invite.url} onFocus={(event) => event.target.select()} className="rounded-lg bg-slate-900 px-2 py-1 text-slate-100" />
+        <TextInput readOnly value={invite.url} onFocus={(event) => event.target.select()} />
       </label>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={invite.copy}>

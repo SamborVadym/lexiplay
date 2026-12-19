@@ -4,12 +4,11 @@ import { useNicknameQuestion } from '../hooks/useNicknameQuestion';
 import { NICKNAME_MAX } from '../utils/identity';
 import { Dialog } from './Dialog';
 import { Button } from './Button';
+import { Alert } from './Alert';
+import { TextInput } from './Field';
 
 const HINT_ID = 'nickname-question-hint';
 const ERROR_ID = 'nickname-question-error';
-
-const FIELD =
-  'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
 /**
  * Asked of a signed-in account without a nickname (made before sign-up asked for one, or with Google). Closing it or
@@ -31,7 +30,7 @@ export const NicknameQuestion = () => {
         <p className="text-slate-300">{t('nicknameAsk.text')}</p>
         <label className="flex flex-col gap-1 font-bold">
           {t('identity.nickname')}
-          <input
+          <TextInput
             ref={focusRef}
             type="text"
             required
@@ -41,16 +40,15 @@ export const NicknameQuestion = () => {
             aria-describedby={[HINT_ID, question.error ? ERROR_ID : null].filter(Boolean).join(' ')}
             value={question.nickname}
             onChange={(event) => question.change(event.target.value)}
-            className={FIELD}
           />
         </label>
         <p id={HINT_ID} className="text-sm text-slate-400">
           {t('identity.nicknameHint')}
         </p>
         {question.error && (
-          <p id={ERROR_ID} role="alert" className="text-sm text-red-400">
+          <Alert id={ERROR_ID} className="text-sm">
             {t(question.error)}
-          </p>
+          </Alert>
         )}
         <div className="mt-1 flex flex-wrap gap-2">
           <Button type="submit" disabled={question.busy}>

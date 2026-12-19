@@ -10,6 +10,7 @@ import { DuelInvite } from './DuelInvite';
 import { GuestPlay } from './GuestPlay';
 import { InviteByName } from './InviteByName';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 const OUTCOME_KEY = {
   me: 'duel.won',
@@ -48,9 +49,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {lobby.loading && <output className="text-slate-400">{t('duel.loading')}</output>}
       {lobby.missing && <p className="text-slate-400">{t('duel.missing')}</p>}
       {lobby.failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('duel.failed')}
-        </p>
+        </Alert>
       )}
 
       {duel && (
@@ -83,9 +84,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
             {stage === 'resume' ? t('duel.resume') : t('duel.play')}
           </Button>
           {startFailed && (
-            <p role="alert" className="text-rose-400">
+            <Alert>
               {t('duel.startFailed')}
-            </p>
+            </Alert>
           )}
         </>
       )}

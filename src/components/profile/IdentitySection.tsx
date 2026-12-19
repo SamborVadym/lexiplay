@@ -3,14 +3,13 @@ import { useI18n } from '../../hooks/useI18n';
 import { NAME_MAX, NICKNAME_MAX } from '../../utils/identity';
 import { ProfileSection } from './ProfileSection';
 import { Button } from '../Button';
+import { Alert } from '../Alert';
+import { TextInput } from '../Field';
 
 type Field = 'firstName' | 'lastName' | 'nickname';
 
 const HINT_ID = 'identity-nickname-hint';
 const ERROR_ID = 'identity-error';
-
-const FIELD =
-  'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
 /** Name (private) and nickname (public), with a preview of what other people will see. The form starts from the saved values. */
 export const IdentitySection = () => {
@@ -19,7 +18,7 @@ export const IdentitySection = () => {
   const input = (field: Field, label: string, autoComplete: string, maxLength: number, hint?: string) => (
     <label className="flex flex-col gap-1 font-bold">
       {label}
-      <input
+      <TextInput
         type="text"
         autoComplete={autoComplete}
         maxLength={maxLength}
@@ -27,7 +26,6 @@ export const IdentitySection = () => {
         aria-describedby={[hint, identity.errorField === field ? ERROR_ID : null].filter(Boolean).join(' ') || undefined}
         value={identity.fields[field]}
         onChange={(event) => identity.change(field, event.target.value)}
-        className={FIELD}
       />
     </label>
   );
@@ -47,9 +45,9 @@ export const IdentitySection = () => {
         </p>
         <p className="text-sm text-slate-400">{t('identity.private')}</p>
         {identity.error && (
-          <p id={ERROR_ID} role="alert" className="text-sm text-red-400">
+          <Alert id={ERROR_ID} className="text-sm">
             {t(identity.error)}
-          </p>
+          </Alert>
         )}
         {identity.saved && <output className="block text-sm text-emerald-400">{t('profile.saved')}</output>}
         <Button

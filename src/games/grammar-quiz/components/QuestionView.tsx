@@ -1,6 +1,7 @@
 import { useI18n } from '../hooks/useI18n';
 import type { PresentedQuestion } from '../types/quiz';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = {
   presented: PresentedQuestion;
@@ -57,9 +58,9 @@ export const QuestionView = ({ presented, step, total, picked, checking, failed,
       </fieldset>
       {checking && <output className="text-slate-400">{t('question.checking')}</output>}
       {failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('question.failed')}
-        </p>
+        </Alert>
       )}
       {rule !== null && correct !== null && (
         <output className="flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800 p-4">

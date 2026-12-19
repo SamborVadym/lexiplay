@@ -1,6 +1,7 @@
 import { useCanChallenge, useChallengeFriend } from '../hooks/useChallengeFriend';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 const ChallengeButton = () => {
   const { t } = useI18n();
@@ -11,9 +12,9 @@ const ChallengeButton = () => {
         {t('duel.challengeFriend')}
       </Button>
       {friend.failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('duel.createFailed')}
-        </p>
+        </Alert>
       )}
     </div>
   );

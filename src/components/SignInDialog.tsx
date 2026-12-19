@@ -9,14 +9,13 @@ import { CheckEmail } from './CheckEmail';
 import { Dialog } from './Dialog';
 import { SignUpFields } from './SignUpFields';
 import { Button } from './Button';
+import { Alert } from './Alert';
+import { TextInput } from './Field';
 
 const HINT_ID = 'sign-in-password-hint';
 const ERROR_ID = 'sign-in-error';
 
 type Props = { client: SupabaseClient; google: boolean; onClose: () => void };
-
-const FIELD =
-  'h-11 w-full rounded-xl bg-slate-900 px-3 text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
 export const SignInDialog = ({ client, google, onClose }: Props) => {
   const { t } = useI18n();
@@ -58,7 +57,7 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
           <form onSubmit={form.submit} noValidate className="flex flex-col gap-3">
             <label className="flex flex-col gap-1 font-bold">
               {t('auth.email')}
-              <input
+              <TextInput
                 ref={focusRef}
                 type="email"
                 required
@@ -68,12 +67,11 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
                 aria-describedby={form.errorField === 'email' ? ERROR_ID : undefined}
                 value={form.email}
                 onChange={(event) => form.setEmail(event.target.value)}
-                className={FIELD}
               />
             </label>
             <label className="flex flex-col gap-1 font-bold">
               {t('auth.password')}
-              <input
+              <TextInput
                 type="password"
                 required
                 maxLength={PASSWORD_MAX}
@@ -84,7 +82,6 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
                 }
                 value={form.password}
                 onChange={(event) => form.setPassword(event.target.value)}
-                className={FIELD}
               />
             </label>
             {signingUp && <PasswordHint id={HINT_ID} strength={form.strength} />}
@@ -98,9 +95,9 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
               />
             )}
             {form.error && (
-              <p id={ERROR_ID} role="alert" className="text-red-400">
+              <Alert id={ERROR_ID}>
                 {t(form.error)}
-              </p>
+              </Alert>
             )}
             {form.canResend && (
               <Button variant="link" onClick={() => void form.resend()} disabled={form.busy} className="mx-auto">

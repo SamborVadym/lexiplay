@@ -1,6 +1,7 @@
 import { useI18n } from '../hooks/useI18n';
 import type { PresentedTrap } from '../types/traps';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = {
   presented: PresentedTrap;
@@ -58,9 +59,9 @@ export const TrapView = ({ presented, step, total, picked, checking, failed, str
       </fieldset>
       {checking && <output className="text-slate-400">{t('trap.checking')}</output>}
       {failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('trap.failed')}
-        </p>
+        </Alert>
       )}
       {reveal && correct !== null && (
         <output className="flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800 p-4">

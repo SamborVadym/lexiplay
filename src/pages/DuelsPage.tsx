@@ -5,11 +5,8 @@ import { useI18n } from '../hooks/useI18n';
 import { useStartFilter } from '../hooks/useStartFilter';
 import { DUEL_FILTERS } from '../utils/duelRecord';
 import { Button } from '../components/Button';
-
-const chip = (active: boolean) =>
-  `rounded-full px-3 py-1 text-sm font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 ${
-    active ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-  }`;
+import { Alert } from '../components/Alert';
+import { Chip } from '../components/Chip';
 
 /** "All duels": every duel of the player, filtered, a page at a time. */
 export const DuelsPage = () => {
@@ -27,17 +24,17 @@ export const DuelsPage = () => {
         <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">{t('duelsPage.filters')}</legend>
           {DUEL_FILTERS.map((filter) => (
-            <button key={filter} type="button" aria-pressed={duels.filter === filter} onClick={() => duels.choose(filter)} className={chip(duels.filter === filter)}>
+            <Chip key={filter} active={duels.filter === filter} onClick={() => duels.choose(filter)}>
               {t(`duelsPage.filter.${filter}`)}
-            </button>
+            </Chip>
           ))}
         </fieldset>
       )}
       {duels.loading && <output className="text-slate-400">{t('duelsPage.loading')}</output>}
       {duels.available && !duels.loading && !record && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('duelsPage.failed')}
-        </p>
+        </Alert>
       )}
       {record && record.items.length === 0 && <p className="text-slate-400">{t('duelsPage.empty')}</p>}
       {record && record.items.length > 0 && <DuelList items={record.items} avatarOf={duels.avatarOf} />}

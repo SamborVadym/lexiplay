@@ -7,14 +7,13 @@ import { PASSWORD_MAX } from '../../utils/credentials';
 import { PasswordHint } from '../PasswordHint';
 import { ProfileSection } from './ProfileSection';
 import { Button } from '../Button';
+import { Alert } from '../Alert';
+import { TextInput } from '../Field';
 
 type Props = { client: SupabaseClient; account: Account };
 
 const HINT_ID = 'new-password-hint';
 const ERROR_ID = 'new-password-error';
-
-const FIELD =
-  'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
 
 /** Email (read-only), a new password, and signing out. */
 export const AccountSection = ({ client, account }: Props) => {
@@ -33,7 +32,7 @@ export const AccountSection = ({ client, account }: Props) => {
         <input type="email" autoComplete="username" value={account.email} readOnly hidden />
         <label className="flex flex-col gap-1 font-bold">
           {t('password.new')}
-          <input
+          <TextInput
             type="password"
             required
             maxLength={PASSWORD_MAX}
@@ -42,13 +41,12 @@ export const AccountSection = ({ client, account }: Props) => {
             aria-describedby={[HINT_ID, form.errorField === 'password' ? ERROR_ID : null].filter(Boolean).join(' ')}
             value={form.password}
             onChange={(event) => form.setPassword(event.target.value)}
-            className={FIELD}
           />
         </label>
         <PasswordHint id={HINT_ID} strength={form.strength} />
         <label className="flex flex-col gap-1 font-bold">
           {t('password.repeat')}
-          <input
+          <TextInput
             type="password"
             required
             maxLength={PASSWORD_MAX}
@@ -57,13 +55,12 @@ export const AccountSection = ({ client, account }: Props) => {
             aria-describedby={form.errorField === 'repeat' ? ERROR_ID : undefined}
             value={form.repeat}
             onChange={(event) => form.setRepeat(event.target.value)}
-            className={FIELD}
           />
         </label>
         {form.error && (
-          <p id={ERROR_ID} role="alert" className="text-sm text-red-400">
+          <Alert id={ERROR_ID} className="text-sm">
             {t(form.error)}
-          </p>
+          </Alert>
         )}
         {form.done && <output className="block text-sm text-emerald-400">{t('password.done')}</output>}
         <Button type="submit" disabled={form.busy} variant="quiet" className="self-start">

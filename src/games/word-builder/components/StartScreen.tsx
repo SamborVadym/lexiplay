@@ -4,6 +4,7 @@ import { StatsPanel } from './StatsPanel';
 import { StreakCalendar } from './StreakCalendar';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = {
   minutes: number;
@@ -44,9 +45,9 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
       </div>
       {starting && <output className="text-slate-400">{t('start.loadingRound')}</output>}
       {startFailed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('start.roundError')}
-        </p>
+        </Alert>
       )}
       {daily && (
         <p className="text-slate-400" data-testid="daily-status">

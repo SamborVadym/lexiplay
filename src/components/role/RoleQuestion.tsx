@@ -4,6 +4,7 @@ import { useRoleChoice } from '../../hooks/useRole';
 import { DEFAULT_ROLE, ROLES } from '../../utils/role';
 import { Dialog } from '../Dialog';
 import { ROLE_ICONS } from './RolePicker';
+import { Alert } from '../Alert';
 
 /**
  * Asked once, of accounts made before roles existed. Picking a role saves it; closing keeps the default (student) and
@@ -36,9 +37,9 @@ export const RoleQuestion = () => {
       </div>
       <p className="mt-4 text-sm text-slate-400">{t('role.ask.later')}</p>
       {choice.failed && (
-        <p role="alert" className="mt-3 text-sm text-red-400">
+        <Alert className="mt-3 text-sm">
           {t('role.saveFailed')}
-        </p>
+        </Alert>
       )}
     </Dialog>
   );

@@ -5,6 +5,7 @@ import { NAME_MAX, NICKNAME_MAX } from '../utils/identity';
 import { LEVELS, parseLevel } from '../utils/learner';
 import { DAILY_GOALS, parseDailyGoal } from '../utils/settings';
 import { RolePicker } from './role/RolePicker';
+import { TextInput, Select } from './Field';
 
 type Props = {
   fields: Fields;
@@ -17,9 +18,6 @@ type Props = {
 
 const NICKNAME_HINT_ID = 'sign-up-nickname-hint';
 
-const FIELD =
-  'h-11 w-full rounded-xl bg-slate-900 px-3 font-normal text-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
-const SELECT = `${FIELD} cursor-pointer`;
 const LABEL = 'flex flex-col gap-1 font-bold';
 
 /** The profile part of the sign-up form: nickname and names, level, language, daily goal, role and leaderboards. */
@@ -30,7 +28,7 @@ export const SignUpFields = ({ fields, onChange, errorField, errorId, disabled }
   const text = (field: SignUpField, label: string, autoComplete: string, maxLength: number, hint?: string) => (
     <label className={LABEL}>
       {label}
-      <input
+      <TextInput
         type="text"
         required={field === 'nickname'}
         autoComplete={autoComplete}
@@ -40,7 +38,6 @@ export const SignUpFields = ({ fields, onChange, errorField, errorId, disabled }
         aria-describedby={describedBy(field, hint)}
         value={fields[field]}
         onChange={(event) => onChange(field, event.target.value)}
-        className={FIELD}
       />
     </label>
   );
@@ -58,49 +55,46 @@ export const SignUpFields = ({ fields, onChange, errorField, errorId, disabled }
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={LABEL}>
           {t('account.level')}
-          <select
+          <Select
             value={fields.level}
             disabled={disabled}
             onChange={(event) => onChange('level', parseLevel(event.target.value))}
-            className={SELECT}
           >
             {LEVELS.map((value) => (
               <option key={value} value={value}>
                 {t(`level.${value}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className={LABEL}>
           {t('profile.language')}
-          <select
+          <Select
             value={fields.language}
             disabled={disabled}
             onChange={(event) => onChange('language', parseLanguage(event.target.value))}
-            className={SELECT}
           >
             {LANGUAGES.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label className={LABEL}>
         {t('dailyGoal.label')}
-        <select
+        <Select
           value={fields.dailyGoal}
           disabled={disabled}
           onChange={(event) => onChange('dailyGoal', parseDailyGoal(event.target.value))}
-          className={SELECT}
         >
           {DAILY_GOALS.map((goal) => (
             <option key={goal} value={goal}>
               {t(`dailyGoal.${goal}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <RolePicker legend={t('role.question')} value={fields.role} onChange={(role) => onChange('role', role)} disabled={disabled} />
       <label className="flex cursor-pointer items-start gap-3 font-normal text-slate-300">

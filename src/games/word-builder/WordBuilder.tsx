@@ -8,6 +8,7 @@ import { LearnerContext } from './hooks/useLearner';
 import { useApp } from './hooks/useApp';
 import { CollectionContext } from './hooks/useCollection';
 import { SavedWordsContext } from './hooks/useSavedWords';
+import { Alert } from '../../components/Alert';
 
 /** Word Builder as a Sokeeable module: the theme and the interface language come from Sokeeable. */
 export const WordBuilder = () => {
@@ -32,9 +33,9 @@ export const WordBuilder = () => {
       {app.page === 'words' && <MyWordsScreen onBack={app.closePage} />}
       {app.page === 'game' && dictionary.status === 'loading' && <p className="text-slate-400">{t('app.loading')}</p>}
       {app.page === 'game' && dictionary.status === 'error' && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('app.dictionaryError')}
-        </p>
+        </Alert>
       )}
       {dictionary.status === 'ready' && (
         // Stays mounted behind "My words", so the results you were looking at are still there when you come back.

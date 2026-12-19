@@ -3,6 +3,8 @@ import { useGuestPlay } from '../hooks/useGuestPlay';
 import { useI18n } from '../hooks/useI18n';
 import { guestProblemKey } from '../utils/guest';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
+import { TextInput } from '../../../components/Field';
 
 const PROBLEM_ID = 'guest-problem';
 
@@ -14,7 +16,7 @@ export const GuestPlay = () => {
     <form onSubmit={guest.submit} noValidate className="flex w-full flex-col gap-3 rounded-xl bg-slate-800/60 p-4 text-left" data-testid="guest-play">
       <label className="flex flex-col gap-1 font-semibold text-slate-100">
         {t('duel.guest.label')}
-        <input
+        <TextInput
           type="text"
           value={guest.name}
           maxLength={NAME_MAX}
@@ -22,13 +24,12 @@ export const GuestPlay = () => {
           aria-invalid={guest.nameProblem}
           aria-describedby={guest.problem ? PROBLEM_ID : undefined}
           onChange={(event) => guest.setName(event.target.value)}
-          className="h-11 rounded-lg bg-slate-900 px-3 font-normal text-slate-100"
         />
       </label>
       {guest.problem && (
-        <p id={PROBLEM_ID} role="alert" className="text-rose-400">
+        <Alert id={PROBLEM_ID}>
           {t(guestProblemKey(guest.problem))}
-        </p>
+        </Alert>
       )}
       <Button type="submit" disabled={guest.busy} size="lg">
         {t('duel.guest.play')}

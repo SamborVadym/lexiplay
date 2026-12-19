@@ -2,6 +2,7 @@ import { HomeButton } from '../../../components/HomeButton';
 import { useI18n } from '../hooks/useI18n';
 import type { BuilderSummary } from '../types/sentences';
 import { formatDuration, sentenceText, toSeconds, topicLabel } from '../utils/builder';
+import { Button } from '../../../components/Button';
 
 type Props = { summary: BuilderSummary; canPractice: boolean; onAgain: () => void; onPractise: () => void };
 
@@ -53,13 +54,13 @@ export const BuilderResults = ({ summary, canPractice, onAgain, onPractise }: Pr
         </ul>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onAgain} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+        <Button type="button" onClick={onAgain}>
           {t('results.again')}
-        </button>
+        </Button>
         {canPractice && summary.missed.length > 0 && (
-          <button type="button" onClick={onPractise} className="btn btn-secondary rounded-xl px-5 py-2.5 font-semibold">
+          <Button type="button" onClick={onPractise} variant="secondary">
             {t('results.practise')}
-          </button>
+          </Button>
         )}
         <HomeButton />
       </div>

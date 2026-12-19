@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { PresentedTrap } from '../types/traps';
+import { Button } from '../../../components/Button';
 
 type Props = {
   presented: PresentedTrap;
@@ -73,9 +74,9 @@ export const TrapView = ({ presented, step, total, picked, checking, failed, str
             <span className="font-semibold text-slate-200">{t('trap.example')}: </span>
             <q lang="en">{reveal.example}</q>
           </p>
-          <button type="button" onClick={onNext} className="btn btn-primary self-start rounded-xl px-5 py-2.5 font-semibold">
+          <Button type="button" onClick={onNext} className="self-start">
             {isLast ? t('trap.finish') : t('trap.next')}
-          </button>
+          </Button>
         </output>
       )}
     </section>

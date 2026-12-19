@@ -1,6 +1,7 @@
 import { NAME_MAX_LENGTH } from '../utils/certificate';
 import type { Certificate } from '../hooks/useCertificate';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type CertificatePanelProps = Certificate;
 
@@ -27,15 +28,15 @@ export const CertificatePanel = ({
   const { t } = useI18n();
   return (
     <>
-      <button
+      <Button
         ref={openButtonRef}
         type="button"
         onClick={open}
         disabled={status === 'generating'}
-        className="self-start rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60"
+        className="self-start"
       >
         {!isOpen && status === 'generating' ? t('certificate.creating') : t('certificate.open')}
-      </button>
+      </Button>
       {/* Signed in, the PDF is made straight from the profile, so its errors show here rather than in the form. */}
       {!isOpen && status === 'error' && (
         <p role="alert" className="text-sm text-rose-400">
@@ -101,20 +102,12 @@ export const CertificatePanel = ({
                 </p>
               )}
               <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={close}
-                  className="rounded-md px-4 py-2 text-sm text-slate-400 hover:text-slate-100"
-                >
+                <Button variant="secondary" onClick={close}>
                   {t('certificate.cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={!canSubmit}
-                  className="rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" disabled={!canSubmit}>
                   {status === 'generating' ? t('certificate.creating') : t('certificate.download')}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

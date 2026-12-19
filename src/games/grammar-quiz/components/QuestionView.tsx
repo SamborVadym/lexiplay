@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { PresentedQuestion } from '../types/quiz';
+import { Button } from '../../../components/Button';
 
 type Props = {
   presented: PresentedQuestion;
@@ -69,9 +70,9 @@ export const QuestionView = ({ presented, step, total, picked, checking, failed,
             <span className="font-semibold text-slate-100">{t('question.rule')}: </span>
             {rule}
           </p>
-          <button type="button" onClick={onNext} className="self-start rounded-xl bg-violet-600 px-5 py-2.5 font-semibold text-white">
+          <Button type="button" onClick={onNext} className="self-start">
             {isLast ? t('question.finish') : t('question.next')}
-          </button>
+          </Button>
         </output>
       )}
     </section>

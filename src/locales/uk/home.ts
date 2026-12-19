@@ -34,6 +34,9 @@ export const home = {
   'game.memory-match.title': 'Memory Match',
   'game.memory-match.description':
     'Перевертай картки й знаходь пари: англійське слово та його український переклад. Змагайся з часом або виклич друга на ту саму гру.',
+  'game.picture-match.title': 'Picture Match',
+  'game.picture-match.description':
+    'Для дітей: подивись на картинку й натисни її англійське слово. Великі кнопки, слова звучать уголос, і жодного таймера.',
   'homeStats.title': 'Sokeeable у цифрах',
   'homeStats.more': 'Уся статистика й рейтинги →',
   'daily.streak': 'Днів поспіль: {count}',

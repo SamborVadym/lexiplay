@@ -35,6 +35,8 @@ export type DataExport = {
   memoryRuns: unknown[];
   /** Memory Match duels the person played (the boards and results stay in the duel's page). */
   memoryDuels: unknown[];
+  /** Picture Match rounds: when, how many pictures named, the stars (first tries) and whether it counted (never the pictures). */
+  pictureRuns: unknown[];
 };
 
 /** English Traps or Grammar Quiz runs, added up. */
@@ -45,6 +47,9 @@ export type SentenceTotals = { solved: number; firstTry: number; best: number };
 
 /** Memory Match boards cleared, and the fastest one that counted (ms; null when none did). */
 export type MemoryTotals = { boards: number; fastestMs: number | null };
+
+/** Picture Match: rounds finished, and those with all ten pictures named on the first try. */
+export type PictureTotals = { rounds: number; perfect: number };
 
 /** The profile as the report shows it; null = not set. */
 export type ReportProfile = {
@@ -73,6 +78,7 @@ export type DataReport = {
   grammar: RunTotals;
   sentences: SentenceTotals;
   memory: MemoryTotals;
+  pictures: PictureTotals;
   /** The latest tests and rounds, newest first. */
   recentTests: TypingTestRecord[];
   recentRounds: WordBuilderRound[];

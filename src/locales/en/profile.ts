@@ -175,6 +175,8 @@ export const profile = {
   'report.collectedWords': 'Words in your collection',
   'report.memoryBoards': 'Boards cleared',
   'report.memoryFastest': 'Fastest counted board',
+  'report.pictureRounds': 'Rounds finished',
+  'report.picturePerfect': 'Rounds with all ten stars',
   'report.averageAccuracy': 'Average accuracy',
   'report.percent': '{value}%',
   'report.recentTests': 'Latest typing tests ({count})',

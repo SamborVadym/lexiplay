@@ -25,6 +25,8 @@ const FIELDS: Readonly<Record<Exclude<keyof AchievementProgress, 'memoryFastestM
   sentences: 'sentences',
   memoryBoards: 'memory_boards',
   memoryClean: 'memory_clean',
+  pictureRounds: 'picture_rounds',
+  picturePerfect: 'picture_perfect',
 };
 
 /** The counts from `my_achievements`, or null when anything is missing or not a whole count. */

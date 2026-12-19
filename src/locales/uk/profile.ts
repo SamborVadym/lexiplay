@@ -177,6 +177,8 @@ export const profile = {
   'report.collectedWords': 'Слів у колекції',
   'report.memoryBoards': 'Завершених ігор',
   'report.memoryFastest': 'Найшвидша зарахована гра',
+  'report.pictureRounds': 'Завершених раундів',
+  'report.picturePerfect': 'Раундів з усіма десятьма зірками',
   'report.averageAccuracy': 'Середня точність',
   'report.percent': '{value}%',
   'report.recentTests': 'Останні тести друку ({count})',

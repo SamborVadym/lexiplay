@@ -31,7 +31,7 @@ const ownProfile = async (client: SupabaseClient, userId: string): Promise<Recor
 
 /** All of the person's data in one object, for "Download my data"; null when any part can't be read. */
 export const exportData = async (client: SupabaseClient, account: Account, now = new Date()): Promise<DataExport | null> => {
-  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords, duels, leagueWeeks, leagueResults, trapsRuns, grammarRuns, sentenceRuns, sentenceAnswers, memoryRuns, memoryDuels] = await Promise.all([
+  const [profile, wordBuilderRounds, typingTests, savedWords, challengeSessions, collectedWords, duels, leagueWeeks, leagueResults, trapsRuns, grammarRuns, sentenceRuns, sentenceAnswers, memoryRuns, memoryDuels, pictureRuns] = await Promise.all([
     ownProfile(client, account.id),
     ownRows(client, 'word_builder_rounds', 'played_at'),
     ownRows(client, 'typing_tests', 'played_at'),
@@ -48,8 +48,9 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     ownRows(client, 'sentence_answers', 'answered_at', 'id, run_id, sentence_id, practice, solved, first_try, ms, answered_at'),
     ownRows(client, 'memory_runs', 'started_at', 'id, duel, duel_id, matched, flips, wrong, started_at, finished_at, ms, paced'),
     ownRows(client, 'memory_duels', 'created_at', 'id, creator, opponent, created_at, joined_at'),
+    ownRows(client, 'picture_runs', 'started_at', 'id, category, started_at, ended_at, finished_at, answered, correct, paced'),
   ]);
-  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels || !leagueWeeks || !leagueResults || !trapsRuns || !grammarRuns || !sentenceRuns || !sentenceAnswers || !memoryRuns || !memoryDuels) return null;
+  if (profile === undefined || !wordBuilderRounds || !typingTests || !savedWords || !challengeSessions || !collectedWords || !duels || !leagueWeeks || !leagueResults || !trapsRuns || !grammarRuns || !sentenceRuns || !sentenceAnswers || !memoryRuns || !memoryDuels || !pictureRuns) return null;
   return {
     exportedAt: now.toISOString(),
     email: account.email,
@@ -68,6 +69,7 @@ export const exportData = async (client: SupabaseClient, account: Account, now =
     sentenceAnswers,
     memoryRuns,
     memoryDuels,
+    pictureRuns,
   };
 };
 

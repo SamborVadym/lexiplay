@@ -10,6 +10,8 @@ const COUNTS = {
   results: 12, games: 2, streak: 3, early: 0, night: 0, photo: 0, duel_wins: 0, words: 150, long_word: 6, daily: 0,
   typing_wpm: 31, typing_perfect: 0, traps_best: 0, grammar_best: 0, sentences: 0, memory_boards: 1, memory_clean: 0,
   memory_fastest_ms: null,
+  picture_rounds: 0,
+  picture_perfect: 0,
 };
 
 const openProfile = async (counts: unknown = COUNTS, preferences: Record<string, unknown> = {}) => {
@@ -32,7 +34,7 @@ describe('achievements on the profile', () => {
   it('shows every badge by game with its level and progress, from the server’s counts', async () => {
     const { fake, section } = await openProfile();
     // Streak 1, regular 1, explorer 1, word hunter 1, long word 1, speed 1, memory boards 1.
-    expect(await within(section).findByText('Badge levels earned: 7 of 46')).toBeInTheDocument();
+    expect(await within(section).findByText('Badge levels earned: 7 of 52')).toBeInTheDocument();
     expect(within(section).getByRole('heading', { name: 'Word Builder' })).toBeInTheDocument();
     expect(within(section).getByRole('heading', { name: 'All games' })).toBeInTheDocument();
     const streak = within(section).getByTestId('badge-streak');
@@ -47,7 +49,7 @@ describe('achievements on the profile', () => {
 
   it('unlocks frames by the levels earned; the picked one goes round the photo and to the account', async () => {
     const { fake, section } = await openProfile();
-    await within(section).findByText('Badge levels earned: 7 of 46');
+    await within(section).findByText('Badge levels earned: 7 of 52');
     expect(within(section).getByTestId('frame-none')).toHaveAttribute('aria-pressed', 'true');
     expect(within(section).getByTestId('frame-sky')).toBeDisabled();
     expect(within(section).getByTestId('frame-sky')).toHaveTextContent('Levels needed: 12');
@@ -62,7 +64,7 @@ describe('achievements on the profile', () => {
 
   it('takes the account’s frame on sign-in, but shows it only while the badges unlock it', async () => {
     const { section } = await openProfile({ ...COUNTS, results: 0, games: 0, streak: 0, words: 0, long_word: 0, typing_wpm: 0, memory_boards: 0 }, { avatarFrame: 'amber' });
-    await within(section).findByText('Badge levels earned: 0 of 46');
+    await within(section).findByText('Badge levels earned: 0 of 52');
     await waitFor(() => expect(useAppStore.getState().avatarFrame).toBe('amber'));
     expect(within(section).getByTestId('frame-none')).toHaveAttribute('aria-pressed', 'true');
     expect(headerLink().querySelector('[data-frame]')).toBeNull();

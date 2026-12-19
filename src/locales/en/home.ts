@@ -32,6 +32,9 @@ export const home = {
   'game.memory-match.title': 'Memory Match',
   'game.memory-match.description':
     'Flip the cards to match English words with their Ukrainian translations. Race the clock, or challenge a friend to the same board.',
+  'game.picture-match.title': 'Picture Match',
+  'game.picture-match.description':
+    'For kids: look at the picture and tap its English word. Big buttons, words read aloud, and no clock.',
   'homeStats.title': 'Sokeeable in numbers',
   'homeStats.more': 'All statistics and leaderboards →',
   'daily.streak': 'Days in a row: {count}',

@@ -1,4 +1,4 @@
-import type { DataExport, DataReport, MemoryTotals, ReportProfile, RunTotals, SentenceTotals } from '../types/accountData';
+import type { DataExport, DataReport, MemoryTotals, PictureTotals, ReportProfile, RunTotals, SentenceTotals } from '../types/accountData';
 import type { Language } from '../types/i18n';
 import { personalRecords } from './activity';
 import { parseLanguage } from './i18n';
@@ -53,6 +53,11 @@ const memoryTotals = (rows: readonly unknown[]): MemoryTotals => {
   return { boards: finished.length, fastestMs: counted.length > 0 ? Math.min(...counted) : null };
 };
 
+const pictureTotals = (rows: readonly unknown[]): PictureTotals => {
+  const finished = records(rows).filter((row) => typeof row['finished_at'] === 'string');
+  return { rounds: finished.length, perfect: finished.filter((row) => row['correct'] === 10).length };
+};
+
 /** The readable summary of everything the account holds, for the PDF report. */
 export const buildReport = (data: DataExport): DataReport => {
   const rounds = data.wordBuilderRounds.map(fromRoundRow).filter(present);
@@ -70,6 +75,7 @@ export const buildReport = (data: DataExport): DataReport => {
     grammar: runTotals(data.grammarRuns),
     sentences: sentenceTotals(data.sentenceRuns),
     memory: memoryTotals(data.memoryRuns),
+    pictures: pictureTotals(data.pictureRuns),
     recentTests: newestFirst(tests).slice(0, RECENT_LIMIT),
     recentRounds: newestFirst(rounds).slice(0, RECENT_LIMIT),
     leagueWeeks: data.leagueResults

@@ -104,9 +104,9 @@ describe('Picture Match', () => {
 
     await click(word('dog'));
     expect(word('dog')).toBeDisabled();
-    expect(screen.getByText('“dog” is a different word. Look at the picture again and pick another one!')).toBeInTheDocument();
+    expect(screen.getByText('Oops, the picture isn’t “dog”. Look closely and pick another word!')).toBeInTheDocument();
     await click(word('cow'));
-    expect(screen.getByText('Only one word is left, and it’s the right one. Tap it to hear it!')).toBeInTheDocument();
+    expect(screen.getByText('Only one word is left, and that’s it! Tap it 🎉')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next picture' })).not.toBeInTheDocument();
 
     await click(word('cat'));
@@ -251,7 +251,7 @@ describe('Picture Match', () => {
       await click(screen.getByRole('button', { name: 'Listen: dog' }));
       expect(utterances.at(-1)).toMatchObject({ text: 'dog', lang: 'en-GB' });
       await click(word('dog'));
-      expect(screen.getByText('Tip: tap 🔊 to hear how each word sounds.')).toBeInTheDocument();
+      expect(screen.getByText('Don’t know a word? Tap 🔊 to listen.')).toBeInTheDocument();
       await click(word('cat'));
       expect(utterances.at(-1)).toMatchObject({ text: 'cat' });
       expect(oscillator.start).toHaveBeenCalled();

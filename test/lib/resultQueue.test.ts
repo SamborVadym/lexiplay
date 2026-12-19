@@ -1,17 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { recordResult, sendPending } from '../../src/lib/resultQueue';
-import { saveResults } from '../../src/lib/results';
+import { saveResult, saveResults } from '../../src/lib/results';
 import { addPending, readPending } from '../../src/utils/pendingResults';
 import { ROUND, TEST } from '../mocks/results';
 
 jest.mock('../../src/lib/results');
 const save = jest.mocked(saveResults);
+const saveOne = jest.mocked(saveResult);
 const client = {} as SupabaseClient;
 const round = { kind: 'word-builder', result: ROUND } as const;
 const test = { kind: 'typing-test', result: TEST } as const;
 
 describe('recording results', () => {
-  beforeEach(() => save.mockReset());
+  beforeEach(() => {
+    save.mockReset();
+    saveOne.mockReset();
+  });
 
   it('sends a result straight to the account when signed in', async () => {
     save.mockResolvedValue(true);
@@ -43,6 +47,7 @@ describe('recording results', () => {
     addPending(round);
     addPending(test);
     save.mockResolvedValueOnce(false);
+    saveOne.mockResolvedValueOnce('offline');
     expect(await sendPending(client)).toBe(0);
     expect(readPending()).toHaveLength(2);
 
@@ -50,5 +55,23 @@ describe('recording results', () => {
     expect(await sendPending(client)).toBe(2);
     expect(save).toHaveBeenLastCalledWith(client, [round, test], true);
     expect(readPending()).toEqual([]);
+  });
+
+  it('when the batch is refused, sends one by one: drops what the database will never take, keeps the rest', async () => {
+    addPending(round);
+    addPending(test);
+    save.mockResolvedValue(false);
+    saveOne.mockResolvedValueOnce('refused').mockResolvedValueOnce('saved');
+    expect(await sendPending(client)).toBe(1);
+    expect(readPending()).toEqual([]);
+  });
+
+  it('stops at the first result that cannot reach the database and keeps it and the ones after it', async () => {
+    addPending(round);
+    addPending(test);
+    save.mockResolvedValue(false);
+    saveOne.mockResolvedValueOnce('saved').mockResolvedValueOnce('offline');
+    expect(await sendPending(client)).toBe(1);
+    expect(readPending()).toEqual([test]);
   });
 });

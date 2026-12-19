@@ -8,10 +8,6 @@ import { Alert } from '../Alert';
 
 type Props = { client: SupabaseClient; account: Account };
 
-const BUTTON = 'rounded-xl px-4 py-2 font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 disabled:opacity-50';
-const PLAIN = `${BUTTON} bg-slate-700 text-slate-100 hover:bg-slate-600`;
-const DANGER = `${BUTTON} bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/40 hover:bg-rose-500/25`;
-
 /** Who sees the person, downloading their data, and deleting their results or account. */
 export const DataSection = ({ client, account }: Props) => {
   const { t } = useI18n();
@@ -59,12 +55,12 @@ export const DataSection = ({ client, account }: Props) => {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={data.busy} onClick={() => data.askDelete('results')} className={DANGER}>
+          <Button variant="danger-soft" disabled={data.busy} onClick={() => data.askDelete('results')}>
             {t('data.deleteResults')}
-          </button>
-          <button type="button" disabled={data.busy} onClick={() => data.askDelete('account')} className={DANGER}>
+          </Button>
+          <Button variant="danger-soft" disabled={data.busy} onClick={() => data.askDelete('account')}>
             {t('data.deleteAccount')}
-          </button>
+          </Button>
         </div>
 
         {data.confirm && (
@@ -73,12 +69,12 @@ export const DataSection = ({ client, account }: Props) => {
               {t(`data.confirm.${data.confirm}`)}
             </p>
             <div className="flex gap-3">
-              <button type="button" disabled={data.busy} onClick={() => void data.confirmDelete()} className={`${BUTTON} bg-rose-500 text-white hover:bg-rose-400`}>
+              <Button variant="danger" disabled={data.busy} onClick={() => void data.confirmDelete()}>
                 {t('data.confirm.yes')}
-              </button>
-              <button type="button" onClick={data.cancelDelete} className={PLAIN}>
+              </Button>
+              <Button variant="quiet" onClick={data.cancelDelete}>
                 {t('data.confirm.no')}
-              </button>
+              </Button>
             </div>
           </div>
         )}

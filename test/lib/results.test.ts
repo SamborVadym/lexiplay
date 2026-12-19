@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchRounds, fetchTests, saveResults } from '../../src/lib/results';
+import { fetchRounds, fetchTests, saveResult, saveResults } from '../../src/lib/results';
 import { ROUND, TEST } from '../mocks/results';
 
 /** A client whose tables answer with `answer`, recording what was sent. */
@@ -47,5 +47,15 @@ describe('results in the account', () => {
     expect(await fetchTests(fakeClient({ data: 'x' }).client)).toBeNull();
     expect(await fetchRounds(offline)).toBeNull();
     expect(await fetchTests(offline)).toBeNull();
+  });
+
+  it('tells a refusal of the database from a missing connection', async () => {
+    const item = { kind: 'typing-test', result: TEST } as const;
+    expect(await saveResult(fakeClient().client, item, true)).toBe('saved');
+    expect(await saveResult(fakeClient({ error: { code: 'P0001' } }).client, item, true)).toBe('refused');
+    expect(await saveResult(fakeClient({ error: { code: '23514' } }).client, item, true)).toBe('refused');
+    expect(await saveResult(fakeClient({ error: { code: 'PGRST301' } }).client, item, true)).toBe('offline');
+    expect(await saveResult(fakeClient({ error: { message: 'Failed to fetch' } }).client, item, true)).toBe('offline');
+    expect(await saveResult(offline, item, true)).toBe('offline');
   });
 });

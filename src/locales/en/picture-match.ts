@@ -20,7 +20,6 @@ export const pictureMatch = {
   'round.progress': 'Picture {current} of {total}',
   'round.stars': { one: '{count} star', other: '{count} stars' },
   'round.picture': 'Picture {number}',
-  'round.question': 'What is this in English?',
   'round.words': 'Words',
   'round.listen': 'Listen: {word}',
   'round.tryAgain': 'Not this one. Try again!',

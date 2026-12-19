@@ -21,7 +21,6 @@ export const pictureMatch = {
   'round.progress': 'Картинка {current} з {total}',
   'round.stars': { one: '{count} зірка', few: '{count} зірки', many: '{count} зірок', other: '{count} зірки' },
   'round.picture': 'Картинка {number}',
-  'round.question': 'Як це англійською?',
   'round.words': 'Слова',
   'round.listen': 'Послухати: {word}',
   'round.tryAgain': 'Не це. Спробуй ще раз!',

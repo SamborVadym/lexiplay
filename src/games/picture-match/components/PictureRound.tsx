@@ -38,13 +38,12 @@ export const PictureRound = ({ picture, step, total, stars, wrong, answer, check
           ⭐ {t('round.stars', { count: stars })}
         </p>
       </div>
-      <div className={`${cardClass('panel')} flex flex-col items-center gap-3`}>
+      <div className={`${cardClass('panel')} flex flex-col items-center py-8`}>
         {/* Hidden from screen readers: they would read the emoji's name, which is the answer. */}
         <span aria-hidden="true" className="text-[7rem] leading-none select-none sm:text-[9rem]">
           {picture.emoji}
         </span>
         <span className="sr-only">{t('round.picture', { number: step + 1 })}</span>
-        <h2 className="text-xl font-bold text-slate-100">{t('round.question')}</h2>
       </div>
       <fieldset className="flex flex-col gap-3">
         <legend className="sr-only">{t('round.words')}</legend>

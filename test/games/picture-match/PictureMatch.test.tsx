@@ -101,7 +101,6 @@ describe('Picture Match', () => {
     await click(screen.getByRole('button', { name: 'Play' }));
     expect(rpc).toHaveBeenCalledWith('start_picture_run', { p_category: 'animals' });
     expect(screen.getByText('Picture 1 of 10')).toBeInTheDocument();
-    expect(screen.getByText('What is this in English?')).toBeInTheDocument();
 
     await click(word('dog'));
     expect(word('dog')).toBeDisabled();

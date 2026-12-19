@@ -70,8 +70,9 @@ describe('statistics on the profile', () => {
     const section = await screen.findByRole('region', { name: 'Your statistics' });
     expect(within(section).getByText('Word Builder, 3 min: 2 words')).toBeInTheDocument();
     expect(within(section).getByText('Typing test, 60 s: 52.5 wpm')).toBeInTheDocument();
-    expect(within(section).getByRole('img', { name: 'Typing speed went from 30 to 52.5 wpm' })).toBeInTheDocument();
-    expect(within(section).getByText('Days played in the last 12 weeks: 1')).toBeInTheDocument();
+    expect(within(section).getByText('Typing speed went from 30 to 52.5 wpm')).toBeInTheDocument();
+    expect(within(section).getByText('Latest')).toBeInTheDocument();
+    expect(within(section).getByText('Days played in the last 12 weeks: 1 · Results: 2')).toBeInTheDocument();
   });
 });
 
@@ -88,6 +89,7 @@ describe('the daily goal and empty records', () => {
     useAppStore.getState().setTests([]);
     render(<StatsSection />);
     expect(screen.getByText('Play a game to set your first record.')).toBeInTheDocument();
-    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByText('Latest')).not.toBeInTheDocument();
+    expect(screen.getByText('Finish two typing tests to see how your speed changes.')).toBeInTheDocument();
   });
 });

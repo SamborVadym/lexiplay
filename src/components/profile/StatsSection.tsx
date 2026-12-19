@@ -1,20 +1,15 @@
 import { useI18n } from '../../hooks/useI18n';
 import { useMyStats } from '../../hooks/useMyStats';
-import { chartPoints } from '../../utils/activity';
+import { ActivityGrid } from './ActivityGrid';
 import { ProfileSection } from './ProfileSection';
-
-const SHADES = ['bg-slate-800', 'bg-emerald-900', 'bg-emerald-700', 'bg-emerald-500', 'bg-emerald-300'];
-const shade = (count: number) => SHADES[Math.min(count, SHADES.length - 1)];
-
-const CHART_WIDTH = 300;
-const CHART_HEIGHT = 80;
+import { SpeedChart } from './SpeedChart';
 
 /** Your records, typing speed over the last tests, and the last 12 weeks of play. */
 export const StatsSection = () => {
   const { t, language } = useI18n();
   const mine = useMyStats();
   if (!mine) return null;
-  const { records, trend, activity, progress } = mine;
+  const { records, speed, activity, progress } = mine;
   const totals = [
     { label: t('myStats.rounds'), value: records.rounds },
     { label: t('myStats.tests'), value: records.tests },
@@ -49,29 +44,8 @@ export const StatsSection = () => {
           )}
         </div>
 
-        {trend.length > 1 && (
-          <figure className="flex flex-col gap-2">
-            <figcaption className="font-bold">{t('myStats.trend')}</figcaption>
-            <svg
-              viewBox={`-4 -4 ${CHART_WIDTH + 8} ${CHART_HEIGHT + 8}`}
-              role="img"
-              aria-label={t('myStats.trendLabel', { first: trend[0] ?? 0, last: trend.at(-1) ?? 0 })}
-              className="h-24 w-full max-w-md"
-            >
-              <polyline points={chartPoints(trend, CHART_WIDTH, CHART_HEIGHT)} fill="none" stroke="currentColor" strokeWidth="3" className="text-amber-400" />
-            </svg>
-          </figure>
-        )}
-
-        <figure className="flex flex-col gap-2">
-          <figcaption className="font-bold">{t('myStats.activity')}</figcaption>
-          <p className="sr-only">{t('myStats.activityLabel', { days: activity.filter(({ count }) => count > 0).length })}</p>
-          <div aria-hidden="true" className="grid w-max grid-flow-col grid-rows-7 gap-1">
-            {activity.map(({ day, count }) => (
-              <span key={day} title={`${day}: ${count}`} className={`size-3 rounded-sm ${shade(count)}`} />
-            ))}
-          </div>
-        </figure>
+        <SpeedChart chart={speed} />
+        <ActivityGrid days={activity} />
       </div>
     </ProfileSection>
   );

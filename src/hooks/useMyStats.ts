@@ -1,6 +1,6 @@
 import { useAppStore } from '../store/appStore';
 import { useMyTotals } from './useMyTotals';
-import { activityDays, dailyProgress, personalRecords, speedTrend } from '../utils/activity';
+import { activityDays, dailyProgress, personalRecords, speedChart } from '../utils/activity';
 
 /**
  * The signed-in player's streak, daily goal, records and charts, from the account's results in the store (at most a
@@ -19,6 +19,6 @@ export const useMyStats = (now: () => Date = () => new Date()) => {
     progress: dailyProgress(all, today, goal),
     records: totals ?? personalRecords(rounds, tests),
     activity: activityDays(all, today),
-    trend: speedTrend(tests),
+    speed: speedChart(tests),
   };
 };

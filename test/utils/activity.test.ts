@@ -1,4 +1,4 @@
-import { activityDays, chartPoints, dailyProgress, dayKey, personalRecords, speedTrend } from '../../src/utils/activity';
+import { activityDays, activityLevel, activityWeeks, dailyProgress, dayKey, monthStarts, personalRecords, speedChart } from '../../src/utils/activity';
 import { ROUND, TEST } from '../mocks/results';
 
 const at = (day: string, hour = 12) => ({ playedAt: new Date(`${day}T${String(hour).padStart(2, '0')}:00:00`).toISOString() });
@@ -23,9 +23,13 @@ describe('activity', () => {
   it('lays out whole weeks from Monday, up to this week', () => {
     const days = activityDays([at('2026-12-16'), at('2026-12-16'), at('2026-12-07')], NOW, 2);
     expect(days).toHaveLength(14);
-    expect(days[0]).toEqual({ day: '2026-12-07', count: 1 });
-    expect(days.find(({ day }) => day === '2026-12-16')).toEqual({ day: '2026-12-16', count: 2 });
-    expect(days.at(-1)?.day).toBe('2026-12-20');
+    expect(days[0]).toEqual({ day: '2026-12-07', count: 1, future: false });
+    expect(days.find(({ day }) => day === '2026-12-16')).toEqual({ day: '2026-12-16', count: 2, future: false });
+    expect(days.at(-1)).toEqual({ day: '2026-12-20', count: 0, future: true });
+    expect(activityWeeks(days).map((week) => week.days.map(({ day }) => day.slice(8)))).toEqual([
+      ['07', '08', '09', '10', '11', '12', '13'],
+      ['14', '15', '16', '17', '18', '19', '20'],
+    ]);
   });
 
   it('finds the records per round and test length', () => {
@@ -48,15 +52,38 @@ describe('activity', () => {
     });
   });
 
-  it('gives the last speeds oldest first, as chart points', () => {
+  it('shades a day by how much was played, up to four results', () => {
+    expect([0, 1, 3, 4, 9].map(activityLevel)).toEqual([0, 1, 3, 4, 4]);
+  });
+
+  it('names the months above the weeks that start them, and the first week only when there is room', () => {
+    const weeks = activityWeeks(activityDays([], NOW, 12));
+    expect(weeks[0]?.start).toBe('2026-09-28');
+    expect(monthStarts(weeks)).toEqual([1, 5, 10]);
+    const late = activityWeeks(activityDays([], new Date('2026-12-30T12:00:00'), 12));
+    expect(late[0]?.start).toBe('2026-10-12');
+    expect(monthStarts(late)).toEqual([0, 3, 8]);
+    expect(monthStarts(activityWeeks(activityDays([], NOW, 1)))).toEqual([0]);
+  });
+
+  it('draws the last tests oldest first on a scale rounded to ten', () => {
     const tests = [
-      { ...TEST, playedAt: '2026-12-15T10:00:00Z', wpm: 40 },
+      { ...TEST, playedAt: '2026-12-15T10:00:00Z', wpm: 42 },
       { ...TEST, playedAt: '2026-12-14T10:00:00Z', wpm: 30 },
-      { ...TEST, playedAt: '2026-12-16T10:00:00Z', wpm: 50 },
+      { ...TEST, playedAt: '2026-12-16T10:00:00Z', wpm: 51 },
     ];
-    expect(speedTrend(tests, 2)).toEqual([40, 50]);
-    expect(chartPoints([30, 40, 50], 100, 10)).toBe('0,10 50,5 100,0');
-    expect(chartPoints([5], 100, 10)).toBe('0,10');
-    expect(chartPoints([], 100, 10)).toBe('');
+    const first = { x: 0, y: 100, wpm: 30, playedAt: '2026-12-14T10:00:00Z' };
+    const latest = { x: 100, y: 30, wpm: 51, playedAt: '2026-12-16T10:00:00Z' };
+    expect(speedChart(tests)).toEqual({
+      points: [first, { x: 50, y: 60, wpm: 42, playedAt: '2026-12-15T10:00:00Z' }, latest],
+      first,
+      latest,
+      scale: [60, 45, 30],
+      best: 51,
+      average: 41,
+    });
+    expect(speedChart(tests, 2)?.points.map(({ wpm }) => wpm)).toEqual([42, 51]);
+    expect(speedChart([{ ...TEST, wpm: 40 }, { ...TEST, wpm: 40 }])?.scale).toEqual([50, 45, 40]);
+    expect(speedChart([TEST])).toBeNull();
   });
 });

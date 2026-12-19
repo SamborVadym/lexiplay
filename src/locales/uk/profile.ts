@@ -75,6 +75,8 @@ export const profile = {
   'duels.wonScore': 'Перемога {mine}:{theirs}',
   'duels.lostScore': 'Поразка {mine}:{theirs}',
   'duels.drawScore': 'Нічия {mine}:{theirs}',
+  'duels.incoming': 'Твій хід у дуелі',
+  'duels.incomingAll': 'Усі дуелі, що чекають на тебе',
   'duels.card': 'Твої дуелі',
   'duels.yourMove': 'Дуелі, що чекають на твій хід: {count}',
   'duels.start': 'Почати нову дуель',

@@ -166,6 +166,7 @@ export const wordBuilder = {
   'duel.noTurn': 'Didn’t play in time',
   'duel.notYet': 'Hasn’t played yet',
   'duel.bothFound': { one: 'Grey: {count} word you both found.', other: 'Grey: {count} words you both found.' },
+  'duel.inviteMore': 'Invite a player or share the link',
   'duel.refresh': 'Refresh',
   'duel.cancel': 'Cancel duel',
   'duel.cancelSure': 'Cancel this duel? Nobody will be able to join it. Your round stays in your stats.',

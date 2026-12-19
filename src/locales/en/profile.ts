@@ -73,6 +73,8 @@ export const profile = {
   'duels.wonScore': 'Won {mine}:{theirs}',
   'duels.lostScore': 'Lost {mine}:{theirs}',
   'duels.drawScore': 'Draw {mine}:{theirs}',
+  'duels.incoming': 'Your move in a duel',
+  'duels.incomingAll': 'All duels waiting for you',
   'duels.card': 'Your duels',
   'duels.yourMove': 'Duels waiting for your move: {count}',
   'duels.start': 'Start a new duel',

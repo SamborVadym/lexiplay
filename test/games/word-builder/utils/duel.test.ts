@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDuel, openDuel, startDuelTurn } from '../../../../src/games/word-builder/lib/duels';
-import { duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, waitingKey, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
+import { inviteTools, duelColumns, duelIdFrom, duelInvite, duelPath, duelShareLinks, duelStage, duelUrl, otherPlayer, parseDuel, personName, waitingKey, winnerPerson } from '../../../../src/games/word-builder/utils/duel';
 import type { DuelView } from '../../../../src/games/word-builder/types/duel';
 
 const START_TURN = { session: 's', big_word: 'trouble', possible: 3, minutes: 3, min_length: 3, seconds_left: 180 };
@@ -136,5 +136,16 @@ describe('duels', () => {
     expect(waitingKey('waitingJoin', null)).toBe('duel.waitingJoin');
     expect(waitingKey('waitingJoin', parsed?.invited ?? null)).toBe('duel.waitingInvited');
     expect(waitingKey('waitingTurn', parsed?.invited ?? null)).toBe('duel.waitingTurn');
+  });
+
+  it('shows the creator’s invite tools in full before playing, folded after, and not once someone is invited', () => {
+    const open = view({ me: 'creator', status: 'open', opponent: null });
+    const invited = { name: 'Olena_K', avatar: null, deleted: false, guest: false };
+    expect(inviteTools(open, 'play')).toBe('open');
+    expect(inviteTools({ ...open, invited }, 'play')).toBe('open');
+    expect(inviteTools(open, 'waitingJoin')).toBe('folded');
+    expect(inviteTools({ ...open, invited }, 'waitingJoin')).toBe('none');
+    expect(inviteTools({ ...open, me: 'opponent' }, 'play')).toBe('none');
+    expect(inviteTools({ ...open, status: 'ready' }, 'waitingTurn')).toBe('none');
   });
 });

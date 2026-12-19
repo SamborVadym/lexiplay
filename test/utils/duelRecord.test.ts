@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMyDuels } from '../../src/lib/duelRecord';
-import { incomingDuels, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, duelResultKey, duelScores, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
+import { GAMES } from '../../src/data/games';
+import { DUEL_GAME_EMOJI, incomingDuels, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, duelResultKey, duelScores, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
 const ITEM = { id: 'd1', game: 'word-builder' as const, at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, invited: null, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
 const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
@@ -87,8 +88,6 @@ describe('the duel record', () => {
 
 describe('duel game emoji', () => {
   it('matches the games’ cards', () => {
-    const { GAMES } = jest.requireActual<typeof import('../../src/data/games')>('../../src/data/games');
-    const { DUEL_GAME_EMOJI } = jest.requireActual<typeof import('../../src/utils/duelRecord')>('../../src/utils/duelRecord');
     for (const [id, emoji] of Object.entries(DUEL_GAME_EMOJI)) expect(GAMES.find((game) => game.id === id)?.emoji).toBe(emoji);
   });
 });

@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { CardFace } from '../types/memory';
+import type { CardBack } from '../utils/backs';
 
 type Props = {
   index: number;
@@ -8,6 +9,7 @@ type Props = {
   /** Two cards up that don't match. */
   wrong: boolean;
   pending: boolean;
+  back: CardBack;
   onFlip: (card: number) => void;
 };
 
@@ -20,7 +22,7 @@ const LANG_STYLE = {
 } as const;
 
 /** One card: the back (with its number for screen readers) until flipped, then the word; it turns over in 3D. */
-export const MemoryCard = ({ index, face, matched, wrong, pending, onFlip }: Props) => {
+export const MemoryCard = ({ index, face, matched, wrong, pending, back, onFlip }: Props) => {
   const { t } = useI18n();
   const up = face !== null;
   const style = face ? LANG_STYLE[face.lang] : null;
@@ -42,9 +44,10 @@ export const MemoryCard = ({ index, face, matched, wrong, pending, onFlip }: Pro
       >
         <span
           aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center rounded-2xl bg-fuchsia-500/20 text-3xl font-black text-fuchsia-300 ring-1 ring-fuchsia-400/40 backface-hidden group-hover:bg-fuchsia-500/30 sm:text-4xl ${pending ? 'animate-pulse' : ''}`}
+          data-back={back.id}
+          className={`absolute inset-0 flex items-center justify-center rounded-2xl text-3xl font-black ring-1 backface-hidden group-hover:brightness-125 sm:text-4xl ${back.className} ${pending ? 'animate-pulse' : ''}`}
         >
-          ?
+          {back.symbol}
         </span>
         <span
           className={`absolute inset-0 overflow-hidden rounded-2xl bg-slate-800 ring-2 rotate-y-180 backface-hidden ${ring} ${matched ? 'opacity-70' : ''}`}

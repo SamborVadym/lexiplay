@@ -69,3 +69,9 @@ export type MemoryDuel = {
   sides: readonly [DuelSide, DuelSide] | null;
   winner: DuelWinner | null;
 };
+
+/** What the server counts for achievements (`memory_progress`). */
+export type MemoryProgress = { boards: number; clean: number; fastestMs: number | null; duelWins: number };
+
+/** The card backs: the classic one, and one per achievement. */
+export type CardBackId = 'classic' | 'stars' | 'emerald' | 'lightning' | 'waves' | 'crown' | 'galaxy';

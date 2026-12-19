@@ -7,6 +7,7 @@ import type { MemoryDuel } from '../types/memory';
 import { duelLink } from '../utils/duel';
 import { useMemoryBoard } from './useMemoryBoard';
 import { useEndGame } from '../../../hooks/useEndGame';
+import { useCardBacks } from './useCardBacks';
 
 type Shared = 'copied' | 'failed' | null;
 
@@ -21,6 +22,7 @@ export const useMemoryDuel = (id: string) => {
   const openDialog = useAppStore((state) => state.openDialog);
   const signedIn = authStatus === 'signedIn' || authStatus === 'guest';
   const board = useMemoryBoard();
+  const { back } = useCardBacks(board.state.finish);
   const { loading, begin, reset, end: endBoard } = board;
   // Ending a turn closes it on the server and goes to the home page.
   const navigate = useNavigate();
@@ -83,6 +85,7 @@ export const useMemoryDuel = (id: string) => {
     duel,
     status,
     board,
+    back,
     /** The board is on the page (being loaded, played, or lost). */
     playing: phase === 'loading' || phase === 'playing' || phase === 'failed',
     signedIn,

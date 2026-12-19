@@ -5,6 +5,7 @@ import { MemoryIntro } from './MemoryIntro';
 import { MemoryResults } from './MemoryResults';
 import { MemoryEnded } from './MemoryEnded';
 import { pairsFound } from '../utils/board';
+import { CardBackPicker } from './CardBackPicker';
 
 /** A solo round: the start screen, the board, then the results. */
 export const SoloGame = () => {
@@ -12,10 +13,17 @@ export const SoloGame = () => {
   const game = useMemoryMatch();
   const { phase, finish } = game.board.state;
   const challenge = { can: game.canChallenge, state: game.duel, onChallenge: game.challenge };
-  if (phase === 'intro') return <MemoryIntro level={game.level} signedIn={game.signedIn} challenge={challenge} onStart={game.start} />;
+  if (phase === 'intro') {
+    return (
+      <div className="flex flex-col gap-8">
+        <MemoryIntro level={game.level} signedIn={game.signedIn} challenge={challenge} onStart={game.start} />
+        <CardBackPicker backs={game.backs} />
+      </div>
+    );
+  }
   if (phase === 'done' && finish) {
-    return <MemoryResults finish={finish} wrong={game.board.state.wrong} flips={game.board.state.flips} online={game.board.online} signedIn={game.signedIn} challenge={challenge} onAgain={game.start} />;
+    return <MemoryResults finish={finish} wrong={game.board.state.wrong} flips={game.board.state.flips} online={game.board.online} signedIn={game.signedIn} challenge={challenge} fresh={game.backs.fresh} onAgain={game.start} />;
   }
   if (phase === 'ended') return <MemoryEnded found={pairsFound(game.board.state)} onAgain={game.start} />;
-  return <MemoryBoard board={game.board} onRetry={game.start} retryLabel={t('board.newBoard')} end={game.end} endText={t('end.text')} />;
+  return <MemoryBoard board={game.board} onRetry={game.start} retryLabel={t('board.newBoard')} end={game.end} endText={t('end.text')} back={game.backs.back} />;
 };

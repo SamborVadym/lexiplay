@@ -194,6 +194,47 @@ describe('Memory Match on the server', () => {
     expect(screen.getByText('один')).toHaveAttribute('lang', 'uk');
   });
 
+  it('unlocks card backs from the server’s counts, uses the picked one, and names a back a board just unlocked', async () => {
+    let progress = { boards: 0, clean: 0, fastest_ms: null as number | null, duel_wins: 0 };
+    const { client } = server({ memory_progress: () => progress });
+    signIn();
+    renderGame(client);
+    await act(async () => {});
+    expect(screen.getByTestId('back-classic')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('back-stars')).toBeDisabled();
+    expect(screen.getByTestId('back-stars')).toHaveTextContent('Finish a board');
+
+    progress = { boards: 1, clean: 1, fastest_ms: 30500, duel_wins: 0 };
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await screen.findByText('Tap any card to start.');
+    expect(card(0).querySelector('[data-back]')).toHaveAttribute('data-back', 'classic');
+    await clearBoard(0);
+    await act(async () => {});
+    const fresh = screen.getAllByTestId('memory-new-back').map((note) => note.textContent);
+    expect(fresh).toEqual(['New card back unlocked: Stars!', 'New card back unlocked: Emerald!']);
+
+  });
+
+  it('keeps the picked back for the next board', async () => {
+    const { client } = server({ memory_progress: () => ({ boards: 12, clean: 0, fastest_ms: null, duel_wins: 0 }) });
+    signIn();
+    renderGame(client);
+    await act(async () => {});
+    expect(screen.getByTestId('back-emerald')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('back-waves'));
+    expect(screen.getByTestId('back-waves')).toHaveAttribute('aria-pressed', 'true');
+    expect(sessionStorage.getItem('memory-match:back')).toBe('waves');
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await screen.findByText('Tap any card to start.');
+    expect(card(0).querySelector('[data-back]')).toHaveAttribute('data-back', 'waves');
+  });
+
+  it('asks a signed-out player to sign in for card backs', () => {
+    renderGame();
+    expect(screen.getByText('Sign in to unlock card backs with achievements.')).toBeInTheDocument();
+    expect(screen.getByTestId('back-crown')).toBeDisabled();
+  });
+
   it('closes the run on the server when a board is ended', async () => {
     const { client, rpc } = server({ end_memory_run: () => null });
     renderGame(client);

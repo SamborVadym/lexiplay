@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '../../types/supabase';
+import { Button } from '../Button';
 import { useAccountData } from '../../hooks/useAccountData';
 import { useI18n } from '../../hooks/useI18n';
 import type { Account } from '../../types/auth';
@@ -15,7 +16,7 @@ const DANGER = `${BUTTON} bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/40 h
 export const DataSection = ({ client, account }: Props) => {
   const { t } = useI18n();
   const data = useAccountData(client, account);
-  const failed = data.notice === 'exportFailed' || data.notice === 'deleteFailed' || data.notice === 'saveFailed';
+  const failed = data.notice === 'exportFailed' || data.notice === 'reportFailed' || data.notice === 'deleteFailed' || data.notice === 'saveFailed';
   return (
     <ProfileSection title={t('data.title')}>
       <div className="flex flex-col gap-5">
@@ -44,9 +45,16 @@ export const DataSection = ({ client, account }: Props) => {
         </fieldset>
 
         <div className="flex flex-col items-start gap-1">
-          <button type="button" disabled={data.busy} onClick={() => void data.download()} className={PLAIN}>
+          <Button variant="quiet" disabled={data.busy} onClick={() => void data.downloadReport()}>
+            {t('data.report')}
+          </Button>
+          <span className="text-sm text-slate-400">{t('data.reportHint')}</span>
+        </div>
+
+        <div className="flex flex-col items-start gap-1">
+          <Button variant="quiet" disabled={data.busy} onClick={() => void data.download()}>
             {t('data.download')}
-          </button>
+          </Button>
           <span className="text-sm text-slate-400">{t('data.downloadHint')}</span>
         </div>
 

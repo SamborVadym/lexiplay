@@ -1,0 +1,129 @@
+import type { DataExport } from '../../src/types/accountData';
+import { buildReport, RECENT_LIMIT, reportDate, reportFileName } from '../../src/utils/dataReport';
+
+const EMPTY: DataExport = {
+  exportedAt: '2026-12-19T08:00:00.000Z',
+  email: 'olena@example.com',
+  profile: null,
+  wordBuilderRounds: [],
+  typingTests: [],
+  savedWords: [],
+  challengeSessions: [],
+  collectedWords: [],
+  duels: [],
+  leagueWeeks: [],
+  leagueResults: [],
+  trapsRuns: [],
+  grammarRuns: [],
+  sentenceRuns: [],
+  sentenceAnswers: [],
+};
+
+const test = (index: number, accuracy = 95) => ({
+  client_id: `t${index}`,
+  played_at: new Date(Date.UTC(2026, 11, 1, 10, index)).toISOString(),
+  duration_s: 60,
+  variant: 'paragraphs',
+  stop_on_error: true,
+  wpm: 40 + index,
+  raw_wpm: 45,
+  accuracy,
+  mistakes: 1,
+});
+
+describe('the data report', () => {
+  it('reads the profile, with null for anything not set', () => {
+    const report = buildReport({
+      ...EMPTY,
+      profile: {
+        first_name: 'Olena',
+        last_name: ' ',
+        nickname: 'olena_k',
+        role: 'teacher',
+        english_level: 'advanced',
+        ui_language: 'en',
+        created_at: '2026-12-15T10:00:00Z',
+        show_on_leaderboards: false,
+      },
+    });
+    expect(report.profile).toEqual({
+      email: 'olena@example.com',
+      firstName: 'Olena',
+      lastName: null,
+      nickname: 'olena_k',
+      role: 'teacher',
+      level: 'advanced',
+      language: 'en',
+      memberSince: '2026-12-15T10:00:00Z',
+      showOnLeaderboards: false,
+    });
+    expect(buildReport({ ...EMPTY, profile: { role: 'admin', english_level: 'fluent' } }).profile).toMatchObject({
+      role: null,
+      level: null,
+      language: null,
+      memberSince: null,
+      showOnLeaderboards: true,
+    });
+  });
+
+  it('is empty for a new account', () => {
+    const report = buildReport(EMPTY);
+    expect(report.accuracy).toBeNull();
+    expect(report.records).toMatchObject({ rounds: 0, tests: 0, wordsFound: 0, bestWords: [], bestWpm: [] });
+    expect(report.traps).toEqual({ answered: 0, correct: 0, best: 0 });
+    expect(report.sentences).toEqual({ solved: 0, firstTry: 0, best: 0 });
+    expect(report.recentTests).toEqual([]);
+    expect(report.leagueWeeks).toEqual([]);
+    expect(report.savedWords).toEqual([]);
+  });
+
+  it('adds up results, lists the latest first and sorts saved words, skipping rows it can’t read', () => {
+    const tests = Array.from({ length: RECENT_LIMIT + 5 }, (_, index) => test(index, index % 2 === 0 ? 90 : 100));
+    const report = buildReport({
+      ...EMPTY,
+      typingTests: [...tests, 'junk'],
+      wordBuilderRounds: [
+        { client_id: 'r1', played_at: '2026-12-01T10:00:00Z', duration_minutes: 3, big_word: 'garden', found_words: ['den', 'era'] },
+        { client_id: 'r2', played_at: '2026-12-02T10:00:00Z', duration_minutes: 3, big_word: 'planet', found_words: ['ant'] },
+        { nothing: true },
+      ],
+      savedWords: [{ word: 'zebra' }, { word: 'apple' }, { word: 5 }, null],
+      challengeSessions: [{}, {}],
+      collectedWords: [{}, {}, {}],
+      duels: [{}],
+      leagueResults: [
+        { week: '2026-12-07', tier: 0, place: 3, points: 420, move: 'up' },
+        { week: '2026-12-14', tier: 1, place: 12, points: 260, move: 'stay' },
+        { week: '2026-11-30', tier: 9 },
+      ],
+      trapsRuns: [{ answered: 10, correct: 8, best: 5 }, { answered: '4', correct: 4, best: 7 }, { answered: -1, correct: 'x' }],
+      grammarRuns: [{ answered: 3, correct: 2, best: 2 }],
+      sentenceRuns: [{ solved: 6, correct: 4, best: 3 }, { solved: 2, correct: 2, best: 5 }],
+    });
+    expect(report.records.tests).toBe(RECENT_LIMIT + 5);
+    expect(report.records.wordsFound).toBe(3);
+    expect(report.accuracy).toBe(95);
+    expect(report.recentTests).toHaveLength(RECENT_LIMIT);
+    expect(report.recentTests[0]?.clientId).toBe(`t${RECENT_LIMIT + 4}`);
+    expect(report.recentRounds.map(({ clientId }) => clientId)).toEqual(['r2', 'r1']);
+    expect(report.savedWords).toEqual(['apple', 'zebra']);
+    expect(report.dailyAttempts).toBe(2);
+    expect(report.collectedWords).toBe(3);
+    expect(report.duels).toBe(1);
+    expect(report.leagueWeeks.map(({ week }) => week)).toEqual(['2026-12-14', '2026-12-07']);
+    expect(report.traps).toEqual({ answered: 14, correct: 12, best: 7 });
+    expect(report.grammar).toEqual({ answered: 3, correct: 2, best: 2 });
+    expect(report.sentences).toEqual({ solved: 8, firstTry: 6, best: 5 });
+  });
+
+  it('names the file after the day', () => {
+    expect(reportFileName(new Date('2026-12-19T08:00:00Z'))).toBe('sokeeable-report-2026-12-19.pdf');
+  });
+
+  it('prints days in the interface language, a bare day as that calendar day', () => {
+    expect(reportDate('2026-12-19T12:00:00Z', 'en')).toBe('19 Dec 2026');
+    expect(reportDate('2026-12-19T12:00:00Z', 'uk')).toMatch(/^19 груд\. 2026/);
+    expect(reportDate('2026-12-14', 'en')).toBe('14 Dec 2026');
+    expect(reportDate('not a date', 'en')).toBe('not a date');
+  });
+});

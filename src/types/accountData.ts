@@ -1,3 +1,10 @@
+import type { Language } from './i18n';
+import type { LeagueWeek } from './league';
+import type { EnglishLevel } from './learner';
+import type { TypingTestRecord, WordBuilderRound } from './results';
+import type { Role } from './role';
+import type { PersonalRecords } from './stats';
+
 /** Everything the account holds, as the person downloads it. */
 export type DataExport = {
   exportedAt: string;
@@ -30,8 +37,49 @@ export type DataExport = {
   memoryDuels: unknown[];
 };
 
+/** English Traps or Grammar Quiz runs, added up. */
+export type RunTotals = { answered: number; correct: number; best: number };
+
+/** Sentence Builder runs, added up. */
+export type SentenceTotals = { solved: number; firstTry: number; best: number };
+
+/** The profile as the report shows it; null = not set. */
+export type ReportProfile = {
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  nickname: string | null;
+  role: Role | null;
+  level: EnglishLevel | null;
+  language: Language | null;
+  memberSince: string | null;
+  showOnLeaderboards: boolean;
+};
+
+/** The readable summary of a `DataExport` that "Download report (PDF)" prints. */
+export type DataReport = {
+  exportedAt: string;
+  profile: ReportProfile;
+  records: PersonalRecords;
+  /** Average accuracy of all typing tests, rounded; null without tests. */
+  accuracy: number | null;
+  dailyAttempts: number;
+  collectedWords: number;
+  duels: number;
+  traps: RunTotals;
+  grammar: RunTotals;
+  sentences: SentenceTotals;
+  /** The latest tests and rounds, newest first. */
+  recentTests: TypingTestRecord[];
+  recentRounds: WordBuilderRound[];
+  /** Finished league weeks, newest first. */
+  leagueWeeks: LeagueWeek[];
+  /** Saved words, A to Z. */
+  savedWords: string[];
+};
+
 /** What the last action in the "Your data" section came to. */
-export type DataNotice = 'exported' | 'exportFailed' | 'resultsDeleted' | 'deleteFailed' | 'saveFailed' | null;
+export type DataNotice = 'exported' | 'exportFailed' | 'reportFailed' | 'resultsDeleted' | 'deleteFailed' | 'saveFailed' | null;
 
 /** Which deletion is waiting for a second click. */
 export type DataConfirm = 'results' | 'account' | null;

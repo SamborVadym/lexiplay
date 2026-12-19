@@ -1,16 +1,16 @@
 import { HomeButton } from '../../../components/HomeButton';
 import { Button } from '../../../components/Button';
 import { useI18n } from '../hooks/useI18n';
-import type { Finish } from '../types/memory';
+import type { CardBackId, Finish } from '../types/memory';
 import { formatSeconds } from '../utils/board';
 import { resultNoteKey } from '../utils/results';
 import { ChallengeButton, type Challenge } from './ChallengeButton';
 import { PairList } from './PairList';
 
-type Props = { finish: Finish; wrong: number; flips: number; online: boolean; signedIn: boolean; challenge: Challenge; onAgain: () => void };
+type Props = { finish: Finish; wrong: number; flips: number; online: boolean; signedIn: boolean; challenge: Challenge; fresh: readonly CardBackId[]; onAgain: () => void };
 
 /** The end of a solo round: the time, the wrong pairs, the best time, the words of the board, and what's next. */
-export const MemoryResults = ({ finish, wrong, flips, online, signedIn, challenge, onAgain }: Props) => {
+export const MemoryResults = ({ finish, wrong, flips, online, signedIn, challenge, fresh, onAgain }: Props) => {
   const { t, language } = useI18n();
   const note = resultNoteKey({ online, signedIn, paced: finish.paced, ms: finish.ms, bestMs: finish.bestMs });
   return (
@@ -25,6 +25,11 @@ export const MemoryResults = ({ finish, wrong, flips, online, signedIn, challeng
       <p data-testid="memory-note" className={note === 'results.record' ? 'font-semibold text-emerald-400' : 'text-sm text-slate-400'}>
         {t(note, { best: finish.bestMs === null ? '' : formatSeconds(finish.bestMs, language) })}
       </p>
+      {fresh.map((id) => (
+        <p key={id} data-testid="memory-new-back" className="font-semibold text-amber-300">
+          {t('backs.new', { name: t(`backs.${id}.name`) })}
+        </p>
+      ))}
       <PairList pairs={finish.pairs} />
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={onAgain}>

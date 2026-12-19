@@ -3,6 +3,8 @@ import { Button, ButtonLink } from '../../../components/Button';
 import { HomeButton } from '../../../components/HomeButton';
 import { cardClass } from '../../../utils/cardClass';
 import { useI18n } from '../hooks/useI18n';
+import { useI18n as useShellI18n } from '../../../hooks/useI18n';
+import { GuestPlay } from '../../../components/GuestPlay';
 import { useMemoryDuel } from '../hooks/useMemoryDuel';
 import { MemoryBoard } from './MemoryBoard';
 import { DuelInvite } from './DuelInvite';
@@ -14,10 +16,11 @@ type Props = { id: string };
 /** A duel: who plays whom, the viewer's turn on the shared board, the invitation link, and the result once both have played. */
 export const DuelPage = ({ id }: Props) => {
   const { t } = useI18n();
+  const { t: tShell } = useShellI18n();
   const page = useMemoryDuel(id);
   const { duel } = page;
 
-  if (page.playing) return <MemoryBoard board={page.board} onRetry={page.play} retryLabel={t('duel.continue')} end={page.end} endText={t('end.duelText')} />;
+  if (page.playing) return <MemoryBoard board={page.board} onRetry={page.play} retryLabel={t('duel.continue')} end={page.end} endText={t('end.duelText')} back={page.back} />;
   if (page.status === 'loading') return <output className="text-slate-400">{t('duel.loading')}</output>;
 
   const footer = (
@@ -51,7 +54,9 @@ export const DuelPage = ({ id }: Props) => {
         {!page.signedIn && duel.status !== 'done' && duel.status !== 'expired' && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-slate-300">{t('duel.signIn')}</p>
-            <Button type="button" onClick={page.signIn}>
+            <GuestPlay />
+            <p className="text-slate-400">{tShell('guest.or')}</p>
+            <Button type="button" variant="secondary" onClick={page.signIn}>
               {t('duel.signInButton')}
             </Button>
           </div>
@@ -67,6 +72,14 @@ export const DuelPage = ({ id }: Props) => {
         )}
         {page.turnFailed && <Alert>{t('duel.turnFailed')}</Alert>}
         {waiting && <p data-testid="duel-waiting" className="text-slate-300">{t('duel.waiting')}</p>}
+        {page.guest && mine === 'done' && (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-slate-300">{tShell('guest.keep')}</p>
+            <Button type="button" variant="secondary" onClick={page.signIn}>
+              {tShell('guest.signUp')}
+            </Button>
+          </div>
+        )}
         {duel.me === 'creator' && duel.status === 'open' && <DuelInvite link={page.link} shared={page.shared} onCopy={page.copy} />}
       </div>
       {finish && <PairList pairs={finish.pairs} />}

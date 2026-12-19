@@ -1,4 +1,4 @@
-import { guestNameError, guestProblemKey } from '../../../../src/games/word-builder/utils/guest';
+import { guestNameError, guestProblemKey } from '../../src/utils/guest';
 
 describe('guest names', () => {
   it('needs a name that follows the first-name rule', () => {
@@ -9,7 +9,7 @@ describe('guest names', () => {
   });
 
   it('has a message for each problem', () => {
-    expect(guestProblemKey('off')).toBe('duel.guest.off');
-    expect(guestProblemKey('nameMissing')).toBe('duel.guest.nameMissing');
+    expect(guestProblemKey('off')).toBe('guest.off');
+    expect(guestProblemKey('nameMissing')).toBe('guest.nameMissing');
   });
 });

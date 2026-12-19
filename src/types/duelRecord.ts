@@ -1,6 +1,11 @@
+/** The games with duels in the player's lists. */
+export type DuelGame = 'word-builder' | 'memory-match';
+
 /** One of the player's recent duels, as the profile lists it. */
 export type DuelRecordItem = {
   id: string;
+  /** Which game's duel: Word Builder (scores are words) or Memory Match (scores are times in milliseconds). */
+  game: DuelGame;
   at: string;
   opponent: { name: string | null; avatar: string | null; deleted: boolean } | null;
   /** `invited`: another player invited the viewer to a duel nobody has joined. */

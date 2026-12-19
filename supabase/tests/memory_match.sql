@@ -355,3 +355,133 @@ insert into public.words (word, is_answer, translation_uk) values ('cat', true, 
 create temp table run on commit drop as select public.start_memory_run('easy') as id;
 select public.end_memory_run((select id from run));
 select public.end_memory_run((select id from run));
+
+-- case: achievement counts come from the player's own finished boards and duel wins, and nothing for someone signed out
+insert into public.words (word, is_answer, translation_uk) values ('cat', true, 'кіт'), ('dog', true, 'пес'), ('sun', true, 'сонце'),
+  ('tea', true, 'чай'), ('map', true, 'мапа'), ('egg', true, 'яйце'), ('box', true, 'коробка'), ('pen', true, 'ручка');
+create function pg_temp.play(p_run uuid, p_mistakes int, p_seconds int) returns jsonb language plpgsql as $$
+declare
+  lay smallint[];
+  last jsonb;
+  a int;
+  b int;
+begin
+  select layout into lay from public.memory_runs where id = p_run;
+  for pair in 0..7 loop
+    a := array_position(lay, pair::smallint) - 1;
+    b := array_position(lay, (pair + 8)::smallint) - 1;
+    if pair < p_mistakes then
+      perform public.flip_memory_card(p_run, a);
+      perform public.flip_memory_card(p_run, array_position(lay, ((pair + 1) % 8 + 8)::smallint) - 1);
+    end if;
+    if pair = 7 then
+      update public.memory_runs set first_flip_at = now() - make_interval(secs => p_seconds) where id = p_run;
+    end if;
+    perform public.flip_memory_card(p_run, a);
+    last := public.flip_memory_card(p_run, b);
+  end loop;
+  return last;
+end $$;
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+select pg_temp.play(public.start_memory_run('easy'), 0, 20);
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+select pg_temp.play(public.start_memory_run('easy'), 2, 41);
+select pg_temp.play(public.start_memory_run('easy'), 0, 25);
+select pg_temp.play(public.start_memory_run('easy'), 0, 2);
+select public.start_memory_run('easy');
+insert into public.memory_duels (creator, opponent, joined_at, words, faces, layout, creator_started_at, creator_ms, creator_wrong,
+  opponent_started_at, opponent_ms, opponent_wrong)
+select '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', now(), words, faces, layout,
+  now(), 30000, 1, now(), 40000, 0
+from public.memory_runs limit 1;
+insert into public.memory_duels (creator, opponent, joined_at, words, faces, layout, creator_started_at, creator_ms, creator_wrong,
+  opponent_started_at, opponent_ms, opponent_wrong)
+select '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', now(), words, faces, layout,
+  now(), 20000, 0, now(), 50000, 0
+from public.memory_runs limit 1;
+set local role authenticated;
+do $$
+declare
+  p jsonb := public.memory_progress();
+begin
+  if (p ->> 'boards')::int <> 3 or (p ->> 'clean')::int <> 2 or (p ->> 'fastest_ms')::int <> 25000 or (p ->> 'duel_wins')::int <> 1 then
+    raise exception 'wrong progress: %', p;
+  end if;
+  perform set_config('request.jwt.claim.sub', '', true);
+  if public.memory_progress() is not null then
+    raise exception 'progress for nobody';
+  end if;
+end $$;
+select 'ok' as progress
+
+-- case: FAIL a visitor reads achievement counts
+set local role anon;
+select public.memory_progress();
+
+-- case: memory duels are in the duel lists with their game, times and totals, next to Word Builder duels
+insert into public.words (word, is_answer, translation_uk) values ('cat', true, 'кіт'), ('dog', true, 'пес'), ('sun', true, 'сонце'),
+  ('tea', true, 'чай'), ('map', true, 'мапа'), ('egg', true, 'яйце'), ('box', true, 'коробка'), ('pen', true, 'ручка');
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Petro_M' where id = '22222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+create temp table board on commit drop as select * from public.memory_new_board('easy');
+-- One won (30 s against 40 s), one open that waits for the creator's turn.
+insert into public.memory_duels (creator, opponent, joined_at, words, faces, layout, created_at, creator_started_at, creator_ms, creator_wrong,
+  opponent_started_at, opponent_ms, opponent_wrong)
+select '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', now(), words, faces, layout, now() - interval '1 hour',
+  now(), 30000, 1, now(), 40000, 0 from board;
+insert into public.memory_duels (creator, words, faces, layout) select '11111111-1111-1111-1111-111111111111', words, faces, layout from board;
+set local role authenticated;
+do $$
+declare
+  r jsonb := public.my_duels('all', 20, 0);
+  newest jsonb := r -> 'items' -> 0;
+  won jsonb := r -> 'items' -> 1;
+begin
+  if (r ->> 'won')::int <> 1 or (r ->> 'your_move')::int <> 1 or (r ->> 'total')::int <> 2 then
+    raise exception 'wrong totals: %', r;
+  end if;
+  if newest ->> 'game' <> 'memory-match' or newest ->> 'status' <> 'open' or newest ->> 'my_turn' <> 'ready' or newest -> 'opponent' <> 'null'::jsonb then
+    raise exception 'wrong open duel: %', newest;
+  end if;
+  if won ->> 'outcome' <> 'won' or (won ->> 'mine')::int <> 30000 or (won ->> 'theirs')::int <> 40000 or won -> 'opponent' ->> 'name' <> 'Petro_M' then
+    raise exception 'wrong won duel: %', won;
+  end if;
+  if (public.my_duels('finished', 20, 0) ->> 'total')::int <> 1 or (public.my_duels('waiting', 20, 0) ->> 'total')::int <> 1 then
+    raise exception 'wrong filters';
+  end if;
+end $$;
+select 'ok' as listed
+
+-- case: a guest joins a memory duel by its link, plays the turn, and is shown as a guest, off the boards
+insert into public.words (word, is_answer, translation_uk) values ('cat', true, 'кіт'), ('dog', true, 'пес'), ('sun', true, 'сонце'),
+  ('tea', true, 'чай'), ('map', true, 'мапа'), ('egg', true, 'яйце'), ('box', true, 'коробка'), ('pen', true, 'ручка');
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
+insert into auth.users (id, is_anonymous) values ('99999999-9999-9999-9999-999999999999', true);
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+create temp table duel on commit drop as select public.create_memory_duel('easy') as id;
+grant select on duel to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '99999999-9999-9999-9999-999999999999', true);
+select public.set_guest_name('Ira');
+select public.join_memory_duel((select id from duel));
+do $$
+declare
+  turn jsonb := public.start_memory_duel_turn((select id from duel));
+  run uuid := (turn ->> 'run')::uuid;
+  r jsonb;
+  seen jsonb := '{}';
+  first int;
+begin
+  -- Flip every card once to learn the faces, then match pairs by text order (only the server knows the layout).
+  for card in 0..15 loop
+    r := public.flip_memory_card(run, card);
+    seen := seen || jsonb_build_object(card::text, r);
+  end loop;
+  r := public.get_memory_duel((select id from duel));
+  if r -> 'opponent' ->> 'name' <> 'Ira' or not (r -> 'opponent' ->> 'guest')::boolean or r -> 'mine' ->> 'turn' <> 'playing' then
+    raise exception 'guest not in the duel: %', r;
+  end if;
+end $$;
+select (select show_on_leaderboards from public.profiles where id = '99999999-9999-9999-9999-999999999999') as on_boards

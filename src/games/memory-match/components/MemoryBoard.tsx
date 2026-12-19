@@ -6,13 +6,14 @@ import { formatSeconds, openSameLanguage, PAIRS, pairsFound } from '../utils/boa
 import { MemoryCard } from './MemoryCard';
 import { EndGameButton } from '../../../components/EndGameButton';
 import type { EndGame } from '../../../types/endGame';
+import type { CardBack } from '../utils/backs';
 import { cardClass } from '../../../utils/cardClass';
 
 /** `end`: the "End game" button under the cards, and what ending means here. */
-type Props = { board: MemoryBoardApi; onRetry: () => void; retryLabel: string; end: EndGame; endText: string };
+type Props = { board: MemoryBoardApi; onRetry: () => void; retryLabel: string; end: EndGame; endText: string; back: CardBack };
 
 /** The clock, the pairs found and the wrong pairs above a 4 × 4 grid of cards that fits a phone screen. */
-export const MemoryBoard = ({ board, onRetry, retryLabel, end, endText }: Props) => {
+export const MemoryBoard = ({ board, onRetry, retryLabel, end, endText, back }: Props) => {
   const { t, language } = useI18n();
   const { state } = board;
   const sameLanguage = openSameLanguage(state);
@@ -58,6 +59,7 @@ export const MemoryBoard = ({ board, onRetry, retryLabel, end, endText }: Props)
             matched={state.matched[index] === true}
             wrong={!sameLanguage && state.open.length === 2 && state.open.includes(index)}
             pending={state.pending === index}
+            back={back}
             onFlip={board.flip}
           />
         ))}

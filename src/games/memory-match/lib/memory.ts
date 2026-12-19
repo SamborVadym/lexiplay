@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { BoardLevel, CardFace, DuelPlayer, DuelSide, Finish, FlipReply, FoundCard, MemoryDuel, WordPair } from '../types/memory';
+import type { BoardLevel, CardFace, DuelPlayer, DuelSide, Finish, FlipReply, FoundCard, MemoryDuel, MemoryProgress, WordPair } from '../types/memory';
 import { CARDS } from '../utils/board';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -46,7 +46,7 @@ export const parseTurn = (raw: unknown): { run: string; found: FoundCard[] } | n
 
 const parsePlayer = (raw: unknown): DuelPlayer | null => {
   if (!isRecord(raw)) return null;
-  return { name: isText(raw['name']) ? raw['name'] : null, avatar: isText(raw['avatar']) ? raw['avatar'] : null, deleted: raw['deleted'] === true };
+  return { name: isText(raw['name']) ? raw['name'] : null, avatar: isText(raw['avatar']) ? raw['avatar'] : null, deleted: raw['deleted'] === true, guest: raw['guest'] === true };
 };
 
 const TURNS = ['none', 'ready', 'playing', 'done'] as const;
@@ -127,3 +127,17 @@ export const loadDuel = async (client: SupabaseClient, id: string, signedIn: boo
 /** Starts (or picks up) the viewer's turn; null when they can't play. */
 export const startTurn = async (client: SupabaseClient, id: string): Promise<{ run: string; found: FoundCard[] } | null> =>
   parseTurn(await call(client, 'start_memory_duel_turn', { p_duel: id }));
+
+/** The server's achievement counts; null when they can't be read. */
+export const parseProgress = (raw: unknown): MemoryProgress | null => {
+  if (!isRecord(raw)) return null;
+  const boards = count(raw['boards']);
+  const clean = count(raw['clean']);
+  const duelWins = count(raw['duel_wins']);
+  const fastestMs = raw['fastest_ms'] === null ? null : count(raw['fastest_ms']);
+  if (boards === null || clean === null || duelWins === null || (fastestMs === null && raw['fastest_ms'] !== null)) return null;
+  return { boards, clean, fastestMs, duelWins };
+};
+
+/** The signed-in player's achievement counts (`memory_progress`); null signed out or when they can't be read. */
+export const fetchProgress = async (client: SupabaseClient): Promise<MemoryProgress | null> => parseProgress(await call(client, 'memory_progress'));

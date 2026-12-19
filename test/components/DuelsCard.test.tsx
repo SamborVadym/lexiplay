@@ -93,7 +93,7 @@ describe('the profile’s duels', () => {
   it('shows won, lost and drawn, and links to all duels', async () => {
     signIn();
     renderWith(RECORD, <DuelsSection />);
-    const section = await screen.findByRole('region', { name: 'Word Builder duels' });
+    const section = await screen.findByRole('region', { name: 'Duels' });
     expect(within(section).getByText('Lost').nextSibling).toHaveTextContent('1');
     expect(within(section).getByRole('link', { name: 'All duels' })).toHaveAttribute('href', '/duels');
     expect(within(section).queryByRole('list')).not.toBeInTheDocument();

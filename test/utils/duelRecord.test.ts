@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMyDuels } from '../../src/lib/duelRecord';
-import { incomingDuels, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
+import { GAMES } from '../../src/data/games';
+import { DUEL_GAME_EMOJI, incomingDuels, duelAgainstKey, duelItemState, duelListPerson, duelRecordPath, duelResultKey, duelScores, pageCount, parseDuelRecord } from '../../src/utils/duelRecord';
 
-const ITEM = { id: 'd1', at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, invited: null, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
+const ITEM = { id: 'd1', game: 'word-builder' as const, at: '2026-12-16T10:00:00Z', opponent: { name: 'Ann_A', avatar: null, deleted: false }, invited: null, status: 'done', outcome: 'won', myTurn: 'done', mine: 3, theirs: 1 };
 const EMPTY = { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] };
 
 describe('the duel record', () => {
@@ -16,14 +17,26 @@ describe('the duel record', () => {
       total: 3,
       items: [
         { ...ITEM, myTurn: null, invited: null },
-        { id: 'd3', at: ITEM.at, opponent: null, invited: null, status: 'open', outcome: null, myTurn: 'done', mine: null, theirs: null },
+        { id: 'd3', game: 'word-builder', at: ITEM.at, opponent: null, invited: null, status: 'open', outcome: null, myTurn: 'done', mine: null, theirs: null },
       ],
     });
     expect(parseDuelRecord({ ...EMPTY, won: -1 })).toBeNull();
     expect(parseDuelRecord({ ...EMPTY, your_move: null })).toBeNull();
     expect(parseDuelRecord({ ...EMPTY, items: null })).toBeNull();
     expect(parseDuelRecord(null)).toBeNull();
-    expect(duelRecordPath('d1')).toBe('/word-builder/duel/d1');
+    expect(duelRecordPath({ id: 'd1', game: 'word-builder' })).toBe('/word-builder/duel/d1');
+    expect(duelRecordPath({ id: 'd2', game: 'memory-match' })).toBe('/memory-match?duel=d2');
+    // Lists from before memory duels have no game.
+    const { game: _game, ...old } = ITEM;
+    expect(parseDuelRecord({ ...EMPTY, items: [old, { ...ITEM, game: 'memory-match' }] })?.items.map((item) => item.game)).toEqual(['word-builder', 'memory-match']);
+  });
+
+  it('writes a duel’s scores as words, or as times for Memory Match', () => {
+    expect(duelScores({ game: 'word-builder', mine: 12, theirs: null }, 'en')).toEqual({ mine: '12', theirs: '0' });
+    expect(duelScores({ game: 'memory-match', mine: 30560, theirs: null }, 'en')).toEqual({ mine: '30.5', theirs: '—' });
+    expect(duelScores({ game: 'memory-match', mine: 30000, theirs: 41200 }, 'uk')).toEqual({ mine: '30,0', theirs: '41,2' });
+    expect(duelResultKey('won', 'word-builder')).toBe('duels.wonScore');
+    expect(duelResultKey('lost', 'memory-match')).toBe('duels.lostTime');
   });
 
   it('asks for one filtered page, and is null when it can’t be read', async () => {
@@ -70,5 +83,11 @@ describe('the duel record', () => {
     const waiting = { ...base, id: 'w', status: 'ready', myTurn: 'done' } as const;
     const playFirst = { ...base, id: 'p', status: 'open', myTurn: 'ready' } as const;
     expect(incomingDuels([invited, waiting, yourTurn, playFirst, ITEM as never]).map((item) => item.id)).toEqual(['i', 'y']);
+  });
+});
+
+describe('duel game emoji', () => {
+  it('matches the games’ cards', () => {
+    for (const [id, emoji] of Object.entries(DUEL_GAME_EMOJI)) expect(GAMES.find((game) => game.id === id)?.emoji).toBe(emoji);
   });
 });

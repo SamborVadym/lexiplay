@@ -1,4 +1,4 @@
-import type { DuelFilter, DuelItemState, DuelRecord, DuelRecordItem } from '../types/duelRecord';
+import type { DuelFilter, DuelGame, DuelItemState, DuelRecord, DuelRecordItem } from '../types/duelRecord';
 
 /** Duels on the "Your duels" card, and on a page of "All duels". */
 export const CARD_DUELS = 5;
@@ -29,6 +29,8 @@ const parseItem = (raw: unknown): DuelRecordItem | null => {
   const invited = raw['invited'];
   return {
     id,
+    // Lists from before memory duels have no game: those are all Word Builder's.
+    game: raw['game'] === 'memory-match' ? 'memory-match' : 'word-builder',
     at,
     opponent: isRecord(opponent) ? { name: text(opponent['name']), avatar: text(opponent['avatar']), deleted: opponent['deleted'] === true } : null,
     status,
@@ -70,8 +72,27 @@ export const duelItemState = (item: DuelRecordItem): DuelItemState => {
   return 'waitingTurn';
 };
 
-/** Where a duel of the record opens (Word Builder's duel page). */
-export const duelRecordPath = (id: string): string => `/word-builder/duel/${id}`;
+/**
+ * Each duel game's emoji, as on its card in `src/data/games.ts` (not imported from there: the registry loads the games,
+ * and Word Builder shows the duel list, which would make a cycle).
+ */
+export const DUEL_GAME_EMOJI: Readonly<Record<DuelGame, string>> = { 'word-builder': '🧩', 'memory-match': '🃏' };
+
+/** Where a duel of the record opens: its game's duel page. */
+export const duelRecordPath = (item: Pick<DuelRecordItem, 'id' | 'game'>): string =>
+  item.game === 'memory-match' ? `/memory-match?duel=${item.id}` : `/word-builder/duel/${item.id}`;
+
+/** How a decided duel's two scores are written: words as they are, times as seconds with one decimal ("—" unfinished). */
+export const duelScores = (item: Pick<DuelRecordItem, 'game' | 'mine' | 'theirs'>, language: string): { mine: string; theirs: string } => {
+  if (item.game === 'word-builder') return { mine: String(item.mine ?? 0), theirs: String(item.theirs ?? 0) };
+  const seconds = (ms: number | null) =>
+    ms === null ? '—' : (Math.floor(ms / 100) / 10).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return { mine: seconds(item.mine), theirs: seconds(item.theirs) };
+};
+
+/** The text key of a decided duel's result: words for Word Builder ("Won 12:9"), times for Memory Match. */
+export const duelResultKey = (state: 'won' | 'lost' | 'draw', game: DuelGame): `duels.${'won' | 'lost' | 'draw'}${'Score' | 'Time'}` =>
+  `duels.${state}${game === 'memory-match' ? 'Time' : 'Score'}`;
 
 /** Who a duel in the list is against: the opponent, else the player the viewer invited (null: nobody yet). */
 export const duelListPerson = (item: DuelRecordItem): DuelRecordItem['opponent'] => item.opponent ?? item.invited;

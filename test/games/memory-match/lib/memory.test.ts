@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createDuel, endRun, fetchDuel, flipCard, joinDuel, loadDuel, parseDuel, parseFlip, parseTurn, startRun, startTurn } from '../../../../src/games/memory-match/lib/memory';
+import { createDuel, endRun, fetchDuel, fetchProgress, flipCard, parseProgress, joinDuel, loadDuel, parseDuel, parseFlip, parseTurn, startRun, startTurn } from '../../../../src/games/memory-match/lib/memory';
 
 const ID = '0f8b2c3d-1234-4abc-9def-0123456789ab';
 const client = (answer: (name: string, args?: Record<string, unknown>) => unknown) => {
@@ -63,8 +63,8 @@ describe('parseTurn and parseDuel', () => {
       id: ID,
       status: 'done',
       me: null,
-      creator: { name: 'Olena', avatar: 'a.png', deleted: false },
-      opponent: { name: null, avatar: null, deleted: true },
+      creator: { name: 'Olena', avatar: 'a.png', deleted: false, guest: false },
+      opponent: { name: null, avatar: null, deleted: true, guest: false },
       mine: null,
       theirs: null,
       sides: [{ turn: 'done', finished: true, ms: 30000, wrong: 1 }, { turn: 'done', finished: false, ms: null, wrong: null }],
@@ -121,5 +121,19 @@ describe('the calls', () => {
   it('keep the duel as read when joining fails', async () => {
     const { client: half } = client((name) => (name === 'get_memory_duel' ? { id: ID, status: 'open', me: null } : undefined));
     await expect(loadDuel(half, ID, true)).resolves.toMatchObject({ status: 'open', me: null });
+  });
+});
+
+describe('achievement counts', () => {
+  it('reads them, and gives null for anything else', async () => {
+    expect(parseProgress({ boards: 3, clean: 1, fastest_ms: 25000, duel_wins: 0 })).toEqual({ boards: 3, clean: 1, fastestMs: 25000, duelWins: 0 });
+    expect(parseProgress({ boards: 0, clean: 0, fastest_ms: null, duel_wins: 0 })).toEqual({ boards: 0, clean: 0, fastestMs: null, duelWins: 0 });
+    expect(parseProgress({ boards: 0, clean: 0, fastest_ms: 'fast', duel_wins: 0 })).toBeNull();
+    expect(parseProgress({ boards: -1, clean: 0, fastest_ms: null, duel_wins: 0 })).toBeNull();
+    expect(parseProgress({ boards: 1, clean: 0, duel_wins: 0 })).toBeNull();
+    expect(parseProgress(null)).toBeNull();
+    const { client: ok, rpc } = client(() => ({ boards: 1, clean: 0, fastest_ms: null, duel_wins: 0 }));
+    await expect(fetchProgress(ok)).resolves.toMatchObject({ boards: 1 });
+    expect(rpc).toHaveBeenCalledWith('memory_progress', undefined);
   });
 });

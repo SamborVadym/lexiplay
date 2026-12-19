@@ -15,6 +15,7 @@ import { StatsPanel } from './StatsPanel';
 import { MissedWords } from './MissedWords';
 import { WordList } from './WordList';
 import { HomeButton } from '../../../components/HomeButton';
+import { Button } from '../../../components/Button';
 import { useI18n } from '../hooks/useI18n';
 
 type Props = {
@@ -40,7 +41,6 @@ type Props = {
   newRound?: boolean;
 };
 
-const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
 
 export const ResultsScreen = ({
   bigWord,
@@ -122,27 +122,21 @@ export const ResultsScreen = ({
       )}
       <div className="flex flex-wrap justify-center gap-3">
         {revealAnswers && (
-          <button
-            type="button"
-            onClick={onToggleShowAll}
-            aria-pressed={showAll}
-            className={`${buttonClass} btn-secondary`}
-          >
+          <Button size="lg" variant="secondary" onClick={onToggleShowAll} aria-pressed={showAll}>
             {showAll ? t('results.showMine') : t('results.showAll')}
-          </button>
+          </Button>
         )}
         {canShare && (
           <ShareControls
             content={{ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null,
               challenge: challengeShare(challenge, place),
             }}
-            buttonClass={buttonClass}
           />
         )}
-        <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
+        <Button size="lg" onClick={onPlayAgain}>
           {newRound ? t('results.newRound') : t('results.playAgain')}
-        </button>
-        <HomeButton className="rounded-xl px-8 py-3 text-xl" />
+        </Button>
+        <HomeButton size="lg" />
       </div>
       {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}
     </section>

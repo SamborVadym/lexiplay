@@ -3,6 +3,7 @@ import { useHelp } from '../hooks/useLearner';
 import { useMissedDefinitions } from '../hooks/useMissedDefinitions';
 import { definitionLine } from '../utils/missed';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = { words: readonly string[]; more: number };
 
@@ -23,15 +24,16 @@ export const MissedWords = ({ words, more }: Props) => {
               <strong className="text-slate-100">{word}</strong>
               <span className="text-slate-400"> · {definitionLine(definitions[word], t)}</span>
             </span>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
               onClick={() => saved.toggle(word)}
               aria-pressed={saved.isSaved(word)}
               aria-label={t(saved.isSaved(word) ? 'missed.unsaveLabel' : 'missed.saveLabel', { word })}
-              className={`btn btn-secondary shrink-0 rounded-lg px-3 py-1 text-sm ${saved.isSaved(word) ? 'text-amber-400' : ''}`}
+              className={`shrink-0 ${saved.isSaved(word) ? 'text-amber-400' : ''}`}
             >
               {t(saved.isSaved(word) ? 'missed.saved' : 'missed.save')}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

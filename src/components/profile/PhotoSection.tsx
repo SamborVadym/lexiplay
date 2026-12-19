@@ -4,8 +4,10 @@ import { useDisplayName } from '../../hooks/useIdentity';
 import { AVATAR_INPUT_TYPES } from '../../utils/avatar';
 import { Avatar } from '../Avatar';
 import { ProfileSection } from './ProfileSection';
+import { buttonClass } from '../../utils/buttonClass';
+import { Button } from '../Button';
 
-const SMALL_BUTTON = 'btn h-9 rounded-full px-4 text-sm';
+const LABEL_BUTTON = buttonClass({ variant: 'quiet', size: 'sm' });
 
 export const PhotoSection = () => {
   const { t } = useI18n();
@@ -17,7 +19,7 @@ export const PhotoSection = () => {
         <Avatar url={avatar.url} name={name} className="size-20 shrink-0 text-2xl" />
         <div className="flex flex-col items-start gap-2">
           <label
-            className={`${SMALL_BUTTON} bg-slate-700 text-slate-100 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-300/60 ${avatar.busy ? 'pointer-events-none opacity-60' : ''}`}
+            className={`${LABEL_BUTTON} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-300/60 ${avatar.busy ? 'pointer-events-none opacity-60' : ''}`}
           >
             {avatar.url ? t('avatar.change') : t('avatar.upload')}
             <input
@@ -29,9 +31,9 @@ export const PhotoSection = () => {
             />
           </label>
           {avatar.url && (
-            <button type="button" onClick={avatar.remove} disabled={avatar.busy} className={`${SMALL_BUTTON} text-red-400 disabled:opacity-60`}>
+            <Button size="sm" variant="danger-soft" onClick={avatar.remove} disabled={avatar.busy}>
               {t('avatar.remove')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

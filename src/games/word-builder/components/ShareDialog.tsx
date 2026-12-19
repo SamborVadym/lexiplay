@@ -3,6 +3,8 @@ import { useDialog } from '../hooks/useDialog';
 import type { Translate } from '../types/i18n';
 import type { ShareLink, ShareStatus } from '../types/share';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
+import { buttonClass } from '../../../utils/buttonClass';
 
 type Props = {
   links: readonly ShareLink[];
@@ -20,8 +22,8 @@ type Props = {
   onClose: () => void;
 };
 
-// bg-slate-700: the dialog itself is slate-800, so the default secondary look would vanish into it.
-const option = 'btn btn-secondary flex-col rounded-lg bg-slate-700 px-4 py-2';
+// The quiet look: the dialog itself is slate-800, so the default secondary look would vanish into it.
+const option = buttonClass({ variant: 'quiet' });
 
 const messageFor = (t: Translate, copy: ShareStatus, link: ShareStatus, image: ShareStatus, save: ShareStatus): string => {
   if (link === 'copied') return t('share.linkCopied');
@@ -62,21 +64,21 @@ export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveSt
           </li>
         ))}
         <li className="contents">
-          <button type="button" onClick={onCopy} className={option}>
+          <Button variant="quiet" onClick={onCopy}>
             {t('share.copyText')}
-          </button>
+          </Button>
         </li>
         {phone && (
           <li className="contents">
-            <button type="button" onClick={onShareImage} className={option}>
+            <Button variant="quiet" onClick={onShareImage}>
               {t('share.shareImage')}
-            </button>
+            </Button>
           </li>
         )}
         <li className="contents">
-          <button type="button" onClick={onSaveImage} className={option}>
+          <Button variant="quiet" onClick={onSaveImage}>
             {phone ? t('share.saveImage') : t('share.downloadImage')}
-          </button>
+          </Button>
         </li>
       </ul>
       <p className="mt-2 text-xs text-slate-400">
@@ -84,9 +86,9 @@ export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveSt
         {phone ? t('share.hintStories') : ''}
       </p>
       <output className="mt-2 block min-h-6 text-slate-300">{messageFor(t, copyStatus, linkStatus, imageStatus, saveStatus)}</output>
-      <button ref={dialog.cancelRef} type="button" onClick={onClose} className="btn btn-primary mt-3 rounded-lg px-6 py-2">
+      <Button ref={dialog.cancelRef} type="button" onClick={onClose} className="mt-3">
         {t('share.close')}
-      </button>
+      </Button>
     </dialog>
   );
 };

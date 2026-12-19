@@ -1,14 +1,15 @@
 import { useCanChallenge, useChallengeFriend } from '../hooks/useChallengeFriend';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 const ChallengeButton = () => {
   const { t } = useI18n();
   const friend = useChallengeFriend();
   return (
     <div className="flex flex-col items-center gap-2">
-      <button type="button" disabled={friend.busy} onClick={friend.challenge} className="btn btn-secondary rounded-xl px-6 py-2">
+      <Button type="button" disabled={friend.busy} onClick={friend.challenge} variant="secondary">
         {t('duel.challengeFriend')}
-      </button>
+      </Button>
       {friend.failed && (
         <p role="alert" className="text-rose-400">
           {t('duel.createFailed')}

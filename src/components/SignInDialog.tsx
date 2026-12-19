@@ -8,6 +8,7 @@ import { useSignIn } from '../hooks/useSignIn';
 import { CheckEmail } from './CheckEmail';
 import { Dialog } from './Dialog';
 import { SignUpFields } from './SignUpFields';
+import { Button } from './Button';
 
 const HINT_ID = 'sign-in-password-hint';
 const ERROR_ID = 'sign-in-error';
@@ -16,8 +17,6 @@ type Props = { client: SupabaseClient; google: boolean; onClose: () => void };
 
 const FIELD =
   'h-11 w-full rounded-xl bg-slate-900 px-3 text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
-
-const LINK_BUTTON = 'btn mx-auto rounded-lg px-2 py-1 text-sm text-amber-300 underline-offset-4 hover:underline';
 
 export const SignInDialog = ({ client, google, onClose }: Props) => {
   const { t } = useI18n();
@@ -41,17 +40,18 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
           <p className="mb-5 text-slate-300">{t('auth.intro')}</p>
           {google && (
             <>
-              <button
+              <Button
                 type="button"
                 onClick={() => void form.continueWithGoogle()}
                 disabled={form.busy}
-                className="btn h-11 w-full gap-2 rounded-full bg-slate-100 text-slate-900 disabled:opacity-60"
+                variant="light"
+                fullWidth
               >
                 <span aria-hidden="true" className="font-extrabold text-sky-400">
                   G
                 </span>
                 {t('auth.google')}
-              </button>
+              </Button>
               <p className="my-4 text-center text-sm text-slate-400">{t('auth.or')}</p>
             </>
           )}
@@ -103,17 +103,17 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
               </p>
             )}
             {form.canResend && (
-              <button type="button" onClick={() => void form.resend()} disabled={form.busy} className={LINK_BUTTON}>
+              <Button variant="link" onClick={() => void form.resend()} disabled={form.busy} className="mx-auto">
                 {t('auth.sent.resend')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="submit"
               disabled={form.busy}
-              className="btn mt-1 h-11 rounded-full bg-amber-400 text-slate-900 disabled:opacity-60"
+              className="mt-1"
             >
               {signingUp ? t('auth.submit.signUp') : t('auth.submit.signIn')}
-            </button>
+            </Button>
             {signingUp && (
               <p className="text-sm text-slate-400">
                 {t('privacy.signUp')}{' '}
@@ -124,9 +124,9 @@ export const SignInDialog = ({ client, google, onClose }: Props) => {
             )}
           </form>
           <div className="mt-4 flex">
-            <button type="button" onClick={form.switchMode} className={LINK_BUTTON}>
+            <Button variant="link" onClick={form.switchMode} className="mx-auto">
               {signingUp ? t('auth.switch.toSignIn') : t('auth.switch.toSignUp')}
-            </button>
+            </Button>
           </div>
         </>
       )}

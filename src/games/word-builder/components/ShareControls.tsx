@@ -2,22 +2,23 @@ import { useShareMenu } from '../hooks/useShareMenu';
 import type { ShareContent } from '../types/share';
 import { ShareDialog } from './ShareDialog';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
-type Props = { content: ShareContent; buttonClass: string };
+type Props = { content: ShareContent };
 
 /** The Share button of the results, with its menu. */
-export const ShareControls = ({ content, buttonClass }: Props) => {
+export const ShareControls = ({ content }: Props) => {
   const { t } = useI18n();
   const share = useShareMenu(content);
   return (
     <>
-      <button type="button" onClick={share.onShare} className={`${buttonClass} btn-secondary`}>
+      <Button size="lg" variant="secondary" onClick={share.onShare}>
         {t('share.button')}
-      </button>
+      </Button>
       {share.sheetFirst && (
-        <button type="button" onClick={share.openMenu} className="btn rounded-lg px-3 py-2 text-slate-300 underline">
+        <Button variant="link" onClick={share.openMenu}>
           {t('share.other')}
-        </button>
+        </Button>
       )}
       <output className="w-full min-h-6 text-slate-300">{share.nativeStatus === 'copied' && t('share.copied')}{share.nativeStatus === 'failed' && t('share.failed')}</output>
       {share.open && (

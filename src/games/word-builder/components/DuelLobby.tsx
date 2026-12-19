@@ -9,6 +9,7 @@ import { DuelResult } from './DuelResult';
 import { DuelInvite } from './DuelInvite';
 import { GuestPlay } from './GuestPlay';
 import { InviteByName } from './InviteByName';
+import { Button } from '../../../components/Button';
 
 const OUTCOME_KEY = {
   me: 'duel.won',
@@ -27,7 +28,6 @@ type Props = {
   startFailed: boolean;
 };
 
-const button = 'btn btn-primary rounded-xl px-8 py-3 text-xl';
 
 /** A duel's page before and between turns: who challenges whom, the player's turn, waiting, and the outcome. */
 export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
@@ -67,9 +67,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           <p className="text-slate-300">{t('duel.signInText')}</p>
           <GuestPlay />
           <p className="text-slate-400">{t('duel.guest.or')}</p>
-          <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
+          <Button type="button" onClick={lobby.signIn} variant="secondary">
             {t('duel.signIn')}
-          </button>
+          </Button>
         </>
       )}
       {stage === 'reserved' && <p className="text-slate-400">{t('duel.reserved')}</p>}
@@ -79,9 +79,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
       {(stage === 'play' || stage === 'resume') && duel && (
         <>
           <p className="text-slate-300">{t('duel.rules')}</p>
-          <button type="button" disabled={starting} onClick={() => onPlay(duel.id)} className={button}>
+          <Button size="lg" disabled={starting} onClick={() => onPlay(duel.id)}>
             {stage === 'resume' ? t('duel.resume') : t('duel.play')}
-          </button>
+          </Button>
           {startFailed && (
             <p role="alert" className="text-rose-400">
               {t('duel.startFailed')}
@@ -98,9 +98,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
           </p>
           <DuelResult duel={duel} avatarOf={lobby.avatarOf} />
           <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={lobby.reload} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+            <Button type="button" onClick={lobby.reload}>
               {t('duel.refresh')}
-            </button>
+            </Button>
             <HomeButton />
           </div>
         </>
@@ -139,9 +139,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
               {lobby.guest && (
                 <>
                   <p className="text-slate-300">{t('duel.guest.keep')}</p>
-                  <button type="button" onClick={lobby.signIn} className="btn btn-secondary rounded-xl px-6 py-2">
+                  <Button type="button" onClick={lobby.signIn} variant="secondary">
                     {t('duel.guest.signUp')}
-                  </button>
+                  </Button>
                 </>
               )}
             </>
@@ -153,9 +153,9 @@ export const DuelLobby = ({ id, onPlay, starting, startFailed }: Props) => {
               {!lobby.signedIn && (
                 <>
                   <p className="text-slate-300">{t('duel.signInResult')}</p>
-                  <button type="button" onClick={lobby.signIn} className={button}>
+                  <Button size="lg" onClick={lobby.signIn}>
                     {t('duel.signIn')}
-                  </button>
+                  </Button>
                 </>
               )}
             </>

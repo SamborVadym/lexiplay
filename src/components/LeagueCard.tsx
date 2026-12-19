@@ -1,9 +1,9 @@
-import { Link } from 'react-router';
 import { useI18n } from '../hooks/useI18n';
 import { useMyLeague } from '../hooks/useMyLeague';
 import type { LeagueZone } from '../types/league';
 import { buttonKey, daysLeft, TIER_KEYS, zoneOf } from '../utils/league';
 import { Avatar } from './Avatar';
+import { ButtonLink } from './Button';
 
 type Props = { id: string };
 
@@ -54,9 +54,9 @@ export const LeagueCard = ({ id }: Props) => {
         </>
       )}
 
-      <Link to="/word-builder" className="btn btn-primary self-start rounded-2xl px-5 py-3 font-extrabold">
+      <ButtonLink to="/word-builder" className="self-start">
         {t(buttonKey(league), { count: league.toPromotion ?? 0 })}
-      </Link>
+      </ButtonLink>
     </section>
   );
 };

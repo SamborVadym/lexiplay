@@ -5,6 +5,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useDisplayName } from '../hooks/useIdentity';
 import { useAppStore } from '../store/appStore';
 import { Avatar } from './Avatar';
+import { Button } from './Button';
 
 /** Signed in: the photo (or initials), leading to the profile page. Signed out: the sign-in button. */
 export const AccountButton = () => {
@@ -23,8 +24,8 @@ export const AccountButton = () => {
     );
   }
   return (
-    <button type="button" onClick={() => openDialog('signIn')} className="btn h-11 rounded-full bg-amber-400 px-4 text-slate-900">
+    <Button type="button" onClick={() => openDialog('signIn')}>
       {t('account.signIn')}
-    </button>
+    </Button>
   );
 };

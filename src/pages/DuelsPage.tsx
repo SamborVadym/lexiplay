@@ -4,6 +4,7 @@ import { useDuelsPage } from '../hooks/useDuelsPage';
 import { useI18n } from '../hooks/useI18n';
 import { useStartFilter } from '../hooks/useStartFilter';
 import { DUEL_FILTERS } from '../utils/duelRecord';
+import { Button } from '../components/Button';
 
 const chip = (active: boolean) =>
   `rounded-full px-3 py-1 text-sm font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 ${
@@ -42,13 +43,13 @@ export const DuelsPage = () => {
       {record && record.items.length > 0 && <DuelList items={record.items} avatarOf={duels.avatarOf} />}
       {record && duels.pages > 1 && (
         <nav aria-label={t('duelsPage.pages')} className="flex items-center gap-4">
-          <button type="button" disabled={duels.page === 1} onClick={duels.previous} className="btn btn-secondary rounded-xl px-4 py-2 disabled:opacity-50">
+          <Button type="button" disabled={duels.page === 1} onClick={duels.previous} variant="secondary">
             {t('duelsPage.previous')}
-          </button>
+          </Button>
           <span className="text-slate-300">{t('duelsPage.page', { page: duels.page, pages: duels.pages })}</span>
-          <button type="button" disabled={duels.page === duels.pages} onClick={duels.next} className="btn btn-secondary rounded-xl px-4 py-2 disabled:opacity-50">
+          <Button type="button" disabled={duels.page === duels.pages} onClick={duels.next} variant="secondary">
             {t('duelsPage.next')}
-          </button>
+          </Button>
         </nav>
       )}
     </article>

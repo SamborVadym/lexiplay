@@ -3,6 +3,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useInviteByName } from '../hooks/useInviteByName';
 import type { DuelView } from '../types/duel';
 import { personName } from '../utils/duel';
+import { Button } from '../../../components/Button';
 
 type Props = { duel: DuelView; onInvited: () => void };
 
@@ -48,14 +49,14 @@ export const InviteByName = ({ duel, onInvited }: Props) => {
             <li key={player.name} className="flex items-center gap-3">
               <Avatar url={invite.avatarOf(player.avatar)} name={player.name} className="h-8 w-8 text-xs" />
               <span className="flex-1 text-slate-200">{player.name}</span>
-              <button
+              <Button
                 type="button"
                 disabled={invite.inviting !== null}
                 onClick={() => invite.invite(player.name)}
-                className="btn btn-primary rounded-lg px-4 py-1"
+                size="sm"
               >
                 {t('duel.invite.button')}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

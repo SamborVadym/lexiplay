@@ -6,6 +6,7 @@ import type { Account } from '../../types/auth';
 import { PASSWORD_MAX } from '../../utils/credentials';
 import { PasswordHint } from '../PasswordHint';
 import { ProfileSection } from './ProfileSection';
+import { Button } from '../Button';
 
 type Props = { client: SupabaseClient; account: Account };
 
@@ -65,13 +66,13 @@ export const AccountSection = ({ client, account }: Props) => {
           </p>
         )}
         {form.done && <output className="block text-sm text-emerald-400">{t('password.done')}</output>}
-        <button type="submit" disabled={form.busy} className="btn h-11 self-start rounded-full bg-slate-700 px-5 text-slate-100 disabled:opacity-60">
+        <Button type="submit" disabled={form.busy} variant="quiet" className="self-start">
           {t('password.submit')}
-        </button>
+        </Button>
       </form>
-      <button type="button" onClick={() => void signOut()} className="btn mt-6 h-11 w-full rounded-full bg-amber-400 text-slate-900 sm:w-auto sm:px-8">
+      <Button type="button" onClick={() => void signOut()} className="mt-6 w-full sm:w-auto sm:px-8">
         {t('account.signOut')}
-      </button>
+      </Button>
     </ProfileSection>
   );
 };

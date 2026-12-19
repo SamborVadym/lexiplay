@@ -1,9 +1,8 @@
 import { useDialog } from '../hooks/useDialog';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = { onConfirm: () => void; onCancel: () => void };
-
-const button = 'btn rounded-lg px-4 py-2';
 
 export const EndGameDialog = ({ onConfirm, onCancel }: Props) => {
   const { t } = useI18n();
@@ -23,17 +22,12 @@ export const EndGameDialog = ({ onConfirm, onCancel }: Props) => {
         {t('end.text')}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onConfirm} className={`${button} bg-rose-400 text-slate-900`}>
+        <Button variant="danger" onClick={onConfirm}>
           {t('end.confirm')}
-        </button>
-        <button
-          ref={dialog.cancelRef}
-          type="button"
-          onClick={onCancel}
-          className={`${button} btn-secondary bg-slate-700`}
-        >
+        </Button>
+        <Button ref={dialog.cancelRef} variant="quiet" onClick={onCancel}>
           {t('end.cancel')}
-        </button>
+        </Button>
       </div>
     </dialog>
   );

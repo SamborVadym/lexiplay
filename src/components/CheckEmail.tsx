@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { MessageKey } from '../types/i18n';
+import { Button } from './Button';
 
 type Props = {
   email: string;
@@ -33,17 +34,18 @@ export const CheckEmail = ({ email, busy, resent, error, onResend, onBack }: Pro
         </p>
       )}
       {resent && <output className="block text-emerald-400">{t('auth.sent.resent')}</output>}
-      <button
+      <Button
         type="button"
         onClick={onResend}
         disabled={busy}
-        className="btn h-11 w-full rounded-full bg-slate-700 text-slate-100 disabled:opacity-60"
+        variant="quiet"
+        className="w-full"
       >
         {t('auth.sent.resend')}
-      </button>
-      <button type="button" onClick={onBack} className="btn h-11 w-full rounded-full bg-amber-400 text-slate-900">
+      </Button>
+      <Button type="button" onClick={onBack} className="w-full">
         {t('auth.sent.back')}
-      </button>
+      </Button>
     </div>
   );
 };

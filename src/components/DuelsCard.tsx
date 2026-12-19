@@ -4,6 +4,7 @@ import { useI18n } from '../hooks/useI18n';
 import { CARD_DUELS } from '../utils/duelRecord';
 import { DuelList } from './DuelList';
 import { DuelTotals } from './DuelTotals';
+import { ButtonLink } from './Button';
 
 const QUERY = { filter: 'finished', limit: CARD_DUELS, offset: 0 } as const;
 
@@ -26,12 +27,12 @@ export const DuelsCard = () => {
       )}
       {record.items.length > 0 && <DuelList items={record.items} avatarOf={avatarOf} />}
       <div className="flex flex-wrap gap-3">
-        <Link to="/word-builder?play=duel" className="btn btn-primary rounded-2xl px-5 py-3 font-extrabold">
+        <ButtonLink to="/word-builder?play=duel">
           {t('duels.start')}
-        </Link>
-        <Link to="/duels" className="btn btn-secondary rounded-2xl px-5 py-3 font-bold">
+        </ButtonLink>
+        <ButtonLink to="/duels" variant="secondary">
           {t('duels.all')}
-        </Link>
+        </ButtonLink>
       </div>
     </section>
   );

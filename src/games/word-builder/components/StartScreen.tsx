@@ -3,6 +3,7 @@ import type { Stats } from '../types/stats';
 import { StatsPanel } from './StatsPanel';
 import { StreakCalendar } from './StreakCalendar';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 type Props = {
   minutes: number;
@@ -17,7 +18,6 @@ type Props = {
   startFailed?: boolean;
 };
 
-const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
 
 export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStartDaily, starting = false, startFailed = false }: Props) => {
   const { t } = useI18n();
@@ -33,13 +33,13 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
         <li>{t('start.ruleInput')}</li>
       </ul>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onStart} disabled={starting} className={`${buttonClass} btn-primary`}>
+        <Button size="lg" onClick={onStart} disabled={starting}>
           {t('start.start')}
-        </button>
+        </Button>
         {onStartDaily && (
-          <button type="button" onClick={onStartDaily} disabled={starting} className={`${buttonClass} btn-secondary`}>
+          <Button size="lg" variant="secondary" onClick={onStartDaily} disabled={starting}>
             {t('start.daily')}
-          </button>
+          </Button>
         )}
       </div>
       {starting && <output className="text-slate-400">{t('start.loadingRound')}</output>}

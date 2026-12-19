@@ -2,6 +2,7 @@ import { useIdentityForm } from '../../hooks/useIdentity';
 import { useI18n } from '../../hooks/useI18n';
 import { NAME_MAX, NICKNAME_MAX } from '../../utils/identity';
 import { ProfileSection } from './ProfileSection';
+import { Button } from '../Button';
 
 type Field = 'firstName' | 'lastName' | 'nickname';
 
@@ -51,13 +52,13 @@ export const IdentitySection = () => {
           </p>
         )}
         {identity.saved && <output className="block text-sm text-emerald-400">{t('profile.saved')}</output>}
-        <button
+        <Button
           type="submit"
           disabled={identity.busy}
-          className="btn h-11 self-start rounded-full bg-amber-400 px-6 text-slate-900 disabled:opacity-60"
+          className="self-start"
         >
           {t('identity.save')}
-        </button>
+        </Button>
       </form>
     </ProfileSection>
   );

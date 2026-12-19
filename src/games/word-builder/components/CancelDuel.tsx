@@ -1,6 +1,7 @@
 import { useCancelDuel } from '../hooks/useCancelDuel';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = { id: string };
 
@@ -27,9 +28,9 @@ export const CancelDuel = ({ id }: Props) => {
         </Button>
       </div>
       {cancel.failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('duel.cancelFailed')}
-        </p>
+        </Alert>
       )}
     </div>
   );

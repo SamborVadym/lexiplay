@@ -2,11 +2,10 @@ import { NAME_MAX_LENGTH } from '../utils/certificate';
 import type { Certificate } from '../hooks/useCertificate';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
+import { TextInput } from '../../../components/Field';
 
 type CertificatePanelProps = Certificate;
-
-const inputClassName =
-  'w-full rounded-md border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100 focus:border-amber-400 focus:outline-none';
 
 export const CertificatePanel = ({
   isOpen,
@@ -39,14 +38,14 @@ export const CertificatePanel = ({
       </Button>
       {/* Signed in, the PDF is made straight from the profile, so its errors show here rather than in the form. */}
       {!isOpen && status === 'error' && (
-        <p role="alert" className="text-sm text-rose-400">
+        <Alert className="text-sm">
           {t('certificate.error')}
-        </p>
+        </Alert>
       )}
       {!isOpen && status === 'load-error' && (
-        <p role="alert" className="text-sm text-rose-400">
+        <Alert className="text-sm">
           {t('certificate.loadError')}
-        </p>
+        </Alert>
       )}
       {isOpen && (
         // The backdrop only closes on click; keyboard users close with Esc (the cancel event) or Cancel.
@@ -69,21 +68,21 @@ export const CertificatePanel = ({
               </p>
               <label className="flex flex-col gap-1 text-sm text-slate-300">
                 {t('certificate.firstName')}
-                <input
+                <TextInput
+                  tone="raised"
                   ref={firstInputRef}
                   value={names.firstName}
                   onChange={onFirstNameChange}
                   maxLength={NAME_MAX_LENGTH}
-                  className={inputClassName}
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm text-slate-300">
                 {t('certificate.lastName')}
-                <input
+                <TextInput
+                  tone="raised"
                   value={names.lastName}
                   onChange={onLastNameChange}
                   maxLength={NAME_MAX_LENGTH}
-                  className={inputClassName}
                 />
               </label>
               {showNameHint && (
@@ -92,14 +91,14 @@ export const CertificatePanel = ({
                 </p>
               )}
               {status === 'error' && (
-                <p role="alert" className="text-sm text-rose-400">
+                <Alert className="text-sm">
                   {t('certificate.error')}
-                </p>
+                </Alert>
               )}
               {status === 'load-error' && (
-                <p role="alert" className="text-sm text-rose-400">
+                <Alert className="text-sm">
                   {t('certificate.loadError')}
-                </p>
+                </Alert>
               )}
               <div className="flex justify-end gap-3">
                 <Button variant="secondary" onClick={close}>

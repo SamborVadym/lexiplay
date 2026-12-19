@@ -2,6 +2,7 @@ import type { Settings } from '../types/settings';
 import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS } from '../utils/settings';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Select } from '../../../components/Field';
 
 type Props = {
   settings: Settings;
@@ -22,32 +23,32 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => {
 
       <label className="flex flex-col gap-2 text-slate-300">
         {t('settings.round')}
-        <select
+        <Select
+          tone="raised"
           value={settings.durationMinutes}
           onChange={(event) => onChange({ durationMinutes: Number(event.target.value) })}
-          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
         >
           {DURATION_OPTIONS.map((minutes) => (
             <option key={minutes} value={minutes}>
               {t('minutesOption', { count: minutes })}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="flex flex-col gap-2 text-slate-300">
         {t('settings.minLength')}
-        <select
+        <Select
+          tone="raised"
           value={settings.minWordLength}
           onChange={(event) => onChange({ minWordLength: Number(event.target.value) })}
-          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
         >
           {MIN_LENGTH_OPTIONS.map((length) => (
             <option key={length} value={length}>
               {t('letters', { count: length })}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <fieldset className="flex flex-col gap-3">

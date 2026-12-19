@@ -4,13 +4,11 @@ import type { BoardGame } from '../../types/leaderboard';
 import { BOARD_PERIODS, boardPlayLink, climbKey } from '../../utils/leaderboard';
 import { BoardRows } from './BoardRows';
 import { ButtonLink } from '../Button';
+import { Alert } from '../Alert';
+import { Chip } from '../Chip';
+import { Select } from '../Field';
 
 type Props = { game: BoardGame };
-
-const chip = (active: boolean) =>
-  `rounded-full px-3 py-1 text-sm font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 ${
-    active ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-  }`;
 
 /** One game's leaderboard: period tabs, filters, the top players, your place and a button to climb. */
 export const LeaderboardCard = ({ game }: Props) => {
@@ -30,9 +28,9 @@ export const LeaderboardCard = ({ game }: Props) => {
       <fieldset className="flex flex-wrap gap-2">
         <legend className="sr-only">{t('stats.periods')}</legend>
         {BOARD_PERIODS.map((period) => (
-          <button key={period} type="button" aria-pressed={query.period === period} onClick={() => board.setPeriod(period)} className={chip(query.period === period)}>
+          <Chip key={period} active={query.period === period} onClick={() => board.setPeriod(period)}>
             {t(`stats.period.${period}`)}
-          </button>
+          </Chip>
         ))}
       </fieldset>
 
@@ -40,34 +38,34 @@ export const LeaderboardCard = ({ game }: Props) => {
         {(game === 'word-builder' || game === 'typing-test') && (
         <label className="flex items-center gap-2">
           {t(`stats.filter.${game}.a`)}
-          <select value={query.a} onChange={(event) => board.setA(Number(event.target.value))} className="rounded-lg bg-slate-800 px-2 py-1">
+          <Select tone="raised" value={query.a} onChange={(event) => board.setA(Number(event.target.value))}>
             {filters.a.map((value) => (
               <option key={value} value={value}>
                 {t(`stats.filter.${game}.aValue`, { value })}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         )}
         {game === 'word-builder' && (
           <label className="flex items-center gap-2">
             {t('stats.filter.word-builder.b')}
-            <select value={query.b} onChange={(event) => board.setB(Number(event.target.value))} className="rounded-lg bg-slate-800 px-2 py-1">
+            <Select tone="raised" value={query.b} onChange={(event) => board.setB(Number(event.target.value))}>
               {filters.b.map((value) => (
                 <option key={value} value={value}>
                   {t('stats.filter.word-builder.bValue', { value })}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
       </div>
 
       {board.status === 'loading' && <output className="text-slate-400">{t('stats.loading')}</output>}
       {board.status === 'failed' && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('stats.failed')}
-        </p>
+        </Alert>
       )}
       {board.board && board.board.top.length === 0 && <p className="text-slate-400">{t('stats.empty')}</p>}
       {board.board && board.board.top.length > 0 && (

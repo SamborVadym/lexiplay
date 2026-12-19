@@ -4,6 +4,8 @@ import { useSavedWords } from '../hooks/useSavedWords';
 import type { CollectionSort, Rarity } from '../types/collection';
 import { COLLECTION_LENGTHS } from '../utils/collection';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
+import { TextInput, Select } from '../../../components/Field';
 
 const SORTS: readonly CollectionSort[] = ['newest', 'rarest', 'az'];
 
@@ -41,19 +43,19 @@ export const CollectionView = () => {
       <div className="flex flex-wrap gap-3 text-sm text-slate-300">
         <label className="flex flex-1 items-center gap-2">
           {t('collection.search')}
-          <input
+          <TextInput
+            tone="raised"
             type="search"
             value={view.filter.query}
             onChange={(event) => view.setQuery(event.target.value)}
-            className="min-w-0 flex-1 rounded-lg bg-slate-800 px-2 py-1 text-slate-100"
           />
         </label>
         <label className="flex items-center gap-2">
           {t('collection.length')}
-          <select
+          <Select
+            tone="raised"
             value={view.filter.length ?? ''}
             onChange={(event) => view.setLength(event.target.value === '' ? null : Number(event.target.value))}
-            className="rounded-lg bg-slate-800 px-2 py-1"
           >
             <option value="">{t('collection.anyLength')}</option>
             {COLLECTION_LENGTHS.map((length, index) => (
@@ -61,25 +63,25 @@ export const CollectionView = () => {
                 {t(index === COLLECTION_LENGTHS.length - 1 ? 'collection.lettersOrMore' : 'collection.letters', { count: length })}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2">
           {t('collection.sort')}
-          <select value={view.filter.sort} onChange={(event) => view.setSort(event.target.value as CollectionSort)} className="rounded-lg bg-slate-800 px-2 py-1">
+          <Select tone="raised" value={view.filter.sort} onChange={(event) => view.setSort(event.target.value as CollectionSort)}>
             {SORTS.map((sort) => (
               <option key={sort} value={sort}>
                 {t(`collection.sort.${sort}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
       {view.loading && <output className="text-slate-400">{t('collection.loading')}</output>}
       {view.failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('collection.failed')}
-        </p>
+        </Alert>
       )}
       {!view.loading && !view.failed && view.total === 0 && <p className="text-slate-400">{t('collection.empty')}</p>}
       {view.total > 0 && view.words.length === 0 && <p className="text-slate-400">{t('collection.noMatch')}</p>}

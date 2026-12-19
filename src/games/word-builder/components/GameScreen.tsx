@@ -10,6 +10,7 @@ import { LetterTiles } from './LetterTiles';
 import { WordList } from './WordList';
 import { useI18n } from '../hooks/useI18n';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = {
   bigWord: string;
@@ -134,9 +135,9 @@ export const GameScreen = ({
             {t('game.add')}
           </Button>
         </div>
-        <p role="alert" className="min-h-6 text-rose-400">
+        <Alert className="min-h-6">
           {error === null ? '' : errorMessage(error, minLength, t)}
-        </p>
+        </Alert>
         <output className="block min-h-6 text-slate-400">
           {checking && t('game.checking')}
           {!checking && note !== null && (

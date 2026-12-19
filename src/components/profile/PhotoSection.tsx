@@ -6,6 +6,7 @@ import { Avatar } from '../Avatar';
 import { ProfileSection } from './ProfileSection';
 import { buttonClass } from '../../utils/buttonClass';
 import { Button } from '../Button';
+import { Alert } from '../Alert';
 
 const LABEL_BUTTON = buttonClass({ variant: 'quiet', size: 'sm' });
 
@@ -39,9 +40,9 @@ export const PhotoSection = () => {
       </div>
       {avatar.busy && <output className="mt-3 block text-sm text-slate-400">{t('avatar.busy')}</output>}
       {avatar.error && (
-        <p role="alert" className="mt-3 text-sm text-red-400">
+        <Alert className="mt-3 text-sm">
           {t(avatar.error)}
-        </p>
+        </Alert>
       )}
       <p className="mt-3 text-sm text-slate-400">{t('avatar.hint')}</p>
     </ProfileSection>

@@ -3,6 +3,7 @@ import { useAccountData } from '../../hooks/useAccountData';
 import { useI18n } from '../../hooks/useI18n';
 import type { Account } from '../../types/auth';
 import { ProfileSection } from './ProfileSection';
+import { Alert } from '../Alert';
 
 type Props = { client: SupabaseClient; account: Account };
 
@@ -77,9 +78,9 @@ export const DataSection = ({ client, account }: Props) => {
         {data.busy && <output className="text-slate-400">{t('data.busy')}</output>}
         {data.notice &&
           (failed ? (
-            <p role="alert" className="text-rose-400">
+            <Alert>
               {t(`data.notice.${data.notice}`)}
-            </p>
+            </Alert>
           ) : (
             <output className="text-emerald-400">{t(`data.notice.${data.notice}`)}</output>
           ))}

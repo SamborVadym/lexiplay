@@ -4,6 +4,8 @@ import { useInviteByName } from '../hooks/useInviteByName';
 import type { DuelView } from '../types/duel';
 import { personName } from '../utils/duel';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
+import { TextInput } from '../../../components/Field';
 
 type Props = { duel: DuelView; onInvited: () => void };
 
@@ -24,7 +26,7 @@ export const InviteByName = ({ duel, onInvited }: Props) => {
       )}
       <label className="flex flex-col gap-1 text-sm text-slate-300">
         {t('duel.invite.label')}
-        <input
+        <TextInput
           type="search"
           value={invite.query}
           maxLength={20}
@@ -34,13 +36,12 @@ export const InviteByName = ({ duel, onInvited }: Props) => {
           aria-invalid={invite.hasProblem}
           aria-describedby={message ? problemId : undefined}
           onChange={(event) => invite.setQuery(event.target.value)}
-          className="rounded-lg bg-slate-900 px-2 py-1 text-slate-100"
         />
       </label>
       {message && (
-        <p id={problemId} role="alert" className="text-rose-400">
+        <Alert id={problemId}>
           {message}
-        </p>
+        </Alert>
       )}
       {invite.noMatches && <p className="text-slate-400">{t('duel.invite.noMatches')}</p>}
       {invite.players.length > 0 && (

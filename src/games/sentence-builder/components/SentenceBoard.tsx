@@ -3,6 +3,7 @@ import type { SentenceBuilderApi } from '../hooks/useSentenceBuilder';
 import type { Puzzle } from '../types/sentences';
 import { sentenceText } from '../utils/builder';
 import { Button } from '../../../components/Button';
+import { Alert } from '../../../components/Alert';
 
 type Props = { game: SentenceBuilderApi; puzzle: Puzzle };
 
@@ -118,9 +119,9 @@ export const SentenceBoard = ({ game, puzzle }: Props) => {
       )}
       {game.checking && <output className="text-slate-400">{t('board.checking')}</output>}
       {game.failed && (
-        <p role="alert" className="text-rose-400">
+        <Alert>
           {t('board.failed')}
-        </p>
+        </Alert>
       )}
       <Feedback game={game} puzzle={puzzle} />
       <p className="hidden text-sm text-slate-500 sm:block">{t('board.keys')}</p>

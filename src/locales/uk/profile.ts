@@ -75,6 +75,8 @@ export const profile = {
   'leagueHistory.up': 'Підвищення',
   'leagueHistory.down': 'Пониження',
   'leagueHistory.stay': 'Без змін',
+  'leagueHistory.best': 'Найвища ліга:',
+  'leagueHistory.top3': 'Місць у трійці за ці тижні: {count}',
   'duels.title': 'Дуелі',
   'duels.won': 'Перемоги',
   'duels.lost': 'Поразки',

@@ -73,6 +73,8 @@ export const profile = {
   'leagueHistory.up': 'Moved up',
   'leagueHistory.down': 'Moved down',
   'leagueHistory.stay': 'Stayed',
+  'leagueHistory.best': 'Highest league:',
+  'leagueHistory.top3': 'Top 3 finishes in these weeks: {count}',
   'duels.title': 'Duels',
   'duels.won': 'Won',
   'duels.lost': 'Lost',

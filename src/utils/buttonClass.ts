@@ -14,6 +14,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   light: 'bg-slate-100 text-slate-900',
   danger: 'bg-rose-400 text-slate-900',
   'danger-soft': 'bg-slate-700 text-rose-400',
+  success: 'bg-emerald-400 text-slate-900',
   link: 'bg-transparent px-2 text-sm text-amber-300 underline-offset-4 hover:underline',
 };
 

@@ -19,6 +19,8 @@ export type AchievementProgress = {
   memoryClean: number;
   /** The fastest Memory Match board at a person's pace, or null before the first one. */
   memoryFastestMs: number | null;
+  pictureRounds: number;
+  picturePerfect: number;
 };
 
 type AchievementMetric = keyof AchievementProgress;
@@ -41,10 +43,12 @@ type AchievementId =
   | 'firstTry'
   | 'memoryBoards'
   | 'memoryClean'
-  | 'memoryFast';
+  | 'memoryFast'
+  | 'pictureRounds'
+  | 'pictureStars';
 
 /** The platform's own badges, or the game a badge belongs to (its id in `src/data/games.ts`). */
-export type AchievementGroup = 'platform' | 'word-builder' | 'typing-speed-test' | 'english-traps' | 'grammar-quiz' | 'sentence-builder' | 'memory-match';
+export type AchievementGroup = 'platform' | 'word-builder' | 'typing-speed-test' | 'english-traps' | 'grammar-quiz' | 'sentence-builder' | 'memory-match' | 'picture-match';
 
 /**
  * A badge: the count it watches and the goal of each level, easiest first. `lower`: a smaller count is better (a time),

@@ -203,6 +203,11 @@ const statsSection = (w: Writer, report: DataReport, t: Translate) => {
     [t('report.memoryBoards'), String(report.memory.boards)],
     [t('report.memoryFastest'), report.memory.fastestMs === null ? t('report.notSet') : t('report.seconds', { value: (report.memory.fastestMs / 1000).toFixed(1) })],
   ]);
+  w.subheading(t('game.picture-match.title'));
+  w.pairs([
+    [t('report.pictureRounds'), String(report.pictures.rounds)],
+    [t('report.picturePerfect'), String(report.pictures.perfect)],
+  ]);
 };
 
 const tablesSection = (w: Writer, report: DataReport, t: Translate, language: Language) => {

@@ -1,0 +1,50 @@
+import type { pictureMatch as english } from '../en/picture-match';
+import type { Message } from '../../types/i18n';
+
+/** Тексти Picture Match українською. Ключі ті самі, що в англійському файлі. Слова на кнопках лишаються англійськими. */
+export const pictureMatch = {
+  'intro.text': 'Подивись на картинку й натисни її англійське слово. Помилився? Просто спробуй ще раз. Таймера немає, тож не поспішай.',
+  'intro.group': 'Картинки',
+  'intro.group.all': 'Усі',
+  'intro.group.animals': 'Тварини',
+  'intro.group.food': 'Їжа',
+  'intro.group.things': 'Речі',
+  'intro.group.nature': 'Природа',
+  'intro.group.transport': 'Транспорт',
+  'intro.group.clothes': 'Одяг',
+  'intro.sound': 'Звук',
+  'intro.soundOn': '🔊 Звук увімкнено',
+  'intro.soundOff': '🔇 Звук вимкнено',
+  'intro.start': 'Грати',
+  'intro.loading': 'Беремо картинки…',
+
+  'round.progress': 'Картинка {current} з {total}',
+  'round.stars': { one: '{count} зірка', few: '{count} зірки', many: '{count} зірок', other: '{count} зірки' },
+  'round.picture': 'Картинка {number}',
+  'round.question': 'Як це англійською?',
+  'round.words': 'Слова',
+  'round.listen': 'Послухати: {word}',
+  'round.tryAgain': 'Не це. Спробуй ще раз!',
+  'round.checking': 'Перевіряємо…',
+  'round.failed': 'Звʼязок перервався, тож цей раунд не може тривати.',
+  'round.newRound': 'Новий раунд',
+  'round.great': 'Так! Молодець!',
+  'round.good': 'Саме так!',
+  'round.inUkrainian': 'Українською:',
+  'round.next': 'Наступна картинка',
+  'round.finish': 'Мої зірки',
+
+  'end.text': 'Раунд зупиниться, і ти перейдеш на головну сторінку. Названі картинки не зарахуються.',
+
+  'results.title': 'Раунд завершено',
+  'results.stars': '{stars} з {total} з першої спроби',
+  'results.perfect': 'Усі десять з першої спроби. Неймовірно!',
+  'results.good': 'Чудова робота! Зіграй ще, щоб зібрати більше зірок.',
+  'results.practice': 'Гарна спроба! З кожним раундом слова даються легше.',
+  'results.words': 'Твої слова',
+  'results.firstTry': 'з першої спроби',
+  'results.retried': 'з другої спроби або пізніше',
+  'results.playAgain': 'Грати ще',
+  'results.counts': 'Твої зірки йдуть у тижневу лігу.',
+  'results.signIn': 'Увійди, щоб зберігати зірки й отримувати значки.',
+} as const satisfies Record<keyof typeof english, Message>;

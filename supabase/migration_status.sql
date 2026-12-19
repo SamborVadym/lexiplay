@@ -53,7 +53,8 @@ with files (version, name) as (
     ('20261219130000', '20261219130000_memory_achievements'),
     ('20261219140000', '20261219140000_memory_duels_listed'),
     ('20261219153000', '20261219153000_league_tiers'),
-    ('20261219170000', '20261219170000_achievements')
+    ('20261219170000', '20261219170000_achievements'),
+    ('20261219190000', '20261219190000_picture_match')
 )
 select
   coalesce(f.version, a.version) as version,

@@ -14,7 +14,7 @@ describe('buttonClass', () => {
   });
 
   it('keeps the same corner radius for every variant', () => {
-    for (const variant of ['primary', 'secondary', 'quiet', 'light', 'link', 'danger'] as const) {
+    for (const variant of ['primary', 'secondary', 'quiet', 'light', 'link', 'danger', 'danger-soft', 'success'] as const) {
       expect(buttonClass({ variant })).toContain('rounded-xl');
     }
   });

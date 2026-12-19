@@ -19,6 +19,7 @@ const EMPTY: DataExport = {
   sentenceAnswers: [],
   memoryRuns: [],
   memoryDuels: [],
+  pictureRuns: [],
 };
 
 const test = (index: number, accuracy = 95) => ({
@@ -75,6 +76,7 @@ describe('the data report', () => {
     expect(report.traps).toEqual({ answered: 0, correct: 0, best: 0 });
     expect(report.sentences).toEqual({ solved: 0, firstTry: 0, best: 0 });
     expect(report.memory).toEqual({ boards: 0, fastestMs: null });
+    expect(report.pictures).toEqual({ rounds: 0, perfect: 0 });
     expect(report.recentTests).toEqual([]);
     expect(report.leagueWeeks).toEqual([]);
     expect(report.savedWords).toEqual([]);
@@ -110,6 +112,12 @@ describe('the data report', () => {
         { ms: null, paced: false, duel: false },
         'junk',
       ],
+      pictureRuns: [
+        { finished_at: '2026-12-19T10:00:00Z', correct: 10 },
+        { finished_at: '2026-12-19T10:05:00Z', correct: 7 },
+        { finished_at: null, correct: 3 },
+        'junk',
+      ],
     });
     expect(report.records.tests).toBe(RECENT_LIMIT + 5);
     expect(report.records.wordsFound).toBe(3);
@@ -127,6 +135,8 @@ describe('the data report', () => {
     expect(report.sentences).toEqual({ solved: 8, firstTry: 6, best: 5 });
     // Duel turns and boards too fast to count are cleared boards, but not the fastest counted one.
     expect(report.memory).toEqual({ boards: 4, fastestMs: 32000 });
+    // A round left unfinished is not a round played.
+    expect(report.pictures).toEqual({ rounds: 2, perfect: 1 });
   });
 
   it('names the file after the day', () => {

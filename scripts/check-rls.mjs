@@ -12,7 +12,7 @@
 import { createMigratedDb } from './lib/migrated-db.mjs';
 
 /** RLS on, no policy on purpose: only SECURITY DEFINER functions or the service role touch them. */
-const SERVICE_ONLY_TABLES = new Set(['round_answers', 'grammar_seen', 'daily_words', 'platform_stats', 'nickname_holds', 'player_lookups', 'sentences']);
+const SERVICE_ONLY_TABLES = new Set(['round_answers', 'grammar_seen', 'daily_words', 'platform_stats', 'nickname_holds', 'player_lookups', 'sentences', 'picture_words']);
 /** Functions signed-out visitors may call (public boards and totals, by design). */
 const ANON_FUNCTIONS = new Set([
   'leaderboard',
@@ -41,6 +41,10 @@ const ANON_FUNCTIONS = new Set([
   'flip_memory_card',
   'end_memory_run',
   'get_memory_duel',
+  // Picture Match: signed-out rounds (the right word comes only after it is tapped).
+  'start_picture_run',
+  'answer_picture',
+  'end_picture_run',
   // Pure date helpers: nothing to leak.
   'kyiv_today',
   'kyiv_week',

@@ -181,9 +181,9 @@ describe('the daily goal', () => {
 });
 
 describe('settings that follow the account', () => {
-  it('fills the theme and daily goal in one go, without one write undoing the other', async () => {
+  it('fills the theme, daily goal and avatar frame in one go, without one write undoing another', async () => {
     const fake = fakeSupabase({ session: { user }, profile: { english_level: 'beginner', ui_language: 'uk', nickname: 'olena', preferences: {} } });
     renderApp(fake);
-    await waitFor(() => expect(fake.updates.at(-1)).toEqual({ preferences: { theme: 'dark', dailyGoal: 3 } }));
+    await waitFor(() => expect(fake.updates.at(-1)).toEqual({ preferences: { theme: 'dark', dailyGoal: 3, avatarFrame: 'none' } }));
   });
 });

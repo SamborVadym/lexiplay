@@ -7,6 +7,7 @@ import { useCollectionStore } from './useCollection';
 import { useSavedWordsStore } from './useSavedWords';
 import { usePreference } from '../../../hooks/usePreference';
 import { isGameSettings } from '../utils/settings';
+import { useDuelId } from './useDuel';
 import { useSettings } from './useSettings';
 
 /** With the database, rounds come one at a time: the whole bundled dictionary is loaded only if the database fails. */
@@ -28,8 +29,12 @@ export const useApp = () => {
   };
   const savedWords = useSavedWordsStore();
   const collection = useCollectionStore();
-  const [page, setPage] = useState<'game' | 'settings' | 'words'>('game');
+  const [chosenPage, setPage] = useState<'game' | 'settings' | 'words'>('game');
   const [playing, setPlaying] = useState(false);
+  // A duel has fixed rules (3 minutes, words from 3 letters), so its pages (inviting, waiting, the turn, the result)
+  // have no settings (Vadym): the gear is hidden and settings left open elsewhere give way to the duel.
+  const inDuel = useDuelId() !== null;
+  const page = inDuel && chosenPage === 'settings' ? 'game' : chosenPage;
 
   return {
     dictionary,
@@ -39,6 +44,8 @@ export const useApp = () => {
     updateSettings,
     page,
     playing,
+    /** The gear shows everywhere but on a duel's pages. */
+    showSettings: !inDuel,
     onPlayingChange: setPlaying,
     closePage: () => setPage('game'),
     /** The bookmark opens "My words", and closes it when it is open. */

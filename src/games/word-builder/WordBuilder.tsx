@@ -24,7 +24,7 @@ export const WordBuilder = () => {
       <header className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
         <MyWordsButton count={app.savedWords.words.length} disabled={app.playing} open={app.page === 'words'} onClick={app.toggleWords} />
         <h1 className="col-start-2 text-center text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
-        <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
+        {app.showSettings && <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />}
       </header>
       {app.page === 'settings' && (
         <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closePage} />

@@ -172,6 +172,7 @@ export const wordBuilder: Record<keyof typeof en, Message> = {
     many: 'Сірим: {count} слів, які знайшли ви обоє.',
     other: 'Сірим: {count} слова, які знайшли ви обоє.',
   },
+  'duel.inviteMore': 'Запросити гравця або поділитися посиланням',
   'duel.refresh': 'Оновити',
   'duel.cancel': 'Скасувати дуель',
   'duel.cancelSure': 'Скасувати цю дуель? Ніхто не зможе до неї приєднатися. Твій раунд лишиться в статистиці.',

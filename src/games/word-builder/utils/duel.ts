@@ -136,3 +136,14 @@ export const waitingKey = (stage: DuelStage, invited: DuelPerson | null): 'duel.
   if (stage !== 'waitingJoin') return 'duel.waitingTurn';
   return invited ? 'duel.waitingInvited' : 'duel.waitingJoin';
 };
+
+/**
+ * How the creator's ways to bring in an opponent (invite by nickname, share the link) show on an open duel: in full
+ * before playing; folded away once played, so the result and Refresh come first; not at all once a player is invited
+ * and the creator has played, or for anyone else.
+ */
+export const inviteTools = (duel: DuelView, stage: DuelStage): 'open' | 'folded' | 'none' => {
+  if (duel.me !== 'creator' || duel.status !== 'open') return 'none';
+  if (stage !== 'waitingJoin') return 'open';
+  return duel.invited ? 'none' : 'folded';
+};

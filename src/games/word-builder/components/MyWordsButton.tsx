@@ -21,7 +21,7 @@ export const MyWordsButton = ({ count, disabled, open = false, onClick }: Props)
       aria-pressed={open}
       title={title}
       onClick={onClick}
-      className={`btn btn-icon absolute top-[max(1rem,env(safe-area-inset-top))] left-[max(1rem,env(safe-area-inset-left))] flex items-center gap-1.5 p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}
+      className={`btn btn-icon col-start-1 flex justify-self-start items-center gap-1.5 p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}
     >
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />

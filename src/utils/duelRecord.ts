@@ -4,6 +4,11 @@ import type { DuelFilter, DuelItemState, DuelRecord, DuelRecordItem } from '../t
 export const CARD_DUELS = 5;
 export const DUELS_PER_PAGE = 20;
 
+/** The query for duels another player is waiting on (invitations and your turn); the database caps a page at 50. */
+export const INCOMING_QUERY = { filter: 'waiting', limit: 50, offset: 0 } as const;
+/** How many of them the home page lists before "All duels". */
+export const INCOMING_SHOWN = 3;
+
 export const DUEL_FILTERS: readonly DuelFilter[] = ['all', 'waiting', 'finished'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -76,3 +81,10 @@ export const duelAgainstKey = (item: DuelRecordItem): 'duels.against' | 'duels.i
   if (item.opponent) return 'duels.against';
   return item.invited ? 'duels.invitedAgainst' : 'duels.noOpponent';
 };
+
+/** Duels another player waits on: invitations to accept, and duels where it's the viewer's turn. */
+export const incomingDuels = (items: readonly DuelRecordItem[]): DuelRecordItem[] =>
+  items.filter((item) => {
+    const state = duelItemState(item);
+    return state === 'invited' || state === 'yourTurn';
+  });

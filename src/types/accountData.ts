@@ -20,6 +20,10 @@ export type DataExport = {
   trapsRuns: unknown[];
   /** English Grammar Quiz visits: questions answered, right, and the longest streak. */
   grammarRuns: unknown[];
+  /** Sentence Builder visits: sentences finished, solved, right on the first try, and the longest streak. */
+  sentenceRuns: unknown[];
+  /** Every Sentence Builder sentence finished: which one, solved, right on the first try, and the time. */
+  sentenceAnswers: unknown[];
 };
 
 /** What the last action in the "Your data" section came to. */

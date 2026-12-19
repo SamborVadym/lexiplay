@@ -5,6 +5,7 @@ const wordBuilder = () => import('../games/word-builder');
 const typingSpeedTest = () => import('../games/typing-speed-test');
 const grammarQuiz = () => import('../games/grammar-quiz');
 const englishTraps = () => import('../games/english-traps');
+const sentenceBuilder = () => import('../games/sentence-builder');
 
 /** The games on the home page, in order. To add one: an entry here (its route) plus its two texts in both locale files. */
 export const GAMES = [
@@ -12,6 +13,7 @@ export const GAMES = [
   { id: 'typing-speed-test', path: '/typing-speed-test', load: typingSpeedTest, component: lazy(typingSpeedTest), emoji: '⌨️', accent: 'emerald' },
   { id: 'grammar-quiz', path: '/grammar-quiz', load: grammarQuiz, component: lazy(grammarQuiz), emoji: '📝', accent: 'violet' },
   { id: 'english-traps', path: '/english-traps', load: englishTraps, component: lazy(englishTraps), emoji: '🪤', accent: 'rose' },
+  { id: 'sentence-builder', path: '/sentence-builder', load: sentenceBuilder, component: lazy(sentenceBuilder), emoji: '🔤', accent: 'sky' },
 ] as const satisfies readonly Game[];
 
 /** A registry entry with its literal id, so `game.${id}.title` is a checked locale key. */

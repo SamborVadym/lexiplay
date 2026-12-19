@@ -1,0 +1,45 @@
+import type { Message } from '../../types/i18n';
+
+/** All text of the game's interface. The keys here are the reference: every other language has exactly the same ones. The sentences and the title stay English; the translations are Ukrainian. */
+export const sentenceBuilder = {
+  'intro.level': 'Your level: {level}',
+  'intro.text': '{count} sentences with their words mixed up. Tap the words in the right order (or drag them) and check. Each sentence has two tries.',
+  'intro.start': 'Start building',
+  'intro.loading': 'Loading sentences…',
+
+  'board.progress': 'Sentence {current} of {total}',
+  'board.practice': 'Practice: your tricky sentences',
+  'board.translation': 'In Ukrainian',
+  'board.showTranslation': 'Show the translation',
+  'board.hideTranslation': 'Hide the translation',
+  'board.answer': 'Your sentence',
+  'board.answerEmpty': 'Tap the words below in the right order.',
+  'board.pool': 'Words to place',
+  'board.check': 'Check',
+  'board.clear': 'Clear',
+  'board.checking': 'Checking…',
+  'board.failed': 'Your sentence couldn’t be checked. Try again.',
+  'board.tryAgain': 'Not quite. Move the words and try once more.',
+  'board.correct': 'Correct!',
+  'board.correctSecond': 'Correct on the second try.',
+  'board.wrong': 'Not this time. The right sentence is:',
+  'board.next': 'Next sentence',
+  'board.finish': 'See the results',
+  'board.keys': 'Keyboard: 1–9 picks a word, Backspace takes the last one back, Enter checks.',
+
+  'streak.now': 'Streak: {count}',
+  'streak.best': 'best: {count}',
+  'streak.carry': 'Sentences right on the first try count in a row across sets while you keep playing. A mistake starts the streak over; so does leaving the game.',
+
+  'results.title': 'Results',
+  'results.solved': '{solved} of {total} solved',
+  'results.firstTry': 'Right on the first try: {count}',
+  'results.time': 'Time',
+  'results.average': 'Average per sentence: {seconds} s',
+  'results.perfect': 'Every sentence was right on the first try. Great work!',
+  'results.missed': 'Look at these again',
+  'results.topics': 'Topics',
+  'results.again': 'New sentences',
+  'results.practise': 'Practise my tricky sentences',
+  'results.practiceDone': 'Practice done. A sentence you build right on the first try leaves your tricky list. Practice counts on no board.',
+} as const satisfies Record<string, Message>;

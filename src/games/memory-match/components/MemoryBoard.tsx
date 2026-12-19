@@ -1,0 +1,64 @@
+import { Alert } from '../../../components/Alert';
+import { Button } from '../../../components/Button';
+import { useI18n } from '../hooks/useI18n';
+import type { MemoryBoardApi } from '../hooks/useMemoryBoard';
+import { formatSeconds, PAIRS, pairsFound } from '../utils/board';
+import { MemoryCard } from './MemoryCard';
+import { cardClass } from '../../../utils/cardClass';
+
+type Props = { board: MemoryBoardApi; onRetry: () => void; retryLabel: string };
+
+/** The clock, the pairs found and the wrong pairs above a 4 × 4 grid of cards that fits a phone screen. */
+export const MemoryBoard = ({ board, onRetry, retryLabel }: Props) => {
+  const { t, language } = useI18n();
+  const { state } = board;
+  if (state.phase === 'loading') return <output className="text-slate-400">{t('board.loading')}</output>;
+  return (
+    <section aria-label={t('board.label')} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      <dl className="grid grid-cols-3 gap-2 text-center">
+        <div className={cardClass('stat')}>
+          <dt className="text-xs text-slate-400">{t('board.time')}</dt>
+          <dd data-testid="memory-time" className="text-xl font-bold text-slate-100 tabular-nums sm:text-2xl">
+            {t('board.seconds', { seconds: formatSeconds(board.elapsedMs, language) })}
+          </dd>
+        </div>
+        <div className={cardClass('stat')}>
+          <dt className="text-xs text-slate-400">{t('board.pairs')}</dt>
+          <dd data-testid="memory-pairs" className="text-xl font-bold text-emerald-400 tabular-nums sm:text-2xl">
+            {pairsFound(state)}/{PAIRS}
+          </dd>
+        </div>
+        <div className={cardClass('stat')}>
+          <dt className="text-xs text-slate-400">{t('board.wrong')}</dt>
+          <dd data-testid="memory-wrong" className="text-xl font-bold text-rose-400 tabular-nums sm:text-2xl">
+            {state.wrong}
+          </dd>
+        </div>
+      </dl>
+      {state.phase === 'failed' && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Alert>{t('board.failed')}</Alert>
+          <Button type="button" size="sm" onClick={onRetry}>
+            {retryLabel}
+          </Button>
+        </div>
+      )}
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        {state.faces.map((face, index) => (
+          <MemoryCard
+            // The 16 places never move during a board.
+            // oxlint-disable-next-line react/no-array-index-key
+            key={index}
+            index={index}
+            face={face}
+            matched={state.matched[index] === true}
+            wrong={state.open.length === 2 && state.open.includes(index)}
+            pending={state.pending === index}
+            onFlip={board.flip}
+          />
+        ))}
+      </div>
+      {state.startedAt === null && state.phase === 'playing' && <p className="text-center text-sm text-slate-400">{t('board.hint')}</p>}
+    </section>
+  );
+};

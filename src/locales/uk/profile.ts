@@ -170,6 +170,8 @@ export const profile = {
   'report.hidden': 'Ні (приховано)',
   'report.dailyAttempts': 'Спроб виклику дня',
   'report.collectedWords': 'Слів у колекції',
+  'report.memoryBoards': 'Завершених ігор',
+  'report.memoryFastest': 'Найшвидша зарахована гра',
   'report.averageAccuracy': 'Середня точність',
   'report.percent': '{value}%',
   'report.recentTests': 'Останні тести друку ({count})',

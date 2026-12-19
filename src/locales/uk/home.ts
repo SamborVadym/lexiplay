@@ -31,6 +31,9 @@ export const home = {
   'game.sentence-builder.title': 'Sentence Builder',
   'game.sentence-builder.description':
     'Склади англійське речення з переплутаних слів у правильному порядку. Корисно для граматики, і зручно грати дотиками на телефоні.',
+  'game.memory-match.title': 'Memory Match',
+  'game.memory-match.description':
+    'Перевертай картки й знаходь пари: англійське слово та його український переклад. Змагайся з часом або виклич друга на ту саму гру.',
   'homeStats.title': 'Sokeeable у цифрах',
   'homeStats.more': 'Уся статистика й рейтинги →',
   'daily.streak': 'Днів поспіль: {count}',

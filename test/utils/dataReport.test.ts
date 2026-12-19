@@ -17,6 +17,8 @@ const EMPTY: DataExport = {
   grammarRuns: [],
   sentenceRuns: [],
   sentenceAnswers: [],
+  memoryRuns: [],
+  memoryDuels: [],
 };
 
 const test = (index: number, accuracy = 95) => ({
@@ -72,6 +74,7 @@ describe('the data report', () => {
     expect(report.records).toMatchObject({ rounds: 0, tests: 0, wordsFound: 0, bestWords: [], bestWpm: [] });
     expect(report.traps).toEqual({ answered: 0, correct: 0, best: 0 });
     expect(report.sentences).toEqual({ solved: 0, firstTry: 0, best: 0 });
+    expect(report.memory).toEqual({ boards: 0, fastestMs: null });
     expect(report.recentTests).toEqual([]);
     expect(report.leagueWeeks).toEqual([]);
     expect(report.savedWords).toEqual([]);
@@ -99,6 +102,14 @@ describe('the data report', () => {
       trapsRuns: [{ answered: 10, correct: 8, best: 5 }, { answered: '4', correct: 4, best: 7 }, { answered: -1, correct: 'x' }],
       grammarRuns: [{ answered: 3, correct: 2, best: 2 }],
       sentenceRuns: [{ solved: 6, correct: 4, best: 3 }, { solved: 2, correct: 2, best: 5 }],
+      memoryRuns: [
+        { ms: 41000, paced: true, duel: false },
+        { ms: 32000, paced: true, duel: false },
+        { ms: 20000, paced: true, duel: true },
+        { ms: 3000, paced: false, duel: false },
+        { ms: null, paced: false, duel: false },
+        'junk',
+      ],
     });
     expect(report.records.tests).toBe(RECENT_LIMIT + 5);
     expect(report.records.wordsFound).toBe(3);
@@ -114,6 +125,8 @@ describe('the data report', () => {
     expect(report.traps).toEqual({ answered: 14, correct: 12, best: 7 });
     expect(report.grammar).toEqual({ answered: 3, correct: 2, best: 2 });
     expect(report.sentences).toEqual({ solved: 8, firstTry: 6, best: 5 });
+    // Duel turns and boards too fast to count are cleared boards, but not the fastest counted one.
+    expect(report.memory).toEqual({ boards: 4, fastestMs: 32000 });
   });
 
   it('names the file after the day', () => {

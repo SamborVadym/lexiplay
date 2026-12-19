@@ -16,7 +16,7 @@ describe('the home page', () => {
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Вчи англійську, граючи' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: /Грати/ });
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     expect(links[0]).toHaveAttribute('href', '/word-builder');
     expect(links[0]).toHaveTextContent('Word Builder');
     expect(links[1]).toHaveAttribute('href', '/typing-speed-test');
@@ -26,6 +26,7 @@ describe('the home page', () => {
     expect(links[3]).toHaveAttribute('href', '/english-traps');
     expect(links[3]).toHaveTextContent('English Traps');
     expect(links[4]).toHaveAttribute('href', '/sentence-builder');
+    expect(links[5]).toHaveAttribute('href', '/memory-match');
     expect(links[4]).toHaveTextContent('Sentence Builder');
     expect(document.documentElement.lang).toBe('uk');
   });

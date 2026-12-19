@@ -15,6 +15,7 @@ describe('which text a card shows', () => {
   it('leaderboard button', () => {
     expect(climbKey(false, false)).toBe('stats.climbStart');
     expect(climbKey(true, false)).toBe('stats.climbTop');
+    expect(climbKey(true, true, 'memory-match')).toBe('stats.climbFaster');
     expect(climbKey(true, true)).toBe('stats.climb');
   });
 

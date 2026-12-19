@@ -48,6 +48,7 @@ const EMPTY: DataReport = {
   traps: { answered: 0, correct: 0, best: 0 },
   grammar: { answered: 0, correct: 0, best: 0 },
   sentences: { solved: 0, firstTry: 0, best: 0 },
+  memory: { boards: 0, fastestMs: null },
   recentTests: [],
   recentRounds: [],
   leagueWeeks: [],
@@ -56,6 +57,7 @@ const EMPTY: DataReport = {
 
 const FULL: DataReport = {
   ...EMPTY,
+  memory: { boards: 4, fastestMs: 31_250 },
   profile: {
     email: 'olena@example.com',
     firstName: 'Olena',
@@ -120,7 +122,7 @@ describe('the PDF report', () => {
     await makeReportPdf(FULL, translator('uk'), 'uk');
     expect(mockPages.added).toBeGreaterThan(0);
     expect(mockTexts).toEqual(
-      expect.arrayContaining(['Звіт про твої дані', 'Olena', 'Хочу навчатися', 'Середній (B1)', 'Українська', 'Так', 'GARDEN', 'Срібло', 'Підвищення', 'apple, garden', '96%']),
+      expect.arrayContaining(['Звіт про твої дані', 'Olena', 'Хочу навчатися', 'Середній (B1)', 'Українська', 'Так', 'GARDEN', 'Срібло', 'Підвищення', 'apple, garden', '96%', 'Memory Match', '31.3 с']),
     );
     expect(mockTexts.filter((text) => text === 'Дата').length).toBeGreaterThan(2);
     expect(mockTexts.at(-1)).toMatch(/^Sokeeable · сторінка \d з \d$/);

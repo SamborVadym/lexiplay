@@ -1,0 +1,195 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { MemoryMatch } from '../../../src/games/memory-match/MemoryMatch';
+import { LanguageContext } from '../../../src/hooks/useI18n';
+import { SupabaseContext } from '../../../src/hooks/useSupabase';
+import { useAppStore } from '../../../src/store/appStore';
+
+const ID = '0f8b2c3d-1234-4abc-9def-0123456789ab';
+const LAYOUT = [0, 8, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15];
+const olena = { name: 'Olena', avatar: null };
+const petro = { name: 'Petro', avatar: null };
+const ready = { turn: 'ready' };
+const done = (ms: number, wrong: number) => ({ turn: 'done', finished: true, ms, wrong });
+
+type Handlers = Record<string, (args: Record<string, unknown>) => unknown>;
+
+/** A server with one duel; flips run on the fixed layout (cards 2k and 2k + 1 are a pair). */
+const server = (duel: () => unknown, overrides: Handlers = {}) => {
+  let open: number | null = null;
+  let found = 0;
+  const handlers: Handlers = {
+    get_memory_duel: () => duel(),
+    join_memory_duel: () => duel(),
+    start_memory_duel_turn: () => ({ run: 'turn-1', found: [] }),
+    flip_memory_card: ({ p_card }) => {
+      const index = p_card as number;
+      const value = LAYOUT[index] as number;
+      const face = { card: index, text: `w${index}`, lang: value < 8 ? 'en' : 'uk' };
+      if (open === null) {
+        open = index;
+        return { ...face, pair: false };
+      }
+      const match = value % 8 === (LAYOUT[open] as number) % 8;
+      open = null;
+      if (match) found += 1;
+      return { ...face, pair: true, match, done: found === 8, ...(found === 8 ? { ms: 25000, paced: true, best_ms: null, pairs: [{ en: 'tea', uk: 'чай' }] } : {}) };
+    },
+    ...overrides,
+  };
+  const rpc = jest.fn(async (name: string, args: Record<string, unknown> = {}) => {
+    const data = handlers[name]?.(args);
+    return data === undefined ? { data: null, error: { message: 'no' } } : { data, error: null };
+  });
+  return { client: { rpc } as unknown as SupabaseClient, rpc };
+};
+
+const renderDuel = async (client: SupabaseClient | null) => {
+  render(
+    <LanguageContext value="en">
+      <SupabaseContext value={client}>
+        <MemoryRouter initialEntries={[`/memory-match?duel=${ID}`]}>
+          <MemoryMatch />
+        </MemoryRouter>
+      </SupabaseContext>
+    </LanguageContext>,
+  );
+  await act(async () => {});
+};
+
+const as = (status: 'signedIn' | 'signedOut') => {
+  useAppStore.setState({ auth: { status, account: status === 'signedIn' ? { id: 'u1', email: 'a@b.c' } : null } } as never);
+};
+
+const click = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+  });
+};
+
+describe('a memory duel', () => {
+  it('lets its creator send the link, play the turn on the shared board, then wait for the other player', async () => {
+    as('signedIn');
+    let mine: unknown = ready;
+    const { client, rpc } = server(() => ({ id: ID, status: 'open', me: 'creator', creator: olena, opponent: null, mine, theirs: { turn: 'none' } }));
+    const writeText = jest.fn(async () => undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    await renderDuel(client);
+
+    expect(screen.getByText('Waiting for a friend')).toBeInTheDocument();
+    expect(screen.getByTestId('duel-link')).toHaveTextContent(`?duel=${ID}`);
+    await click('Copy link');
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`?duel=${ID}`));
+    expect(screen.getByText('Link copied.')).toBeInTheDocument();
+
+    await click('Play your turn');
+    expect(rpc).toHaveBeenCalledWith('start_memory_duel_turn', { p_duel: ID });
+    mine = done(25000, 1);
+    for (let card = 0; card < 16; card += 1) {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(`card-${card}`));
+      });
+    }
+    expect(await screen.findByTestId('duel-waiting')).toBeInTheDocument();
+    expect(screen.getByText('25.0 s · 1 wrong pair')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Words on this board' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+  });
+
+  it('says when copying the link fails', async () => {
+    as('signedIn');
+    const { client } = server(() => ({ id: ID, status: 'open', me: 'creator', creator: olena, opponent: null, mine: ready, theirs: { turn: 'none' } }));
+    Object.assign(navigator, { clipboard: { writeText: jest.fn(async () => Promise.reject(new Error('denied'))) } });
+    await renderDuel(client);
+    await click('Copy link');
+    expect(screen.getByText(/Couldn’t copy/)).toBeInTheDocument();
+  });
+
+  it('joins a friend who opens the link signed in, and shows the winner once both have played', async () => {
+    as('signedIn');
+    const { client, rpc } = server(() => ({ id: ID, status: 'open', me: null, creator: olena, opponent: null }), {
+      join_memory_duel: () => ({ id: ID, status: 'done', me: 'opponent', creator: olena, opponent: petro, mine: done(25000, 2), theirs: done(31200, 0), winner: 'me' }),
+    });
+    await renderDuel(client);
+    expect(rpc).toHaveBeenCalledWith('join_memory_duel', { p_duel: ID });
+    expect(screen.getByTestId('duel-winner')).toHaveTextContent('You won!');
+    expect(screen.getByText('Petro')).toBeInTheDocument();
+    expect(screen.getByText('31.2 s · 0 wrong pairs')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Play a round' })).toHaveAttribute('href', '/memory-match');
+  });
+
+  it('picks up a turn with the cards found before', async () => {
+    as('signedIn');
+    const { client } = server(() => ({ id: ID, status: 'ready', me: 'opponent', creator: olena, opponent: petro, mine: { turn: 'playing' }, theirs: { turn: 'done' } }), {
+      start_memory_duel_turn: () => ({ run: 'turn-1', found: [{ card: 0, text: 'tea', lang: 'en' }, { card: 1, text: 'чай', lang: 'uk' }] }),
+    });
+    await renderDuel(client);
+    expect(screen.getByText('Playing now')).toBeInTheDocument();
+    await click('Continue your turn');
+    expect(screen.getByTestId('card-0')).toHaveAttribute('data-state', 'matched');
+    expect(screen.getByTestId('memory-pairs')).toHaveTextContent('1/8');
+  });
+
+  it('says when a turn can’t start', async () => {
+    as('signedIn');
+    const { client } = server(() => ({ id: ID, status: 'ready', me: 'creator', creator: olena, opponent: petro, mine: ready, theirs: { turn: 'ready' } }), {
+      start_memory_duel_turn: () => undefined,
+    });
+    await renderDuel(client);
+    await click('Play your turn');
+    expect(screen.getByRole('alert')).toHaveTextContent('Your turn couldn’t start');
+  });
+
+  it('asks a signed-out visitor to sign in', async () => {
+    as('signedOut');
+    const { client } = server(() => ({ id: ID, status: 'open', me: null, creator: olena, opponent: null }));
+    await renderDuel(client);
+    await click('Sign in');
+    expect(useAppStore.getState().dialog).toBe('signIn');
+  });
+
+  it('shows a visitor the result of a played duel, with a deleted player', async () => {
+    as('signedOut');
+    const { client } = server(() => ({
+      id: ID,
+      status: 'done',
+      me: null,
+      creator: { name: null, avatar: null, deleted: true },
+      opponent: petro,
+      sides: [{ turn: 'done', finished: false, ms: null, wrong: null }, done(40000, 3)],
+      winner: 'opponent',
+    }));
+    await renderDuel(client);
+    expect(screen.getByTestId('duel-winner')).toHaveTextContent('The second player won.');
+    expect(screen.getByText('Deleted player')).toBeInTheDocument();
+    expect(screen.getByText('Didn’t finish')).toBeInTheDocument();
+  });
+
+  it('tells a third player the duel is full, and anyone that it expired', async () => {
+    as('signedIn');
+    const { client } = server(() => ({ id: ID, status: 'ready', me: null, creator: olena, opponent: { avatar: null } }));
+    await renderDuel(client);
+    expect(screen.getByText('This duel already has two players.')).toBeInTheDocument();
+    expect(screen.getByText('Player')).toBeInTheDocument();
+  });
+
+  it('says when it expired', async () => {
+    as('signedIn');
+    const { client } = server(() => ({ id: ID, status: 'expired', me: 'creator', creator: olena, opponent: null, mine: ready, theirs: { turn: 'none' } }));
+    await renderDuel(client);
+    expect(screen.getByText('This duel has expired.')).toBeInTheDocument();
+    expect(screen.getAllByText('Not played yet')).toHaveLength(1);
+  });
+
+  it('says when there is no such duel, or no server', async () => {
+    as('signedIn');
+    await renderDuel(server(() => null).client);
+    expect(screen.getByText('This duel doesn’t exist.')).toBeInTheDocument();
+  });
+
+  it('has nothing to show without a server', async () => {
+    await renderDuel(null);
+    expect(screen.getByText('This duel doesn’t exist.')).toBeInTheDocument();
+  });
+});

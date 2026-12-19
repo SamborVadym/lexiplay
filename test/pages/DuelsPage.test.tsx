@@ -62,6 +62,28 @@ describe('the "All duels" page', () => {
     expect(rpc).toHaveBeenLastCalledWith('my_duels', { p_filter: 'finished', p_limit: 20, p_offset: 0 });
   });
 
+  it('lists memory duels with their game and times, and links them to their page', async () => {
+    signIn();
+    renderAt(() => ({
+      won: 1,
+      lost: 1,
+      drawn: 0,
+      your_move: 0,
+      total: 2,
+      items: [
+        { ...item(1), game: 'memory-match', status: 'done', outcome: 'won', my_turn: 'done', mine: 30560, theirs: 41200 },
+        { ...item(2), status: 'done', outcome: 'lost', my_turn: 'done', mine: 4, theirs: 9 },
+      ],
+    }));
+    expect(await screen.findByText('Won 30.5 s vs 41.2 s')).toBeInTheDocument();
+    expect(screen.getByText('Lost 4:9')).toBeInTheDocument();
+    expect(screen.getByText('Memory Match')).toBeInTheDocument();
+    expect(screen.getByText('Word Builder')).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toHaveAttribute('href', '/memory-match?duel=d1');
+    expect(links[1]).toHaveAttribute('href', '/word-builder/duel/d2');
+  });
+
   it('opens on the filter in the address, says when there are none, and when they can’t be loaded', async () => {
     signIn();
     const rpc = renderAt(({ p_filter }) => (p_filter === 'waiting' ? { won: 0, lost: 0, drawn: 0, your_move: 0, total: 0, items: [] } : new Error('offline')), '/duels?filter=waiting');

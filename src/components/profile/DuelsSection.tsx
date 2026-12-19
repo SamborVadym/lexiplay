@@ -6,7 +6,7 @@ import { ProfileSection } from './ProfileSection';
 
 const QUERY = { filter: 'finished', limit: 1, offset: 0 } as const;
 
-/** Word Builder duels: won, lost and drawn, and a link to all of them. Hidden until it is read. */
+/** Duels (Word Builder and Memory Match): won, lost and drawn, and a link to all of them. Hidden until it is read. */
 export const DuelsSection = () => {
   const { t } = useI18n();
   const { record } = useDuelRecord(QUERY);

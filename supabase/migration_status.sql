@@ -50,7 +50,8 @@ with files (version, name) as (
     ('20261218184500', '20261218184500_sentence_builder'),
     ('20261219090000', '20261219090000_memory_match'),
     ('20261219110000', '20261219110000_memory_fixes'),
-    ('20261219130000', '20261219130000_memory_achievements')
+    ('20261219130000', '20261219130000_memory_achievements'),
+    ('20261219140000', '20261219140000_memory_duels_listed')
 )
 select
   coalesce(f.version, a.version) as version,

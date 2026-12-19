@@ -418,3 +418,38 @@ select 'ok' as progress
 -- case: FAIL a visitor reads achievement counts
 set local role anon;
 select public.memory_progress();
+
+-- case: memory duels are in the duel lists with their game, times and totals, next to Word Builder duels
+insert into public.words (word, is_answer, translation_uk) values ('cat', true, 'кіт'), ('dog', true, 'пес'), ('sun', true, 'сонце'),
+  ('tea', true, 'чай'), ('map', true, 'мапа'), ('egg', true, 'яйце'), ('box', true, 'коробка'), ('pen', true, 'ручка');
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+update public.profiles set nickname = 'Petro_M' where id = '22222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+create temp table board on commit drop as select * from public.memory_new_board('easy');
+-- One won (30 s against 40 s), one open that waits for the creator's turn.
+insert into public.memory_duels (creator, opponent, joined_at, words, faces, layout, created_at, creator_started_at, creator_ms, creator_wrong,
+  opponent_started_at, opponent_ms, opponent_wrong)
+select '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', now(), words, faces, layout, now() - interval '1 hour',
+  now(), 30000, 1, now(), 40000, 0 from board;
+insert into public.memory_duels (creator, words, faces, layout) select '11111111-1111-1111-1111-111111111111', words, faces, layout from board;
+set local role authenticated;
+do $$
+declare
+  r jsonb := public.my_duels('all', 20, 0);
+  newest jsonb := r -> 'items' -> 0;
+  won jsonb := r -> 'items' -> 1;
+begin
+  if (r ->> 'won')::int <> 1 or (r ->> 'your_move')::int <> 1 or (r ->> 'total')::int <> 2 then
+    raise exception 'wrong totals: %', r;
+  end if;
+  if newest ->> 'game' <> 'memory-match' or newest ->> 'status' <> 'open' or newest ->> 'my_turn' <> 'ready' or newest -> 'opponent' <> 'null'::jsonb then
+    raise exception 'wrong open duel: %', newest;
+  end if;
+  if won ->> 'outcome' <> 'won' or (won ->> 'mine')::int <> 30000 or (won ->> 'theirs')::int <> 40000 or won -> 'opponent' ->> 'name' <> 'Petro_M' then
+    raise exception 'wrong won duel: %', won;
+  end if;
+  if (public.my_duels('finished', 20, 0) ->> 'total')::int <> 1 or (public.my_duels('waiting', 20, 0) ->> 'total')::int <> 1 then
+    raise exception 'wrong filters';
+  end if;
+end $$;
+select 'ok' as listed

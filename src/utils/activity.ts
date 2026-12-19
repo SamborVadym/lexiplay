@@ -1,8 +1,14 @@
 import type { TypingTestRecord, WordBuilderRound } from '../types/results';
-import type { ActivityDay, DailyProgress, PersonalRecords } from '../types/stats';
+import type { ActivityDay, ActivityWeek, DailyProgress, PersonalRecords, SpeedChart } from '../types/stats';
 
 /** Weeks in the profile's activity chart. */
 const ACTIVITY_WEEKS = 12;
+/** Shades of the activity chart, from an empty day to the busiest. */
+const ACTIVITY_LEVELS = 5;
+/** A month's name needs about this many columns of the activity chart. */
+const MONTH_LABEL_WEEKS = 3;
+/** The speed chart's scale is rounded to this many wpm. */
+const SPEED_STEP = 10;
 
 type Played = { playedAt: string };
 
@@ -40,8 +46,9 @@ export const activityDays = (results: readonly Played[], now: Date, weeks = ACTI
   const sinceMonday = (now.getDay() + 6) % 7;
   const start = shiftDays(now, -sinceMonday - (weeks - 1) * 7);
   return Array.from({ length: weeks * 7 }, (_, index) => {
-    const day = dayKey(shiftDays(start, index));
-    return { day, count: counts.get(day) ?? 0 };
+    const date = shiftDays(start, index);
+    const day = dayKey(date);
+    return { day, count: counts.get(day) ?? 0, future: date > now };
   });
 };
 
@@ -60,18 +67,45 @@ export const personalRecords = (rounds: readonly WordBuilderRound[], tests: read
   bestWpm: bestBy(tests, (test) => test.durationS, (test) => test.wpm).map(([seconds, wpm]) => ({ seconds, wpm })),
 });
 
-/** The speeds of the last `limit` tests, oldest first, for the progress chart. */
-export const speedTrend = (tests: readonly TypingTestRecord[], limit = 20): number[] =>
-  [...tests]
-    .sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt))
-    .slice(-limit)
-    .map(({ wpm }) => wpm);
+/** How bright a day of the activity chart is: 0 (nothing played) to 4 (four results or more). */
+export const activityLevel = (count: number): number => Math.min(count, ACTIVITY_LEVELS - 1);
 
-/** Points of a line chart for these values in a `width` × `height` box (the lowest value at the bottom). */
-export const chartPoints = (values: readonly number[], width: number, height: number): string => {
-  if (values.length === 0) return '';
-  const min = Math.min(...values);
-  const span = Math.max(...values) - min || 1;
-  const step = values.length > 1 ? width / (values.length - 1) : 0;
-  return values.map((value, index) => `${Math.round(index * step)},${Math.round(height - ((value - min) / span) * height)}`).join(' ');
+/** The activity chart's days split into weeks (columns), each Monday to Sunday, with the day each week starts. */
+export const activityWeeks = (days: readonly ActivityDay[]): ActivityWeek[] =>
+  Array.from({ length: Math.ceil(days.length / 7) }, (_, week) => {
+    const slice = days.slice(week * 7, week * 7 + 7);
+    return { start: slice[0]?.day ?? '', days: slice };
+  });
+
+/**
+ * The weeks (columns) that start a new month, to put the month's name above them. The first column is labelled only
+ * when the next label is far enough away not to overlap it.
+ */
+export const monthStarts = (weeks: readonly ActivityWeek[]): number[] => {
+  const months = weeks.map(({ start }) => start.slice(0, 7));
+  const starts = months.flatMap((month, index) => (index > 0 && month !== months[index - 1] ? [index] : []));
+  return (starts[0] ?? Number.POSITIVE_INFINITY) >= MONTH_LABEL_WEEKS ? [0, ...starts] : starts;
+};
+
+const roundDown = (value: number) => Math.floor(value / SPEED_STEP) * SPEED_STEP;
+const roundUp = (value: number) => Math.ceil(value / SPEED_STEP) * SPEED_STEP;
+
+/**
+ * The speed chart of the last `limit` tests, oldest first: each test as a point in percent of the plot (x from the
+ * left, y from the top), the scale's three lines (top, middle, bottom) and the latest, best and average speed. Null
+ * with fewer than two tests, when there is no line to draw.
+ */
+export const speedChart = (tests: readonly TypingTestRecord[], limit = 20): SpeedChart | null => {
+  const last = [...tests].sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt)).slice(-limit);
+  if (last.length < 2) return null;
+  const speeds = last.map(({ wpm }) => wpm);
+  const sum = speeds.reduce((total, wpm) => total + wpm, 0);
+  const bottom = roundDown(Math.min(...speeds));
+  const top = Math.max(roundUp(Math.max(...speeds)), bottom + SPEED_STEP);
+  const y = (wpm: number) => ((top - wpm) / (top - bottom)) * 100;
+  const points = last.map(({ wpm, playedAt }, index) => ({ x: (index / (last.length - 1)) * 100, y: y(wpm), wpm, playedAt }));
+  const [first] = points;
+  const latest = points.at(-1);
+  if (!first || !latest) return null;
+  return { points, first, latest, scale: [top, (top + bottom) / 2, bottom], best: Math.max(...speeds), average: Math.round(sum / speeds.length) };
 };

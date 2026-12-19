@@ -2,6 +2,7 @@ import { HomeButton } from '../../../components/HomeButton';
 import { useI18n } from '../hooks/useI18n';
 import type { QuizSummary } from '../types/quiz';
 import { formatDuration, topicLabel } from '../utils/quiz';
+import { Button } from '../../../components/Button';
 
 type Props = {
   summary: QuizSummary;
@@ -59,9 +60,9 @@ export const QuizResults = ({ summary, explainIn, onNewQuestions }: Props) => {
         </ul>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onNewQuestions} className="rounded-xl bg-violet-600 px-5 py-2.5 font-semibold text-white">
+        <Button type="button" onClick={onNewQuestions}>
           {t('results.newQuestions')}
-        </button>
+        </Button>
         <HomeButton />
       </div>
     </section>

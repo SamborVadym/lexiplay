@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { TestStatus } from '../types/session';
+import { Button } from '../../../components/Button';
 
 interface StartOverlayProps {
   status: TestStatus;
@@ -27,13 +28,13 @@ export const StartOverlay = ({ status, countdown, onStart }: StartOverlayProps) 
   if (status === 'idle') {
     return (
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg bg-slate-900/70 backdrop-blur-sm">
-        <button
+        <Button
           type="button"
           onClick={onStart}
-          className="rounded-lg bg-amber-400 px-8 py-3 text-xl font-bold text-slate-900 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          size="lg"
         >
           {t('start.button')}
-        </button>
+        </Button>
         <p className="text-sm text-slate-400">{t('start.orEnter')}</p>
       </div>
     );

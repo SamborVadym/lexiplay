@@ -2,6 +2,7 @@ import { useI18n } from '../hooks/useI18n';
 import type { SentenceBuilderApi } from '../hooks/useSentenceBuilder';
 import type { Puzzle } from '../types/sentences';
 import { sentenceText } from '../utils/builder';
+import { Button } from '../../../components/Button';
 
 type Props = { game: SentenceBuilderApi; puzzle: Puzzle };
 
@@ -28,9 +29,9 @@ const Feedback = ({ game, puzzle }: Props) => {
       <p lang="uk" className="text-slate-300">
         {puzzle.translationUk}
       </p>
-      <button type="button" onClick={game.next} className="btn btn-primary self-start rounded-xl px-5 py-2.5 font-semibold">
+      <Button type="button" onClick={game.next} className="self-start">
         {game.isLast ? t('board.finish') : t('board.next')}
-      </button>
+      </Button>
     </output>
   );
 };
@@ -49,9 +50,9 @@ export const SentenceBoard = ({ game, puzzle }: Props) => {
         {t('streak.now', { count: game.streak })} · {t('streak.best', { count: game.best })}
       </p>
       <div className="flex flex-col items-start gap-2">
-        <button type="button" aria-expanded={game.translationOpen} onClick={game.toggleTranslation} className="btn btn-secondary rounded-lg px-3 py-1.5 text-sm">
+        <Button type="button" aria-expanded={game.translationOpen} onClick={game.toggleTranslation} variant="secondary" size="sm">
           {game.translationOpen ? t('board.hideTranslation') : t('board.showTranslation')}
-        </button>
+        </Button>
         {game.translationOpen && (
           <p className="text-lg text-slate-300">
             <span className="sr-only">{t('board.translation')}: </span>
@@ -107,12 +108,12 @@ export const SentenceBoard = ({ game, puzzle }: Props) => {
       </fieldset>
       {!game.reveal && (
         <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={!game.complete || game.checking} onClick={game.check} className="btn btn-primary rounded-xl px-6 py-2.5 font-semibold">
+          <Button type="button" disabled={!game.complete || game.checking} onClick={game.check}>
             {t('board.check')}
-          </button>
-          <button type="button" disabled={game.placed.length === 0 || game.checking} onClick={game.clear} className="btn btn-secondary rounded-xl px-5 py-2.5 font-semibold">
+          </Button>
+          <Button type="button" disabled={game.placed.length === 0 || game.checking} onClick={game.clear} variant="secondary">
             {t('board.clear')}
-          </button>
+          </Button>
         </div>
       )}
       {game.checking && <output className="text-slate-400">{t('board.checking')}</output>}

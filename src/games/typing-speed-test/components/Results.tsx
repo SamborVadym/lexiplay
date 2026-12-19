@@ -3,6 +3,7 @@ import { SpeedChart } from './SpeedChart';
 import type { ChartLayout } from '../types/chart';
 import type { TestStats } from '../types/results';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 interface ResultsProps {
   stats: TestStats;
@@ -55,9 +56,9 @@ export const Results = ({ stats, isNewBest, showRawWpm, chart, onPlayAgain }: Re
       </dl>
       {chart !== null && <SpeedChart layout={chart} />}
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onPlayAgain} className="btn btn-primary rounded-xl px-5 py-2.5 font-semibold">
+        <Button type="button" onClick={onPlayAgain}>
           {t('results.playAgain')}
-        </button>
+        </Button>
         <HomeButton />
       </div>
     </section>

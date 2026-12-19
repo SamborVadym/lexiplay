@@ -2,6 +2,7 @@ import { KeyboardHeatmap } from './KeyboardHeatmap';
 import type { KeyHeatRows } from '../types/keyboard';
 import type { MissedKey, MissedWord } from '../types/mistakes';
 import { useI18n } from '../hooks/useI18n';
+import { Button } from '../../../components/Button';
 
 interface MistakesBreakdownProps {
   missedWords: readonly MissedWord[];
@@ -48,13 +49,13 @@ export const MistakesBreakdown = ({
             </ul>
           </div>
           <KeyboardHeatmap rows={keyHeat} />
-          <button
+          <Button
             type="button"
             onClick={onPractice}
-            className="self-start rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 focus:outline-2 focus:outline-offset-2 focus:outline-amber-400"
+            className="self-start"
           >
             {t('mistakes.practice')}
-          </button>
+          </Button>
         </>
       )}
     </section>
